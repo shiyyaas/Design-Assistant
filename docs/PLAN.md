@@ -1,140 +1,166 @@
 # Plan
 
-This is the working plan. It sequences the build, names the gates, and records what is deliberately left out. It carries no dates: the project runs to gates, and a gate is passed when its exit criteria are measured, not when a week ends.
+Three features: the **Wardrobe**, the **Mirror**, and the **Runway Analyzer**. Work happens in three phases.
 
-## Definition of done
-
-A demo that runs on one laptop and one phone, plus the numbers to defend it:
-
-1. A wardrobe that accepts flat-lay and worn garment photographs, extracts the garment, places six anchors, and stores it.
-2. A live preview that replaces the garment the user is wearing, continuously, with no network round trip.
-3. A runway analyzer that compares an uploaded clip against a permitted reference and returns timestamped feedback.
-4. Measured results for cutout quality, preview latency and stability, and analyzer agreement, including where each fails.
-
-## Constraints
-
-- No paid services. Every model runs locally or in the browser.
-- One named laptop and one named phone are the supported targets. Other devices are best effort and must not be claimed.
-- Two workstreams: the compositor is yours, the wardrobe and analyzer are mine. The seam between them is the garment contract in `backend/app/models.py`.
-- Model weights and media stay out of Git.
-
-## Workstreams
-
-| | Owner | Scope |
+| Phase | Content | Why in this order |
 | --- | --- | --- |
-| **A. Wardrobe** | me | Upload, validation, both extraction paths, anchor placement, category suggestion, storage, deletion, API |
-| **B. Compositor** | you | Camera session, per-frame inference, erasure, warp, occlusion restore, smoothing, failure handling |
-| **C. Runway analyzer** | me | Ingest, landmarks, features, DTW alignment, timestamped feedback |
-| **D. Evaluation and report** | both | Annotation, measurements, failure catalogue, write-up |
+| **1** | Wardrobe and Runway Analyzer, built and measured | Both are well understood. When they are done the project is complete and demonstrable, whatever happens later. The wardrobe also produces the textures and anchors the Mirror consumes. |
+| **2** | Mirror | The hardest feature and the one most likely to disappoint. It gets its own time, after the project can already stand on its own. |
+| **3** | Integration, evaluation and report | The write-up is built from measurements taken in phases 1 and 2, not from intentions. |
 
-A and B start in parallel. B does not wait for A: build against the fixture described below.
+One person builds all of this. Every unit below names what it produces and how it is verified, so nothing is "done" because it was written.
 
-## The seam
+## How to read the units
 
-The compositor consumes one record per garment:
+Each unit is sized **S**, **M** or **L** — rough effort bands, not dates. A unit is complete when its verification step passes, and several units have a verification step that produces a number for the report. Those numbers are the deliverable as much as the code.
 
-```json
-{
-  "id": "uuid",
-  "category": "tops",
-  "texture_path": "/assets/{id}.png",
-  "anchors": {
-    "shoulder_left":  [0.31, 0.18],
-    "shoulder_right": [0.69, 0.18],
-    "waist_left":     [0.34, 0.55],
-    "waist_right":    [0.66, 0.55],
-    "hem_left":       [0.33, 0.92],
-    "hem_right":      [0.67, 0.92]
-  },
-  "anchors_verified": true
-}
+## Baseline measurements
+
+Taken before planning, on a 4-core container with 15 GB RAM, using a 1268×714 frame of a person wearing a t-shirt:
+
+| Step | Time | Note |
+| --- | --- | --- |
+| `u2net` person cutout | 0.74 s | usable for offline preparation |
+| `u2net_cloth_seg` worn-garment cutout | 4.22 s | 768×768 input, four output channels |
+| Model download, first use | 176 MB each | must be cached before any demo |
+
+The worn-garment cutout included the wearer's dark forearm, which the parser classified as clothing. This is recorded as a known defect with a planned fix in **W5**, not as a surprise later.
+
+## Phase 1 — Wardrobe and Runway Analyzer
+
+### Wardrobe
+
+| Unit | Work | Size | Verified by |
+| --- | --- | --- | --- |
+| **W1** | FastAPI application, configuration, SQLite schema, private storage directories, error envelope, health endpoint | S | Server starts from a clean checkout and the health endpoint answers |
+| **W2** | Garment contract, repository layer, and a fixture record with a fixture PNG | S | The fixture is returned by an endpoint and matches the contract |
+| **W3** | Upload validation: format sniffing, decode, file-size and pixel-count limits, orientation normalisation, metadata stripping | S | A malformed, oversized, and EXIF-rotated file are each rejected or corrected correctly |
+| **W4** | Flat-lay extraction: `u2net` or `isnet-general-use`, crop to alpha bounds, suspicious-mask flags for near-empty and near-full results | S | Ten flat-lay garments produce clean cutouts; the flags fire on a deliberately bad photo |
+| **W5** | Worn-photo extraction: `u2net_cloth_seg` with upper, lower or full selection, then a skin-exclusion pass and a manual erase brush for the defects the parser leaves behind | M | The forearm defect from the baseline measurement is removed on the same test frame |
+| **W6** | Anchor suggestion from the alpha silhouette, plus the placement UI for six draggable points with a verified flag | M | Anchors are placeable on a phone screen without zooming; correction distance is logged |
+| **W7** | Category suggestion from a frozen embedding against labelled examples, with an abstain path to `uncategorized` | M | Accuracy and abstention rate recorded on held-out garments |
+| **W8** | Storage CRUD: list, filter, correct category, re-place anchors, delete original and derived assets | S | Deleting a garment removes both the original and the cutout from disk |
+| **W9** | Wardrobe interface: grid, category filter, detail view, correction and deletion flows | M | A garment can be uploaded, corrected and deleted without leaving the page |
+| **W10** | Measurement harness: mask IoU against hand-labelled masks, acceptance rate, category accuracy, anchor correction distance, median processing time | M | A results table is produced from the harness, not by hand |
+
+### Runway Analyzer
+
+| Unit | Work | Size | Verified by |
+| --- | --- | --- | --- |
+| **R1** | Video ingest: upload, validation, duration and resolution caps, and a source time map verified against playback | M | The time map matches playback at three sampled timestamps |
+| **R2** | Landmark extraction with MediaPipe in video mode, using monotonically increasing timestamps and retaining per-landmark confidence | S | Landmarks are produced for every frame of a test clip, with confidence recorded |
+| **R3** | Preprocessing: smoothing, masking invalid samples, pelvis-centred coordinates, torso-length normalisation, short-gap interpolation only | M | Leading and trailing missing intervals are preserved, not interpolated away |
+| **R4** | Per-dimension features: posture, stride, balance, arm movement, turns | L | Each dimension produces a feature series and declares when it is unavailable |
+| **R5** | Phase segmentation into approach, turn and return, from a marked interval or verified trajectory cues | M | Phase boundaries are correct on the annotated test clips |
+| **R6** | Multivariate DTW with per-feature costs, masked dimensions, a Sakoe–Chiba band and backtracking, cross-checked against tslearn on complete sequences | L | Identical alignment to tslearn on complete inputs; explicit rejection on insufficient overlap |
+| **R7** | Event aggregation across consecutive samples, mapped back to original upload timestamps, with direction and confidence | M | Every reported event seeks the correct moment in the source clip |
+| **R8** | Feedback interface: clip playback, a feedback list, click-to-seek | M | Clicking a feedback row seeks the clip to within the declared tolerance |
+| **R9** | Abstention rules for framing, coverage and ambiguity | S | Deliberately bad clips are refused with a stated reason instead of scored |
+| **R10** | Evaluation harness: annotation workflow, precision and recall against human events within a tolerance | M | A results table with agreement between two annotators |
+
+### Phase 1 exit criteria
+
+- Ten real garments processed end to end through both extraction paths, with the measurement table produced by **W10**.
+- The worn-garment defect is fixed and demonstrated on the frame that exposed it.
+- Five to eight runway clips analysed, with precision and recall reported and abstention demonstrated on degraded clips.
+- Both features usable without a developer present.
+
+### Mirror feasibility spike — gate at the end of phase 1
+
+Before phase 2 begins, a time-boxed spike answers one question: do the two browser models run fast enough on the target device to be worth building on?
+
+- Load the segmenter and the pose model in a worker.
+- Run both per frame on a live camera feed at 256 px input.
+- Record update rate and stall duration on the laptop and the phone.
+
+If the phone cannot hold 10 fps, the phone is dropped from the claim and the feature is scoped to the laptop. The spike costs a day and prevents a month spent building on a false assumption.
+
+## Phase 2 — Mirror
+
+| Unit | Work | Size | Verified by |
+| --- | --- | --- | --- |
+| **M1** | Camera session: `getUserMedia`, permission states, track teardown, and one documented mirroring convention | S | Permission denial produces an explanation, not a dead view; tracks stop on exit |
+| **M2** | Worker pipeline: both models loaded once, per-frame inference, results transferred without blocking the interface | M | The interface stays responsive while inference runs |
+| **M3** | Thin-plate-spline warp rendered as a triangle mesh, composited onto a still photograph before any camera work | M | Three garments warped onto a still, side by side with the source, so the seams can be judged |
+| **M4** | Erasure of the clothing class, garment composite, restoration of body-skin and hair in front of the fabric, edge feathering | L | Arms and hands read as in front of the garment rather than swallowed by it |
+| **M5** | Adaptive smoothing on landmarks and on the transform, with the two parameters tuned by the documented procedure | S | Static subject jitter measured over ten seconds |
+| **M6** | Landmark loss and reframing: fade the garment, prompt the user, recover | S | Walking out of frame and back does not leave a frozen garment |
+| **M7** | Performance: input resolution, GPU delegate, CPU fallback, frame throttling | M | Update rate and stall duration recorded on both named devices |
+| **M8** | Measurement and failure catalogue: latency, update rate, stall duration, jitter, blind plausibility ratings, and the conditions that break it | M | A results table plus a written catalogue of failures, including the ugly ones |
+
+### Phase 2 exit criteria
+
+- Live replacement running on the laptop and, if the spike allowed, the phone.
+- Update rate, stall duration and jitter measured, not estimated.
+- Plausibility rated by at least three independent reviewers on a fixed clip set.
+- A failure catalogue naming the conditions that break the preview.
+
+## Phase 3 — Integration, evaluation and report
+
+| Unit | Work | Verified by |
+| --- | --- | --- |
+| **I1** | Integration: garment saved in the wardrobe is selectable in the mirror; no manual file handling | A garment uploaded once is previewed without touching the filesystem |
+| **I2** | Evaluation: annotation sessions, plausibility ratings, agreement between annotators, all results tables | Every number in the report traces to a harness run |
+| **I3** | Report, demo script, and a recorded fallback of the demo | The demo runs twice without a live fix |
+
+## Build order and dependencies
+
+```
+W1 → W2 → W3 → W4 → W5 → W6 → W7 → W8 → W9 → W10
+                                              ↓
+R1 → R2 → R3 → R4 → R5 → R6 → R7 → R8 → R9 → R10
+                                              ↓
+                                    mirror feasibility spike
+                                              ↓
+M1 → M2 → M3 → M4 → M5 → M6 → M7 → M8
+                                              ↓
+                                    I1 → I2 → I3
 ```
 
-Rules: the texture is RGBA cropped to the garment's alpha bounds, so its edges are the garment's edges. Anchors are normalised to those bounds. Untrusted anchors carry `anchors_verified: false`. Any change to this shape is agreed before either side builds against it.
+Hard dependencies: **W2** blocks **W6** and **M3**; **W4** and **W5** block **M3**, because the mirror needs finished textures; **W2** blocks the whole of phase 2. **R6** is the only unit with an external correctness check, so it should not be rushed.
 
-## Milestones
+## What I need from you
 
-Each milestone has an exit criterion that is measured, not asserted.
+1. **The phone model.** Still unknown. The mirror spike and every performance number depend on it.
+2. **Five to ten real garment photos**, a mix of flat-lay and worn, including at least one patterned or light-on-light garment so the extraction failure cases are represented.
+3. **A runway clip of you**, plus a decision on the reference: either a permitted professional clip, or a second consented recording made for the project and described honestly as such.
+4. **Confirmation that your face can appear in the repo and the report.** The existing clip is already public.
+5. **Whether MongoDB is required** by the course. Defaulting to SQLite until told otherwise.
 
-### M0 — Scaffold and fixture
-
-Both workstreams start here.
-
-- Repo scaffold, pinned dependencies, `.gitignore`, private storage directories.
-- A fixture garment: one PNG matching the contract, plus a JSON record with plausible anchors.
-- Exit: the compositor draws a rectangle anchored to the shoulders in a live camera feed at 15 fps or better. The wardrobe returns the fixture record from an endpoint.
-
-### M1 — Wardrobe vertical slice
-
-- Upload with format, size and pixel-count validation; orientation normalised; metadata stripped.
-- Flat-lay extraction via Rembg, worn-photo extraction via `u2net_cloth_seg`, both cropped to alpha bounds with a suspicious-mask flag.
-- Anchor placement UI with silhouette-based suggestion and manual correction.
-- Category suggestion with an abstain path.
-- SQLite storage, list, filter, correction, deletion of original and derived assets.
-- Exit: ten real garments processed end to end. Cutout acceptance, category accuracy and abstention recorded. Anchors placeable on a phone screen without zooming.
-
-### M2 — Warp on a still image
-
-- Load a real texture and its six anchors.
-- Thin-plate-spline warp rendered as a triangle mesh.
-- Composite onto a still photograph before touching the camera.
-- Exit: three garments warped onto a still photo, side by side with the source, and the seams visible enough to judge.
-
-### M3 — Live replacement
-
-- Camera session with permission handling and track teardown.
-- Per-frame pose and segmentation in a worker.
-- Erase the clothing class, warp, restore body-skin and hair, feather.
-- Adaptive smoothing on landmarks.
-- Exit: recorded clips on the named laptop and phone, front, side and turning. Latency, update rate, stall duration and jitter measured and written down. A failure catalogue listing the conditions that break it.
-
-### M4 — Runway analyzer
-
-- Ingest with a verified time map; constant frame rate first.
-- View-specific features, masked and normalised.
-- Masked DTW with a band, validated against tslearn on complete sequences.
-- Timestamped feedback UI that seeks the source video.
-- Exit: agreement with two annotators on five to eight clips, precision and recall within a declared tolerance, and correct abstention on deliberately degraded clips.
-
-### M5 — Evaluation and report
-
-- Blind plausibility ratings from independent reviewers on a fixed clip set.
-- Results tables, including every failure.
-- Report, and a demo that runs twice without a live fix, plus a recorded fallback.
+Nothing else is blocking. The build can start on W1 without any of these.
 
 ## Provisional targets
 
-Targets are placeholders until measured. Record the measured value beside each one, and report misses rather than adjusting the target afterwards.
+| Measure | Target | Source |
+| --- | --- | --- |
+| Cutout mask IoU, contrasting background | 0.85 or better | W10 |
+| Cutout accepted without retake | 80% or better | W10 |
+| Category accuracy / abstention | 75% or better / 25% or lower | W10 |
+| Anchor correction, median drag | 5% of garment width or less | W10 |
+| Extraction time, worn photograph | 4 s or less | W10, baseline 4.22 s |
+| Preview update rate | 15 fps laptop, 10 fps phone | M7 |
+| Stall during continuous motion | none longer than 100 ms | M8 |
+| Anchor jitter, 10 s static subject | 2 px standard deviation or less | M5 |
+| Plausibility, fitted tops, three raters | median 3 of 5 or better | M8 |
+| Analyzer event precision and recall | 0.7 or better within ±0.5 s | R10 |
+| Abstention on degraded clips | 90% or better | R9 |
 
-| Measure | Target |
-| --- | --- |
-| Cutout mask IoU, contrasting background | 0.85 or better |
-| Cutout accepted without retake | 80% or better |
-| Category accuracy / abstention rate | 75% or better / 25% or lower |
-| Anchor correction, median drag | 5% of garment width or less |
-| Preview update rate | 15 fps laptop, 10 fps phone |
-| Stall during continuous motion | none longer than 100 ms |
-| Anchor jitter, 10 s static subject | 2 px standard deviation or less |
-| Plausibility, fitted tops, three raters | median 3 of 5 or better |
-| Analyzer event precision and recall | 0.7 or better within ±0.5 s |
-| Abstention on degraded clips | 90% or better |
+Targets are placeholders until measured. Record the measured value beside each, and report misses rather than moving the target afterwards.
 
-The stall target is the one worth defending. A hosted generative service cannot meet it, because every frame crosses the network. It is the clearest honest advantage of the on-device design.
+The stall target is the one worth defending in a viva. A hosted generative service cannot meet it because every frame crosses the network; the reference recording shows stalls of up to roughly 0.3 s. It is the clearest honest advantage of an on-device design.
 
 ## Risks
 
 | Risk | Likelihood | Response |
 | --- | --- | --- |
-| Compositing looks wrong whenever the garment's silhouette differs from what is worn | high | Restrict support to fitted upper garments; publish the failure catalogue; consider a translucent ghost render instead of an opaque paste |
-| Browser inference is too slow on the phone | medium | 256 px inputs, worker, GPU delegate, CPU fallback; if it still fails, drop the phone from the claim rather than shipping a stall |
-| The clothing class erases trousers as well as the shirt | medium | Restrict erasure to the torso box bounded by shoulder and hip landmarks; use dresses when whole-body erasure is wanted |
-| No permission-cleared professional reference clip for the analyzer | medium | Start acquisition now; fall back to a consented recording made for the project, and say so |
-| Scope exceeds the time available | medium | The analyzer is the first thing cut, to design-only; the wardrobe and compositor are the demo |
+| The Mirror looks wrong whenever the stored garment's silhouette differs from what is worn | high | Support fitted upper garments only; publish the failure catalogue; consider a translucent ghost render instead of an opaque paste |
+| Browser inference is too slow on the phone | medium | The phase 1 spike decides this before phase 2 is built; drop the phone from the claim rather than ship a stall |
+| The clothing class erases trousers as well as the shirt | medium | Restrict erasure to the torso box bounded by shoulder and hip landmarks; whole-body erasure only for dresses |
+| The worn-photo extraction keeps skin or other garments | observed | Skin exclusion plus a manual erase brush in **W5**; prefer flat-lay uploads and say so in the interface |
+| No permitted professional reference clip | medium | Ask early; fall back to a consented recording made for the project and describe it accurately |
+| Phase 1 overruns and phase 2 never starts | medium | The phase 1 exit criteria are deliberately modest; two working features is a complete project |
+| Solo build, no second reader | medium | Every unit's verification step is written down so failures are visible rather than assumed away |
 
 ## Out of scope
 
-Generative try-on and any per-image cost. Several people in frame. Side and rear views as supported cases. Three-dimensional reconstruction, size recommendation and fit estimation. Multi-user accounts and authentication beyond owner-scoped asset access. Training any model.
-
-## Critical path
-
-M0 → M1 → M2 → M3 is the demo. M4 runs beside it and is the first thing sacrificed. M5 cannot start until M3 and M4 have numbers, because the report is built from measurements, not intentions.
+Generative try-on and any per-image cost. Several people in frame. Side and rear views as supported cases. Three-dimensional reconstruction, size recommendation and fit estimation. Multi-user accounts and authentication beyond owner-scoped asset access. Training any model. Native mobile applications.
