@@ -1,0 +1,35 @@
+# Design-Assistant — project memory
+
+## Environment quirks (expensive to rediscover)
+
+- **mediapipe 1.4 removed the legacy `mp.solutions` API.** Only
+  `mediapipe.tasks.python.vision.PoseLandmarker` exists, and it needs a `.task`
+  bundle. Any tutorial using `mp.solutions.pose` will fail here.
+- **MediaPipe loads libEGL even for CPU inference.** This container has no root,
+  so `apt install libegl1` is impossible. Workaround: `apt-get download libegl1
+  libglvnd0 libglx0 libgl1 libgles2`, `dpkg-deb -x` into `~/.local/egl`, then
+  `export LD_LIBRARY_PATH=$HOME/.local/egl`. Without it, importing fails with
+  `OSError: libEGL.so.1`.
+- **Pose tracker must be created per clip.** MediaPipe rejects non-increasing
+  timestamps, so reusing one landmarker across two videos throws
+  `Input timestamp must be monotonically increasing`.
+- Model URLs that work: MobileNetV2 ONNX from the onnx/models repo, labels from
+  `raw.githubusercontent.com/pytorch/hub/master/imagenet_classes.txt` (the
+  onnx/models label file is 404), pose landmarker lite from
+  `storage.googleapis.com/mediapipe-models/...`.
+- Model cache: `~/.cache/wardrobe` (`WARDROBE_MODEL_CACHE`), rembg at
+  `~/.rembg/models` (`U2NET_HOME`).
+
+## Shell gotcha in this harness
+
+`cd X && cmd &` backgrounds the whole `cd X && cmd`, so the parent shell keeps
+its old cwd. Use `cd X; cmd &` or absolute paths.
+
+## Architecture
+
+- `backend/app/` — FastAPI. `web/` holds the three pages, served by a
+  StaticFiles mount registered **last** so it does not shadow API routes.
+- Garment contract (`models.Garment`) is shared with the mirror and deliberately
+  has no `original_path`; the original is at `/garments/{id}/original`.
+- Thresholds that are provisional are named as such in code:
+  `category.MIN_CONFIDENCE`, `runway.analyze.THRESHOLDS`.
