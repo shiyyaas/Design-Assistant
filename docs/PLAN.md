@@ -10,6 +10,52 @@ Three features: the **Wardrobe**, the **Mirror**, and the **Runway Analyzer**. W
 
 All three phases build in one codebase. Phase 1 and phase 2 add features to the same application, one after the other; there is no separate Mirror project to merge at the end, and no integration step between them. One person builds all of this, and every unit below names what it produces and how it is verified, so nothing is "done" because it was written.
 
+## Status
+
+State as of the last commit. "Built" means the code path exists and its own
+tests pass. "Verified" means the unit's stated verification step was actually
+run. Where those differ, the gap is named rather than hidden.
+
+| Unit | State | Gap |
+| --- | --- | --- |
+| W1 | Verified | — |
+| W2 | Verified | — |
+| W3 | Built | EXIF rotation handled; no rotated test fixture |
+| W4 | Built | Verified on the fixture only; ten real garments outstanding |
+| W5 | Built | Skin exclusion and erase brush exist; the forearm frame was not available to re-test |
+| W6 | Built | Editor verified in a browser; correction distance not logged |
+| W7 | Built, different method | Uses an ImageNet classifier with an abstain floor, not a frozen embedding against labelled examples. Accuracy unmeasured |
+| W8 | Verified | — |
+| W9 | Verified | Upload, correct and delete all confirmed in a browser |
+| W10 | Built | Harness produces the table; mask IoU and annotation need hand labels |
+| R1 | Built | Time map is constant-rate by construction; not compared against playback |
+| R2 | Verified | 33 landmarks per frame with confidence |
+| R3 | Partial | Torso normalisation and invalid masking done; pelvis-centred coordinates and gap interpolation are not |
+| R4 | Built | Six features, each declaring availability |
+| R5 | Built | Trajectory heuristic, verified on synthetic reversals; not on annotated clips |
+| R6 | Built | Not cross-checked against tslearn, which is not installed |
+| R7 | Built | — |
+| R8 | Built | Click-to-seek wired; seek accuracy not measured |
+| R9 | Verified | A waist-up clip is refused at 22% visibility |
+| R10 | Partial | Timing harness done; precision and recall need annotations |
+| Gate | Not run | The mirror spike needs a real device |
+| M1 | Built | No track teardown on exit |
+| M2 | Partial | Inference runs on the main thread, not in a worker |
+| M3 | Built | Mesh warp verified numerically; not yet composited onto a still for seam review |
+| M4 | Built | — |
+| M5 | Built | Exponential smoothing only; jitter not measured, parameters not tuned |
+| M6 | Built | Notice and raw-video fallback after repeated failures |
+| M7 | Partial | Overlay implemented; no device measurement |
+| M8 | Partial | fps and worst-frame recorded live; jitter and plausibility ratings absent |
+| H1 | Written | Checklist exists; not run twice |
+| H2 | Partial | Harness exists; annotation and plausibility sessions not held |
+| H3 | Written | Script exists; recorded fallback not made |
+| H4 | Verified | Dockerfile, compose, Caddy and the environment table are written |
+
+The units that remain unverified need material rather than code: real garment
+photographs, a full-body walk, a phone, and human annotators. They are listed
+here so that the difference between "written" and "proven" stays visible.
+
 ## How to read the units
 
 Each unit is sized **S**, **M** or **L** — rough effort bands, not dates. A unit is complete when its verification step passes, and several units have a verification step that produces a number for the report. Those numbers are the deliverable as much as the code.

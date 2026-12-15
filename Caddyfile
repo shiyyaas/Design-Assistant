@@ -1,0 +1,3 @@
+{$DOMAIN} {
+reverse_proxy wardrobe:8000
+}

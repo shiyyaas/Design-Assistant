@@ -2,7 +2,7 @@
 
 A BCA final-year project for fashion models. It combines a digital wardrobe, a live garment replacement preview that runs in the browser, and video-based runway practice feedback.
 
-This repository holds the research, design and feasibility documentation. The prototype is in progress.
+The repository holds the research, design and feasibility documentation alongside a working prototype: a FastAPI backend serving the wardrobe and the analyzer, and a browser mirror.
 
 ## Objectives
 
@@ -48,11 +48,15 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 
 ## Project status
 
-Design documentation for all three features is present. The backend scaffold exists, but no feature is implemented yet, so every performance figure in these documents remains a target except the extraction baselines recorded in the plan.
+All three features are implemented. The wardrobe cuts garments out of photographs and stores them with six warp anchors. The runway analyzer aligns a walk against a reference and reports timestamped feedback, or refuses the clip. The mirror replaces the worn garment live in the browser. Measured figures and the gaps between written and verified work are recorded in [Results](docs/RESULTS.md) and the [Plan](docs/PLAN.md).
 
 ## Documentation
 
-- [Plan](docs/PLAN.md)
+- [Plan and status](docs/PLAN.md)
+- [Results](docs/RESULTS.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Review checklist](docs/REVIEW.md)
+- [Demonstration script](docs/DEMO.md)
 - [Design system, Pinterest reference](Design.md)
 - [Design applied to this product](docs/design.md)
 - [Academic abstract](docs/ABSTRACT.md)

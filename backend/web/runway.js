@@ -71,6 +71,15 @@ function render(result) {
     list.appendChild(item);
   }
 
+  const phases = $('phases');
+  phases.innerHTML = '';
+  for (const phase of result.phases || []) {
+    const item = document.createElement('li');
+    item.className = 'phase';
+    item.textContent = `${phase.name}: ${phase.start.toFixed(1)}s to ${phase.end.toFixed(1)}s`;
+    phases.appendChild(item);
+  }
+
   const table = $('summary');
   table.innerHTML = '<tr><th>Measure</th><th>Mean</th><th>Spread</th></tr>';
   for (const [key, value] of Object.entries(result.summary || {})) {

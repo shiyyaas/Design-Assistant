@@ -7,6 +7,7 @@ from .align import align
 from .features import CORE_FEATURES, FEATURE_NAMES, FeatureSeries, build_series
 from .ingest import TARGET_FPS, probe, sample_frames
 from .landmarks import extract
+from .phases import segment as segment_phases
 
 # Provisional until measured against annotated clips. They are the smallest
 # difference that a reviewer would call visible, not a calibrated value.
@@ -148,6 +149,7 @@ def analyze(query_path: Path, reference_path: Path | None = None) -> dict:
             "duration": round(duration, 2),
             "valid_fraction": round(valid_fraction, 3),
             "summary": _summary(series),
+            "phases": segment_phases(series),
             "events": _events_from_self(series),
         }
 
@@ -182,5 +184,6 @@ def analyze(query_path: Path, reference_path: Path | None = None) -> dict:
         "valid_fraction": round(valid_fraction, 3),
         "alignment_cost": round(alignment.cost, 4),
         "summary": _summary(series),
+        "phases": segment_phases(series),
         "events": _events_from_deltas(alignment.deltas, alignment.path),
     }
