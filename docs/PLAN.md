@@ -6,9 +6,9 @@ Three features: the **Wardrobe**, the **Mirror**, and the **Runway Analyzer**. W
 | --- | --- | --- |
 | **1** | Wardrobe and Runway Analyzer, built and measured | Both are well understood. When they are done the project is complete and demonstrable, whatever happens later. The wardrobe also produces the textures and anchors the Mirror consumes. |
 | **2** | Mirror | The hardest feature and the one most likely to disappoint. It gets its own time, after the project can already stand on its own. |
-| **3** | Integration, evaluation and report | The write-up is built from measurements taken in phases 1 and 2, not from intentions. |
+| **3** | Review, evaluation and report | Everything is exercised together, defects are found and fixed, and the write-up is built from measurements taken in phases 1 and 2 rather than from intentions. |
 
-One person builds all of this. Every unit below names what it produces and how it is verified, so nothing is "done" because it was written.
+All three phases build in one codebase. Phase 1 and phase 2 add features to the same application, one after the other; there is no separate Mirror project to merge at the end, and no integration step between them. One person builds all of this, and every unit below names what it produces and how it is verified, so nothing is "done" because it was written.
 
 ## How to read the units
 
@@ -95,13 +95,15 @@ If the phone cannot hold 10 fps, the phone is dropped from the claim and the fea
 - Plausibility rated by at least three independent reviewers on a fixed clip set.
 - A failure catalogue naming the conditions that break the preview.
 
-## Phase 3 — Integration, evaluation and report
+## Phase 3 — Review, evaluation and report
+
+Nothing new is built here. Every feature is exercised together in one running application, the defects that only appear where features meet are found and fixed, and the report is assembled from measurements already taken.
 
 | Unit | Work | Verified by |
 | --- | --- | --- |
-| **I1** | Integration: garment saved in the wardrobe is selectable in the mirror; no manual file handling | A garment uploaded once is previewed without touching the filesystem |
-| **I2** | Evaluation: annotation sessions, plausibility ratings, agreement between annotators, all results tables | Every number in the report traces to a harness run |
-| **I3** | Report, demo script, and a recorded fallback of the demo | The demo runs twice without a live fix |
+| **H1** | End-to-end review: wardrobe, mirror and analyzer exercised in one session, defects logged and fixed | A written checklist run twice with no new defect found |
+| **H2** | Evaluation: annotation sessions, plausibility ratings, agreement between annotators, all results tables | Every number in the report traces to a harness run |
+| **H3** | Report, demo script, and a recorded fallback of the demo | The demo runs twice without a live fix |
 
 ## Build order and dependencies
 
@@ -114,7 +116,7 @@ R1 → R2 → R3 → R4 → R5 → R6 → R7 → R8 → R9 → R10
                                               ↓
 M1 → M2 → M3 → M4 → M5 → M6 → M7 → M8
                                               ↓
-                                    I1 → I2 → I3
+                                    H1 → H2 → H3
 ```
 
 Hard dependencies: **W2** blocks **W6** and **M3**; **W4** and **W5** block **M3**, because the mirror needs finished textures; **W2** blocks the whole of phase 2. **R6** is the only unit with an external correctness check, so it should not be rushed.

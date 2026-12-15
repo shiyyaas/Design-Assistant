@@ -53,6 +53,7 @@ Design documentation for all three features is present. No prototype has been bu
 ## Documentation
 
 - [Plan](docs/PLAN.md)
+- [Design](docs/design.md)
 - [Academic abstract](docs/ABSTRACT.md)
 - [Research and gap analysis](docs/RESEARCH.md)
 - [Technical feasibility and evaluation plan](docs/TECHNICAL_FEASIBILITY.md)
