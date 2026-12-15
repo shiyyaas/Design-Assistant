@@ -1,11 +1,20 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from PIL import Image
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .anchors import suggest_anchors
 from .config import load_settings
 from .db import connect, init_db
 from .errors import ApiError, api_error_handler, http_error_handler
+from .models import Category, Garment
+from .routes.garments import router as garments_router
+
+FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
 
 def create_app() -> FastAPI:
@@ -22,6 +31,14 @@ def create_app() -> FastAPI:
     app.state.settings = settings
     app.add_exception_handler(ApiError, api_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.allowed_origins),
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    app.mount("/fixtures", StaticFiles(directory=FIXTURES), name="fixtures")
+    app.include_router(garments_router)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
@@ -31,6 +48,18 @@ def create_app() -> FastAPI:
         finally:
             conn.close()
         return {"status": "ok", "db": "ok"}
+
+    @app.get("/fixture", response_model=Garment)
+    def fixture() -> Garment:
+        """A known-good garment so the compositor can be built before the wardrobe."""
+        image = Image.open(FIXTURES / "garment.png").convert("RGBA")
+        return Garment(
+            id="fixture",
+            category=Category.TOPS,
+            texture_path="/fixtures/garment.png",
+            anchors=suggest_anchors(image),
+            anchors_verified=True,
+        )
 
     return app
 

@@ -8,6 +8,7 @@ class Settings:
     data_dir: Path
     max_upload_bytes: int
     max_pixels: int
+    allowed_origins: tuple[str, ...]
 
     @property
     def originals_dir(self) -> Path:
@@ -27,4 +28,11 @@ def load_settings() -> Settings:
         data_dir=Path(os.environ.get("WARDROBE_DATA_DIR", "data")).resolve(),
         max_upload_bytes=int(os.environ.get("WARDROBE_MAX_UPLOAD_BYTES", 20 * 1024 * 1024)),
         max_pixels=int(os.environ.get("WARDROBE_MAX_PIXELS", 40_000_000)),
+        allowed_origins=tuple(
+            origin.strip()
+            for origin in os.environ.get(
+                "WARDROBE_ALLOWED_ORIGINS", "http://localhost:5173"
+            ).split(",")
+            if origin.strip()
+        ),
     )
