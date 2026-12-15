@@ -400,7 +400,96 @@ be conditioned on it. That is a design opportunity the two features share.
 
 ---
 
-## 10. Open questions
+## 10. Men and women: is the walk different?
+
+Short answer: the measured difference is smaller than the perceived one, the
+runway convention is the largest real difference, and that convention is
+currently dissolving.
+
+### 10.1 What the biomechanics says
+
+| Measure | Difference | Source |
+| --- | --- | --- |
+| Pelvic obliquity, frontal plane | women greater, ~1.9 degrees mean | Lewis et al.; Bruening 2015 |
+| Pelvis rotation, transverse | women greater; 17.3 vs 11.9 degrees at 1.75 m/s | Whitcome et al. 2017 |
+| Torso rotation, transverse | women greater | Bruening 2015, 2020 |
+| Arm swing | women greater | Bruening et al. 2015 |
+| Torso sway | women **less** | Bruening et al. 2015 |
+| Stride length | men longer in absolute terms | Bruening 2015; Ko 2011 |
+| Cadence | women higher | Ko 2011; Bruening 2015 |
+| Ankle range of motion | women greater | Ko et al. 2011 |
+| Hip range of motion, sagittal | men greater | Ko et al. 2011 |
+| Stride width | women narrower | Ko et al. 2011 |
+
+One caveat changes how all of this should be read. When step length and cadence
+are **normalised for body size**, the spatiotemporal differences disappear
+(Bruening et al. 2020, 48 adults at controlled non-dimensional speeds). Stride
+and cadence differences between men and women are mostly *size*, not sex.
+
+What survives normalisation is joint motion: frontal-plane pelvis, sagittal
+ankle, and transverse pelvis and torso ranges. Those the authors describe as
+"more inherent". A 2014 meta-analysis is blunter still: in modern kinematic
+studies, sex differences are "surprisingly limited, contradictory, or
+equivocal". [R]
+
+### 10.2 What perception says
+
+Observers identify a walker's sex from point-light displays at **57% to 75%**
+accuracy against a 50% chance baseline. Kozlowski and Cutting (1977) got 63%.
+A 2023 study got 63% from cloud-like stills, 70% from skeleton stills and 73%
+from movies. [R]
+
+The important result for us is the 2023 one: **motion added almost nothing over
+form in a frontal view.** Shoulder width did most of the work. The earlier
+finding that "male" is perceived when shoulder movement exceeds hip movement
+(Cutting 1978) describes a real cue, but the modern replication suggests it is
+secondary to silhouette. [R]
+
+So the "gendered walk" people think they see is substantially a gendered
+*silhouette*. That matters here, because our features divide by shoulder width,
+which removes a large part of exactly the signal human observers rely on.
+
+### 10.3 What the runway actually does
+
+The industry convention is explicit and is the biggest real difference:
+
+- **Women's catwalk: "X" formation.** One foot placed in front of the other,
+  along the centre line. The hip movement follows from it.
+- **Men's catwalk: "V" formation.** Feet kept apart with the toes turned
+  slightly outward, deliberately *not* crossing. Less hip movement, more width
+  across the upper body.
+
+Sources: wikiHow's male runway guide, MenStyleFashion, LiveAbout, Center Stage,
+NGM Modeling. [I]
+
+Two qualifications. First, the industry advice contradicts itself: one of those
+same guides, in the same article that describes the V, tells men to "place each
+foot in front of the other". Second, the distinction is eroding. Kobayashi et
+al.'s Cluster 5, the most recent, walks "with a normal gait, not completely
+crossing their legs", and the authors connect it to the gender-fluidity turn in
+fashion from the mid-2010s. [R] Co-ed casting is now ordinary: Burberry's first
+co-ed show in 2016, Margiela's in 2019, Versace showing equal numbers of men and
+women in 2020, and women walking "menswear" looks at Paris men's week. [I]
+
+### 10.4 What this means for the analyzer
+
+1. **`crossing` already measures the X-versus-V distinction.** The main gendered
+   difference in runway practice is the one feature added after the research
+   pass, by coincidence rather than design.
+2. **Do not add a gender field.** The measured differences are modest and
+   overlapping; normalising by shoulder width removes much of what remains;
+   casting is increasingly gender-blind; and inferring a sensitive attribute
+   from video is not something this project should be doing. A classifier we
+   cannot validate would also be a liability in the report.
+3. **The right control is style, not gender.** Menswear, womenswear, editorial
+   and power walks differ far more from each other than men and women do within
+   a style. Reference comparison already handles this, because the reference
+   carries its own style.
+4. **A crossing walk compared against a V walk will report a large crossing
+   difference.** That is correct behaviour: it is a difference, described as a
+   difference, not a fault.
+
+## 11. Open questions
 
 Things this research did not settle, and which the project should either test
 or declare:
@@ -417,6 +506,10 @@ or declare:
 5. **Do heels or garment class dominate the measured differences?** Testable by
    comparing the same model under the same conditions with only the shoes
    changed.
+6. **How much of the X-versus-V difference survives our normalisation?** We
+   divide by shoulder width, which removes part of the silhouette cue observers
+   use. Measuring `crossing` on matched men's and women's clips would show
+   whether the residual is large enough to be worth reporting.
 
 ---
 
@@ -481,3 +574,56 @@ Industry:
     https://www.billboard.com/music/music-news/nyfw-music-director-interview-7965672/
 23. Jovani, *Walking in a Pageant Gown with a Train.*
     https://www.jovani.com/blog/design-trends/pageant-gown-walking-practice/
+
+Sex differences:
+
+24. Bruening D.A., Frimenko R.E., Goodyear C., Bowden D.R., Fullenkamp A.M.
+    (2015). *Sex differences in whole body gait kinematics at preferred speeds.*
+    Gait & Posture. https://doi.org/10.1016/j.gaitpost.2014.12.011
+25. Bruening D.A., Baird A.R., Weaver K.J., Rasmussen A.T. (2020). *Whole body
+    kinematic sex differences persist across non-dimensional gait speeds.*
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC7440644/
+26. Ko S., Tolea M.I., Hausdorff J.M., Ferrucci L. (2011). *Sex-specific
+    differences in gait patterns of healthy older adults.*
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC3124580/
+27. Whitcome K.K., Miller E.E., Burns J.L. (2017). *Pelvic Rotation Effect on
+    Human Stride Length.* The Anatomical Record 300:752-763.
+    https://anatomypubs.onlinelibrary.wiley.com/doi/10.1002/ar.23551
+28. Lewis C.L., Laudicina N.M., Khuu A., Loverro K.L. *The Human Pelvis:
+    Variation in structure and function during gait.*
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC5545133/
+29. Frimenko R.E., Whitehead C., Bruening D.A. (2014). *Do Men and Women Walk
+    Differently? A Review and Meta-Analysis of Sex Difference in Non-Pathological
+    Gait Kinematics.* https://doi.org/10.21236/ada597428
+30. Bobbert M.F., Lemmens M.V., Groeneveld M.J. (2023). *Motion information
+    plays only a secondary role in sex identification of walking persons in
+    frontal view.* https://pmc.ncbi.nlm.nih.gov/articles/PMC9970005/
+31. Kozlowski L.T., Cutting J.E. (1977). *Recognizing the sex of a walker from a
+    dynamic point-light display.* https://doi.org/10.3758/bf03198740
+32. Cutting J.E., Proffitt D.R., Kozlowski L.T. (1978). *Generation of Synthetic
+    Male and Female Walkers through Manipulation of a Biomechanical Invariant.*
+    https://journals.sagepub.com/doi/10.1068/p070393
+33. Asanoi C., Oda K. (2022). *Important feature identification for perceptual sex
+    of point-light walkers using supervised machine learning.*
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC9652711/
+
+Men's walk and co-ed casting:
+
+34. wikiHow, *3 Ways to Walk the Runway for Male Models.*
+    https://www.wikihow.com/Walk-the-Runway-for-Male-Models
+35. MenStyleFashion, *Walk the Walk: Guide to Male Catwalk Choreography.*
+    https://menstylefashion.com/walk-walk-step-step-guide-male-catwalk-choreography/
+36. LiveAbout, *Learn How to Become a Male Runway Model.*
+    https://www.liveabout.com/how-to-become-a-male-runway-model-2379357
+37. Center Stage, *How To Walk Like A Model.*
+    https://centerstage.co.uk/2021/10/15/walk-like-a-model/
+38. NGM Modeling, *Male Model Ramp Walk Tutorial.*
+    https://www.ngmmodeling.com/male-model-ramp-walk-tutorial/
+39. Dazed, *Why genderless casting is fashion's next frontier.*
+    https://www.dazeddigital.com/fashion/article/43141/1/genderless-casting-nonbinary-trans-models-louis-vuitton-krow-jay-espinosa
+40. The Guardian, *Versace steers its trademark glamour beyond gender.*
+    https://theguardian.com/fashion/2020/feb/21/versace-steers-its-trademark-glamour-beyond-gender
+41. Vogue, *Burberry's Cool Androgyny for the Runway.*
+    https://www.vogue.com/article/burberry-fall-2016-runway-show-casting-models-mens-womens-androgyny-virginia-woolf-orlando
+42. AP News, *Gender blur shines at Paris men's fashion week.*
+    https://apnews.com/article/fashion-gender-bending-paris-week-men-nonbinary-abcd1317b357b062e9e4eb1195ed703f
