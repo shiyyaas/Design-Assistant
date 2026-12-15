@@ -122,3 +122,15 @@ h1 { font-size: 28px; letter-spacing: -1.2px; margin: 0; color: var(--ink); }
 .event .confidence.low { color: #8a6a16; }
 .summary { width: 100%; border-collapse: collapse; font-size: 14px; }
 .summary th, .summary td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+
+.mirror-body { background: #0e0e0c; color: #f0efe9; }
+.mirror-body .bar { background: #0e0e0c; border-bottom-color: #2a2a26; }
+.mirror-body h1 { color: #fff; }
+.mirror-stage { display: flex; justify-content: center; padding: var(--space-4); position: relative; }
+.mirror-stage canvas { width: min(480px, 92vw); height: auto; border-radius: var(--radius-md); background: #000; }
+.perf { position: absolute; top: var(--space-4); right: var(--space-4); font-size: 12px;
+  font-variant-numeric: tabular-nums; background: rgba(0,0,0,.6); color: #b8e986;
+  padding: 4px 10px; border-radius: var(--radius-full); }
+.perf.bad { color: #ff9a8a; }
+.mirror-body .status { color: #b9b8ae; }
+.mirror-body .notice { background: #3a2f12; color: #f3d998; border-color: #5a4a1c; }
