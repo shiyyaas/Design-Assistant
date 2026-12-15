@@ -54,6 +54,7 @@ All three features are implemented. The wardrobe cuts garments out of photograph
 
 - [Plan and status](docs/PLAN.md)
 - [Results](docs/RESULTS.md)
+- [Runway walk research](docs/WALK-RESEARCH.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Review checklist](docs/REVIEW.md)
 - [Demonstration script](docs/DEMO.md)

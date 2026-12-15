@@ -56,6 +56,14 @@ The units that remain unverified need material rather than code: real garment
 photographs, a full-body walk, a phone, and human annotators. They are listed
 here so that the difference between "written" and "proven" stays visible.
 
+## Research base
+
+[The runway walk research](WALK-RESEARCH.md) records what a runway walk is, how
+it is judged, and which criteria a camera can actually see. It is the evidence
+behind the feature set, and it identifies two gaps in the current analyzer:
+centre-line foot crossing, which is missing, and `shoulder_roll`, which is
+formulated in a way that fires on normal gait.
+
 ## How to read the units
 
 Each unit is sized **S**, **M** or **L** — rough effort bands, not dates. A unit is complete when its verification step passes, and several units have a verification step that produces a number for the report. Those numbers are the deliverable as much as the code.
