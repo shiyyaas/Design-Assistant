@@ -24,12 +24,12 @@ run. Where those differ, the gap is named rather than hidden.
 | W4 | Built | Verified on the fixture only; ten real garments outstanding |
 | W5 | Built | Skin exclusion and erase brush exist; the forearm frame was not available to re-test |
 | W6 | Built | Editor verified in a browser; correction distance not logged |
-| W7 | Built, different method | Uses an ImageNet classifier with an abstain floor, not a frozen embedding against labelled examples. Accuracy unmeasured |
+| W7 | Verified, different method | Uses an ImageNet classifier with an abstain floor, not a frozen embedding. On 8 held-out synthetic items: answered 3, all correct, abstained 5. Too small a set for an accuracy claim |
 | W8 | Verified | — |
 | W9 | Verified | Upload, correct and delete all confirmed in a browser |
 | W10 | Built | Harness produces the table; mask IoU and annotation need hand labels |
-| R1 | Built | Time map is constant-rate by construction; not compared against playback |
-| R2 | Verified | 33 landmarks per frame with confidence |
+| R1 | Built | Constant-rate by construction; not compared against playback |
+| R2 | Verified | 33 landmarks per frame with confidence; full visibility on a real full-body stock clip |
 | R3 | Partial | Torso normalisation and invalid masking done; pelvis-centred coordinates and gap interpolation are not |
 | R4 | Built | Six features, each declaring availability |
 | R5 | Built | Trajectory heuristic, verified on synthetic reversals; not on annotated clips |
