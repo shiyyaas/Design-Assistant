@@ -1,22 +1,54 @@
 # AI-Powered Fashion and Modeling Assistant
 
-A BCA final-year project proposal for fashion models. It combines a digital wardrobe, a live garment preview, and video-based runway practice feedback. This repository currently contains the research and design documentation.
+A BCA final-year project for fashion models. It combines a digital wardrobe, a live garment replacement preview that runs in the browser, and video-based runway practice feedback.
+
+This repository holds the research, design and feasibility documentation. The prototype is in progress.
 
 ## Objectives
 
-- Make personal garments easier to photograph, catalogue, and retrieve.
-- Let models preview the appearance of selected wardrobe items over a live camera image.
-- Help models review specific moments in a recorded runway walk by comparing visible movement with a permitted professional reference recorded under comparable conditions.
+- Make personal garments easier to photograph, catalogue and retrieve.
+- Let a model see a chosen garment replace the one they are wearing, live in the camera preview.
+- Help a model review specific moments in a recorded runway walk against a permitted reference recorded under comparable conditions.
 
 ## Core features
 
 | Feature | Proposed experience | Prototype scope |
 | --- | --- | --- |
-| Smart Digital Wardrobe | Photograph or upload a garment, remove its background automatically, suggest a category, and save it to a searchable wardrobe. | One garment per image, a small set of categories, and user corrections before saving. |
-| Real-Time Virtual Try-On | Select a saved garment and see a 2D overlay anchored to live body landmarks. | Front-facing upper-body garments. The preview shows approximate placement and appearance. It cannot predict size, physical fit, or drape. |
-| AI Runway Walk Analyzer | Upload a runway video, select a professional reference, and review timestamped feedback on posture, stride, balance, arm movement, and turns. | Single-person, fixed-camera clips. Feedback uses observable movement proxies and reports low-confidence sections as unassessable. |
+| Smart Digital Wardrobe | Upload a garment photo, flat-lay or worn, remove the background, suggest a category, and place six warp anchors before saving. | One garment per image, a small category set, manual correction of both category and anchors. |
+| Live Garment Replacement | Open the camera, select a saved garment, and see the garment you are wearing replaced by it in the preview. | One person, front-facing, upper-body garments with a roughly fitted silhouette. Composited, not generated. |
+| AI Runway Walk Analyzer | Upload a runway video, select a professional reference, and review timestamped observations on posture, stride, balance, arm movement and turns. | Single-person, fixed-camera clips. Observable movement proxies; sections the view cannot support are reported as unassessable. |
 
-The proposed stack uses React, Tailwind CSS and HTML Canvas in the browser, with Python, FastAPI and MongoDB on the backend. MediaPipe supplies pose landmarks, Rembg removes garment backgrounds, and OpenCV and NumPy support recorded-video analysis. Dynamic time warping aligns comparable movement sequences.
+## How the live preview works
+
+All live inference runs in the browser. No camera frame leaves the device.
+
+```
+camera frame
+  -> pose landmarks and a six-class person mask, every frame
+  -> erase the pixels labelled as clothing
+  -> warp the saved garment onto the body with a thin-plate spline
+  -> restore body-skin and hair pixels in front of the fabric
+  -> feather the seams
+```
+
+The garment is a flat photograph of a garment, warped onto a body. The preview composites existing pixels; it does not synthesise new ones. It therefore conveys placement and appearance, and cannot reproduce fabric drape, physical fit or lighting. [Technical feasibility](docs/TECHNICAL_FEASIBILITY.md) records the resulting limitations and the alternatives that were considered and rejected.
+
+## Technology stack
+
+The browser uses React, Tailwind CSS and HTML Canvas. MediaPipe tasks supply pose landmarks and person segmentation, and a triangle-mesh warp renders the garment.
+
+The Python backend uses FastAPI and SQLite for wardrobe storage, garment preparation and video analysis. Rembg extracts garments, and its clothing-parsing model handles photographs of garments being worn. MediaPipe supplies landmarks for recorded video, and OpenCV and NumPy support frame processing. Dynamic time warping aligns comparable movement sequences.
+
+## What the prototype does not do
+
+- It does not generate a photorealistic image of the wearer. That needs a server-side generative model and is documented as a possible later tier, not part of this build.
+- It does not estimate size, fit or drape, and cannot say whether a garment suits the wearer.
+- It does not support several people, side views, or garments whose silhouette differs substantially from the one being worn.
+- It does not measure three-dimensional movement from a single camera.
+
+## Project status
+
+Design documentation for all three features is present. No prototype has been built or measured, so every performance figure in these documents is a target rather than a result.
 
 ## Documentation
 
