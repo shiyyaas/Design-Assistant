@@ -16,7 +16,15 @@ from .landmarks import (
     RIGHT_WRIST,
 )
 
-FEATURE_NAMES = ["lean", "sway", "stride", "arm_swing", "shoulder_roll", "head_roll"]
+FEATURE_NAMES = [
+    "lean",
+    "sway",
+    "stride",
+    "crossing",
+    "arm_swing",
+    "counter_rotation",
+    "head_roll",
+]
 
 # The features without which a clip cannot be judged at all.
 CORE_FEATURES = ["lean", "stride"]
@@ -49,7 +57,21 @@ def _distance(a: tuple[float, float], b: tuple[float, float]) -> float:
 
 
 def build_series(frames: list[dict | None], timestamps: list[float]) -> FeatureSeries:
+    """Turn per-frame landmarks into the feature series the analyzer compares.
+
+    Everything is normalised so that one number means the same thing on a tall
+    model filmed close and a short model filmed far away:
+
+    - horizontal offsets divide by torso length (shoulder midpoint to hip
+      midpoint), so `lean` and `sway` are roughly the tangent of a body angle
+    - vertical and lateral distances divide by shoulder width
+
+    The camera is assumed to be in front of the model. In a side view the
+    lateral and depth components swap roles, and `crossing` stops meaning what
+    it means here.
+    """
     values = np.full((len(frames), len(FEATURE_NAMES)), np.nan)
+    column = {name: index for index, name in enumerate(FEATURE_NAMES)}
 
     for row, frame in enumerate(frames):
         if frame is None:
@@ -75,16 +97,26 @@ def build_series(frames: list[dict | None], timestamps: list[float]) -> FeatureS
         torso = _distance(shoulders, hips) if hips else None
 
         if hips and torso and torso > 1e-6:
-            values[row, 0] = (shoulders[0] - hips[0]) / torso
+            values[row, column["lean"]] = (shoulders[0] - hips[0]) / torso
         if hips and torso and torso > 1e-6 and ankle_l and ankle_r:
             ankles = _mid(ankle_l, ankle_r)
-            values[row, 1] = (shoulders[0] - ankles[0]) / torso
+            values[row, column["sway"]] = (shoulders[0] - ankles[0]) / torso
         if ankle_l and ankle_r:
-            values[row, 2] = _distance(ankle_l, ankle_r) / shoulder_width
+            values[row, column["stride"]] = _distance(ankle_l, ankle_r) / shoulder_width
+            values[row, column["crossing"]] = abs(ankle_l[0] - ankle_r[0]) / shoulder_width
         if wrist_l and wrist_r and torso and torso > 1e-6:
-            values[row, 3] = (wrist_l[1] - wrist_r[1]) / torso
-        values[row, 4] = (shoulder_l[1] - shoulder_r[1]) / shoulder_width
+            values[row, column["arm_swing"]] = (wrist_l[1] - wrist_r[1]) / torso
+
+        # Shoulder tilt alone is normal gait: the shoulder girdle and pelvis
+        # rotate in opposite directions, so a tilted shoulder line is the
+        # mechanism, not a fault. Only the relationship between the two carries
+        # information, which is why the pelvis is required here.
+        shoulder_tilt = (shoulder_l[1] - shoulder_r[1]) / shoulder_width
+        if hip_l and hip_r:
+            pelvis_tilt = (hip_l[1] - hip_r[1]) / shoulder_width
+            values[row, column["counter_rotation"]] = shoulder_tilt - pelvis_tilt
         if ear_l and ear_r:
-            values[row, 5] = (ear_l[1] - ear_r[1]) / shoulder_width
+            head_tilt = (ear_l[1] - ear_r[1]) / shoulder_width
+            values[row, column["head_roll"]] = head_tilt - shoulder_tilt
 
     return FeatureSeries(values=values, timestamps=np.asarray(timestamps, dtype=float))

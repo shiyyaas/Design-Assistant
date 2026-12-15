@@ -31,7 +31,7 @@ run. Where those differ, the gap is named rather than hidden.
 | R1 | Built | Constant-rate by construction; not compared against playback |
 | R2 | Verified | 33 landmarks per frame with confidence; full visibility on a real full-body stock clip |
 | R3 | Partial | Torso normalisation and invalid masking done; pelvis-centred coordinates and gap interpolation are not |
-| R4 | Built | Six features, each declaring availability |
+| R4 | Built | Seven features, each declaring availability. Centre-line crossing added and shoulder tilt replaced by shoulder-against-pelvis after the research pass; thresholds for lean and sway now scaled from published gait norms |
 | R5 | Verified | Turn found at 16.7 s on a real runway clip, matching the footage. Not yet checked against annotations |
 | R6 | Built | Not cross-checked against tslearn, which is not installed |
 | R7 | Built | Fired only inside the turn on real footage until a filter was added; residue after the turn remains |

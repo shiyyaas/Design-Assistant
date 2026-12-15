@@ -317,12 +317,28 @@ That is the single most valuable addition available, and it is cheap: the
 medio-lateral distance between the left and right ankles at foot contact, which
 our landmark set already contains.
 
+**Implemented.** `crossing` is now the lateral ankle separation normalised by
+shoulder width, and the summary reports its 5th percentile as `tightest`, the
+closest the feet come during the clip. On the reference clips the single model
+on a runway measured 0.029 at the tightest point and the outdoor catwalk 0.406,
+a factor of fourteen. The measure behaves as the literature predicts.
+
+What is still missing is the absolute value: how tight should a current runway
+walk be? Kobayashi et al. show the trend but publish no target. That question
+needs the user's reference clips and is deliberately left open.
+
 ### The second gap
 
 `shoulder_roll` as currently implemented measures absolute shoulder tilt.
 Normal gait has opposite shoulder and pelvis rotation, so this feature will fire
 on healthy walking. It needs to become a *counter-rotation* measure, shoulder
 angle relative to pelvis angle, or it should be removed. [A]
+
+**Implemented.** The feature is now `counter_rotation`, the shoulder-line angle
+minus the pelvis-line angle. If the pelvis is not visible the value is left
+missing rather than falling back to shoulder tilt, because the fallback is
+exactly the bug being fixed. `head_roll` was also made relative to the shoulder
+line, which turns it into the "chin parallel" cue that coaches actually name.
 
 ---
 

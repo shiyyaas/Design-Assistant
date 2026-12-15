@@ -98,6 +98,36 @@ real footage, and it is why the earlier synthetic tests were not evidence.
 The remaining events have still not been checked against a human judgement,
 so whether they are correct is unknown.
 
+### After the research pass
+
+The research in [WALK-RESEARCH.md](WALK-RESEARCH.md) changed the feature set:
+`shoulder_roll` became `counter_rotation`, `head_roll` became relative to the
+shoulder line, and `crossing` was added. Thresholds for `lean` and `sway` are
+now scaled from published variation in normal gait rather than guessed.
+
+| Clip | Crossing mean | Crossing tightest | Counter-rotation | Events |
+| --- | --- | --- | --- | --- |
+| 47779, single model on a runway | 0.256 | **0.029** | -0.029 | 0 |
+| 47777, several models, outdoor | 0.993 | 0.406 | +0.108 | 2 |
+
+The crossing measure separates the two clips by a factor of fourteen at the
+tightest point. That is the behaviour the literature predicts: the single model
+walks with her feet on a line, the outdoor catwalk does not.
+
+Two things follow, and only one is good news. The turn-related false positive is
+gone: clip 47779 now reports nothing, because every event it produced fell
+inside the turn or the one-second settling window after it. But zero events is
+also consistent with an analyzer that has become too quiet, and without
+annotations there is no way to tell a clean walk from a silenced detector.
+
+Clip 47777 still reports two events, at 14.7 s and 14.9 s, well away from its
+turn at 3.0 s. Whether they are real is unknown for the same reason.
+
+The settling window is one gait cycle, about 1.03 s (Murray et al. 1964), rather
+than the 0.3 s that was there before. That is a principled number rather than a
+tuned one, but it was chosen after seeing the residue, which is a form of
+fitting and should be said out loud.
+
 ## Numerical checks
 
 | Check | Result |

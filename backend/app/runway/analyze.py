@@ -9,14 +9,24 @@ from .ingest import TARGET_FPS, probe, sample_frames
 from .landmarks import extract
 from .phases import segment as segment_phases
 
-# Provisional until measured against annotated clips. They are the smallest
-# difference that a reviewer would call visible, not a calibrated value.
+# Thresholds apply to the difference between the clip and its reference, not to
+# an absolute value. Two of them are scaled from published variation in normal
+# walking, so they mean something rather than being invented:
+#
+#   lean   trunk obliquity in normal gait is 3.3 +/- 1.4 degrees (Chung et al.
+#          2010); tan(1.4) = 0.024, and three standard deviations is 0.073
+#   sway   lateral head sway is 6.0 +/- 1.7 cm (Murray et al. 1964); over a
+#          47 cm torso that is 0.036, and three standard deviations is 0.108
+#
+# The rest are the smallest difference a reviewer would call visible. They stay
+# provisional until annotated clips exist to calibrate against.
 THRESHOLDS = {
-    "lean": 0.08,
+    "lean": 0.07,
     "sway": 0.10,
     "stride": 0.18,
+    "crossing": 0.15,
     "arm_swing": 0.15,
-    "shoulder_roll": 0.10,
+    "counter_rotation": 0.12,
     "head_roll": 0.10,
 }
 MIN_VALID_FRACTION = float(os.environ.get("WARDROBE_RUNWAY_MIN_VALID", 0.60))
@@ -100,8 +110,14 @@ def _events_from_self(series: FeatureSeries) -> list[dict]:
     return events
 
 
-def _drop_turn_events(events: list[dict], phases: list[dict], margin: float = 0.3) -> list[dict]:
-    """Discard events inside the turn.
+# One gait cycle, about 1.03 s in normal adult walking (Murray et al. 1964).
+# After a turn the body is still unwinding for roughly that long, so the window
+# extends past the turn itself rather than stopping at its end.
+SETTLE_SECONDS = 1.0
+
+
+def _drop_turn_events(events: list[dict], phases: list[dict], margin: float = SETTLE_SECONDS) -> list[dict]:
+    """Discard events inside the turn and while the body settles after it.
 
     Turning rotates the shoulders and head by construction, so a shoulder tilt
     reported during a turn is the turn, not a fault. Measured on a real runway
@@ -126,6 +142,10 @@ def _summary(series: FeatureSeries) -> dict:
             "mean": round(float(np.nanmean(column_values)), 3),
             "spread": round(float(np.nanstd(column_values)), 3),
         }
+        if name == "crossing":
+            # The tightest lateral ankle separation in the clip. A walk that
+            # crosses the centre line spends part of each step close to zero.
+            summary[name]["tightest"] = round(float(np.nanpercentile(column_values, 5)), 3)
     return summary
 
 

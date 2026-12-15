@@ -1,7 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const LABELS = {
-  lean: 'Torso lean', sway: 'Side-to-side sway', stride: 'Stride width',
-  arm_swing: 'Arm swing', shoulder_roll: 'Shoulder tilt', head_roll: 'Head tilt',
+  lean: 'Torso lean', sway: 'Side-to-side sway', stride: 'Ankle separation',
+  crossing: 'Centre-line crossing', arm_swing: 'Arm swing',
+  counter_rotation: 'Shoulder against pelvis', head_roll: 'Head tilt',
 };
 
 function setStatus(message, isError = false) {
@@ -84,7 +85,10 @@ function render(result) {
   table.innerHTML = '<tr><th>Measure</th><th>Mean</th><th>Spread</th></tr>';
   for (const [key, value] of Object.entries(result.summary || {})) {
     const row = document.createElement('tr');
-    row.innerHTML = `<td>${LABELS[key] || key}</td><td>${value ? value.mean : '—'}</td><td>${value ? value.spread : '—'}</td>`;
+    const mean = value
+      ? (value.tightest !== undefined ? `${value.mean} (tightest ${value.tightest})` : value.mean)
+      : '—';
+    row.innerHTML = `<td>${LABELS[key] || key}</td><td>${mean}</td><td>${value ? value.spread : '—'}</td>`;
     table.appendChild(row);
   }
 }
