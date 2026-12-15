@@ -32,12 +32,12 @@ run. Where those differ, the gap is named rather than hidden.
 | R2 | Verified | 33 landmarks per frame with confidence; full visibility on a real full-body stock clip |
 | R3 | Partial | Torso normalisation and invalid masking done; pelvis-centred coordinates and gap interpolation are not |
 | R4 | Built | Six features, each declaring availability |
-| R5 | Built | Trajectory heuristic, verified on synthetic reversals; not on annotated clips |
+| R5 | Verified | Turn found at 16.7 s on a real runway clip, matching the footage. Not yet checked against annotations |
 | R6 | Built | Not cross-checked against tslearn, which is not installed |
-| R7 | Built | — |
+| R7 | Built | Fired only inside the turn on real footage until a filter was added; residue after the turn remains |
 | R8 | Built | Click-to-seek wired; seek accuracy not measured |
 | R9 | Verified | A waist-up clip is refused at 22% visibility |
-| R10 | Partial | Timing harness done; precision and recall need annotations |
+| R10 | Partial | Timing harness done; precision and recall need annotations, and there is still no human ground truth |
 | Gate | Not run | The mirror spike needs a real device |
 | M1 | Built | No track teardown on exit |
 | M2 | Partial | Inference runs on the main thread, not in a worker |

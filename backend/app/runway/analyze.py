@@ -100,6 +100,21 @@ def _events_from_self(series: FeatureSeries) -> list[dict]:
     return events
 
 
+def _drop_turn_events(events: list[dict], phases: list[dict], margin: float = 0.3) -> list[dict]:
+    """Discard events inside the turn.
+
+    Turning rotates the shoulders and head by construction, so a shoulder tilt
+    reported during a turn is the turn, not a fault. Measured on a real runway
+    clip, every event fired inside the turn window before this filter existed.
+    """
+    turn = next((phase for phase in phases if phase["name"] == "turn"), None)
+    if turn is None:
+        return events
+    low = turn["start"] - margin
+    high = turn["end"] + margin
+    return [event for event in events if event["end"] < low or event["start"] > high]
+
+
 def _summary(series: FeatureSeries) -> dict:
     summary = {}
     for column, name in enumerate(FEATURE_NAMES):
@@ -141,6 +156,8 @@ def analyze(query_path: Path, reference_path: Path | None = None) -> dict:
             "valid_fraction": round(valid_fraction, 3),
         }
 
+    phases = segment_phases(series)
+
     if reference_path is None:
         return {
             "status": "ok",
@@ -149,8 +166,8 @@ def analyze(query_path: Path, reference_path: Path | None = None) -> dict:
             "duration": round(duration, 2),
             "valid_fraction": round(valid_fraction, 3),
             "summary": _summary(series),
-            "phases": segment_phases(series),
-            "events": _events_from_self(series),
+            "phases": phases,
+            "events": _drop_turn_events(_events_from_self(series), phases),
         }
 
     reference_series, reference_frames = _series_for(reference_path)
@@ -184,6 +201,6 @@ def analyze(query_path: Path, reference_path: Path | None = None) -> dict:
         "valid_fraction": round(valid_fraction, 3),
         "alignment_cost": round(alignment.cost, 4),
         "summary": _summary(series),
-        "phases": segment_phases(series),
-        "events": _events_from_deltas(alignment.deltas, alignment.path),
+        "phases": phases,
+        "events": _drop_turn_events(_events_from_deltas(alignment.deltas, alignment.path), phases),
     }

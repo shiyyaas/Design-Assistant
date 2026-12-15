@@ -63,10 +63,40 @@ A full-body walk was then run through the same pipeline: Mixkit stock clip
 | Events, self-comparison | 0 |
 
 Full visibility throughout, so the landmarks hold up on real footage. The clip
-has no turn, so phase segmentation correctly reports a single phase and the
-approach/turn/return split is still unexercised on real video. Zero events in
-self-comparison is the expected result for a clip with no reference and is not
-evidence that the detector fires when it should.
+has no turn, so phase segmentation correctly reports a single phase.
+
+### Real runway clips
+
+Three free-licence clips from Mixkit, all 1280x720, all full-body:
+
+| Clip | Description | Length | Usable | Outcome | Phases | Events |
+| --- | --- | --- | --- | --- | --- | --- |
+| 47779 | model walking on a runway | 18.4 s | 0.996 | ok | approach 0–16.7, turn 16.7–17.1, return 17.1–18.3 | 1 |
+| 47777 | models on an outdoor catwalk | 25.8 s | 0.858 | ok | three phases | 2 |
+| 52270 | model in a white dress | 11.7 s | 0.497 | abstained | — | — |
+
+Clip 47779 is the useful one: a single model, full body throughout, walking
+and then turning. The detected turn at 16.7 s matches the clip, so phase
+segmentation works on real footage and not only on synthetic input.
+
+Clip 52270 was refused at 0.497 usable frames, just under the 0.60 floor. The
+model is framed more tightly there, so the feet leave the picture.
+
+### A defect this exposed
+
+Before any filtering, all four events reported on clip 47779 fell between
+15.5 s and 18.3 s — the turn. The system was reporting the model's turn as bad
+posture: shoulder tilt, head tilt and lean all spike when a person rotates,
+because rotating is what those features measure.
+
+Events inside the turn window are now discarded, which left one event at
+17.6 s, just after the turn. So the filter removes the systematic false
+positive but does not remove all turn-related residue; the margin is 0.3 s and
+is not calibrated. This is exactly the class of defect that only appears on
+real footage, and it is why the earlier synthetic tests were not evidence.
+
+The remaining events have still not been checked against a human judgement,
+so whether they are correct is unknown.
 
 ## Numerical checks
 
