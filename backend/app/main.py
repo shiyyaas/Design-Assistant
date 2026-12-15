@@ -13,8 +13,10 @@ from .db import connect, init_db
 from .errors import ApiError, api_error_handler, http_error_handler
 from .models import Category, Garment
 from .routes.garments import router as garments_router
+from .routes.runway import router as runway_router
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+WEB = Path(__file__).resolve().parent.parent / "web"
 
 
 def create_app() -> FastAPI:
@@ -39,6 +41,7 @@ def create_app() -> FastAPI:
     )
     app.mount("/fixtures", StaticFiles(directory=FIXTURES), name="fixtures")
     app.include_router(garments_router)
+    app.include_router(runway_router)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
@@ -60,6 +63,9 @@ def create_app() -> FastAPI:
             anchors=suggest_anchors(image),
             anchors_verified=True,
         )
+
+    # Mounted last so it acts as a fallback and does not shadow the API routes.
+    app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
 
     return app
 

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobe</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Wardrobe</h1>
+  <a class="button ghost" href="/runway.html">Runway feedback</a>
+  <select id="mode" class="select" aria-label="Photograph type">
+    <option value="flat">Flat-lay</option>
+    <option value="worn_upper">Worn, upper body</option>
+    <option value="worn_lower">Worn, lower body</option>
+    <option value="worn_full">Worn, full body</option>
+  </select>
+  <label class="button primary">
+    Add garment
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+  </label>
+</header>
+
+<nav class="filters" id="filters">
+  <button class="chip active" data-filter="all">All</button>
+  <button class="chip" data-filter="needs">Needs anchors</button>
+  <button class="chip" data-filter="tops">Tops</button>
+  <button class="chip" data-filter="bottoms">Bottoms</button>
+  <button class="chip" data-filter="outerwear">Outerwear</button>
+  <button class="chip" data-filter="dresses">Dresses</button>
+  <button class="chip" data-filter="uncategorized">Uncategorized</button>
+</nav>
+
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<main id="grid" class="grid"></main>
+
+<div id="modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <h2 id="sheet-title">Garment</h2>
+      <button class="icon" id="close" aria-label="Close">&times;</button>
+    </div>
+    <p class="hint" id="hint">Drag the six handles onto the shoulder seam, waist and hem.</p>
+    <div class="stage" id="stage">
+      <img id="stage-img" alt="Garment cutout">
+      <div id="handles"></div>
+    </div>
+    <details class="compare">
+      <summary>Compare with the original photo</summary>
+      <img id="original-img" alt="Original photo">
+    </details>
+    <div class="sheet-actions">
+      <button class="button ghost danger-text" id="delete">Delete</button>
+      <button class="button primary" id="save">Save anchors</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

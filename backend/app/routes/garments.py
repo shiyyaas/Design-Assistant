@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from ..anchors import suggest_anchors
+from ..category import suggest_category
 from ..config import Settings
 from ..db import connect
 from ..errors import ApiError
@@ -21,6 +22,8 @@ class UploadResult(BaseModel):
     garment: Garment
     flags: list[str]
     removed_skin_fraction: float
+    suggested_category: Category | None = None
+    suggested_confidence: float | None = None
 
 
 class GarmentPatch(BaseModel):
@@ -78,7 +81,7 @@ def upload(
     request: Request,
     file: UploadFile = File(...),
     mode: ExtractionMode = Form(ExtractionMode.FLAT),
-    category: Category = Form(Category.UNCATEGORIZED),
+    category: Category | None = Form(None),
 ) -> UploadResult:
     settings = _settings(request)
     image = load_upload(
@@ -94,6 +97,9 @@ def upload(
             422,
         )
 
+    suggestion = suggest_category(image)
+    resolved = category or (suggestion[0] if suggestion else Category.UNCATEGORIZED)
+
     garment_id = uuid.uuid4().hex
     _original_file(settings, garment_id).write_bytes(encode_png(image))
     _texture_file(settings, garment_id).write_bytes(encode_png(result.texture))
@@ -103,7 +109,7 @@ def upload(
         garment = create(
             conn,
             garment_id=garment_id,
-            category=category,
+            category=resolved,
             texture_path=f"/garments/{garment_id}/texture",
             original_path=f"/garments/{garment_id}/original",
             anchors=suggest_anchors(result.texture),
@@ -114,6 +120,8 @@ def upload(
         garment=garment,
         flags=result.flags,
         removed_skin_fraction=result.removed_skin_fraction,
+        suggested_category=suggestion[0] if suggestion else None,
+        suggested_confidence=suggestion[1] if suggestion else None,
     )
 
 
