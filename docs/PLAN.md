@@ -104,6 +104,7 @@ Nothing new is built here. Every feature is exercised together in one running ap
 | **H1** | End-to-end review: wardrobe, mirror and analyzer exercised in one session, defects logged and fixed | A written checklist run twice with no new defect found |
 | **H2** | Evaluation: annotation sessions, plausibility ratings, agreement between annotators, all results tables | Every number in the report traces to a harness run |
 | **H3** | Report, demo script, and a recorded fallback of the demo | The demo runs twice without a live fix |
+| **H4** | Deployment, written as `docs/DEPLOYMENT.md`: Dockerfile, compose file, Caddy for HTTPS, and the Oracle Always Free setup steps | The documented steps work on a machine that has never seen the repository |
 
 ## Build order and dependencies
 
@@ -116,7 +117,7 @@ R1 → R2 → R3 → R4 → R5 → R6 → R7 → R8 → R9 → R10
                                               ↓
 M1 → M2 → M3 → M4 → M5 → M6 → M7 → M8
                                               ↓
-                                    H1 → H2 → H3
+                                    H1 → H2 → H3 → H4
 ```
 
 Hard dependencies: **W2** blocks **W6** and **M3**; **W4** and **W5** block **M3**, because the mirror needs finished textures; **W2** blocks the whole of phase 2. **R6** is the only unit with an external correctness check, so it should not be rushed.
