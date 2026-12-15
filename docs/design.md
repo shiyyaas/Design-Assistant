@@ -1,104 +1,90 @@
-# Design
+# Design, applied
 
-Pinterest-shaped: images first, chrome last. Garments and the camera feed are the content, so the interface recedes until you need it.
+`Design.md` at the repository root describes Pinterest's system: its palette, type scale, radii, spacing and component vocabulary. This document applies that system to this product, and records the places where the product forces a departure.
 
-This is a working draft. Change anything here freely; it is easier to argue with a written token than with a feeling about a screenshot.
+Token names below refer to entries in `Design.md`. Where a rule is taken unchanged it is not repeated here.
 
-## Principles
+## Taken unchanged
 
-1. **Images carry the screen.** No illustration, no decorative graphics, no gradients. A screen with no image should have almost nothing else on it.
-2. **One accent, for state only.** Colour marks selection, warning and error. Everything else is ink on neutral, because the garment's own colour must not have to compete with the interface.
-3. **Never tint the product.** Every cutout sits on the same neutral tile at the same padding, so two garments can be compared honestly.
-4. **Flat over layered.** Rounded corners and hairlines instead of shadows and borders. Nothing floats.
-5. **The mirror keeps its centre clear.** No controls, labels or chrome over the torso region of the camera view.
+- The radius vocabulary: `{rounded.md}` 16px for controls and standard cards, `{rounded.lg}` 32px for sheets and modals, `{rounded.full}` for pills and thumbnails. No value in between.
+- The spacing scale on an 8px base, with `{spacing.sm}` 8px gutters in grids.
+- The type scale, with Inter as the documented substitute for Pin Sans and -1.2px tracking retained at the largest sizes.
+- Flat elevation. No shadow on any card. The only shadow is the modal's.
+- The blue focus ring `{colors.focus-outer}`, kept precisely because it is neither the brand red nor the error red.
+- Pinterest Red `{colors.primary}` used sparingly, and only for primary actions and active state.
 
-## Tokens
+## Dropped
 
-| Token | Value | Use |
+`Design.md` describes a marketing and discovery site. This product has no marketing surface, so `{typography.display-xl}`, the hero feature row, the sign-up CTA, the footer and the board vocabulary do not appear. The largest type in this application is `{typography.heading-xl}` 28px, used for screen titles.
+
+## Where the product overrides the system
+
+| System rule | Rule here | Why |
 | --- | --- | --- |
-| `--canvas` | `#F6F5F2` | Page background, warm off-white |
-| `--surface` | `#FFFFFF` | Cards, sheets |
-| `--ink` | `#14110F` | Primary text, primary buttons |
-| `--ink-muted` | `#6B6560` | Metadata, secondary text |
-| `--hairline` | `#E7E3DD` | Dividers, card edges |
-| `--accent` | `#B4552D` | Selection, active state, primary action |
-| `--danger` | `#A3271E` | Destructive actions, failures |
-| `--warn` | `#8A6A16` | Low confidence, abstention |
-| `--scrim` | `rgba(10,9,8,0.55)` | Modal backdrops |
-| `--tile` | `#F1EFEB` | Garment tile on cards |
-| `--tile-dark` | `#3A3733` | Garment tile in the anchor editor |
+| The photograph is the card: no internal padding, metadata as an overlay pill | Garment tiles are padded, with metadata below the cutout | An overlay pill sits on the product and hides the hem and shoulder, which are exactly what the user is judging |
+| Pins are never landscape | Landscape tiles are allowed | Flat-lay garments are wide. A pair of trousers is not a 2:3 portrait |
+| Pin tiles sit on `{colors.surface-card}` warm cream | Garment tiles sit on `{colors.canvas}` white with a `{colors.hairline}` border | A cream or white garment on a cream tile has no visible edge. The border guarantees an edge for every garment |
+| Red is the primary action | Red stays primary, but destructive actions are text-only behind a confirmation | `{colors.error}` is `#9e0a0a` and `{colors.primary}` is `#e60023`. A red Save beside a red Delete, in the same card, is ambiguous |
+| Hover states are undocumented by policy | Hover and focus states are documented per component | Cards carry actions that must be discoverable, and the anchor editor needs an obvious affordance |
 
-Radii: `8` small controls, `12` inputs, `16` cards and sheets, `999` pills.
-Spacing scale: `4 8 12 16 24 32 48`.
-Type: Inter or `system-ui`. Display `28/1.2`, title `20/1.3`, body `15/1.5`, meta `13/1.4`. Numerals in tables and timestamps use tabular figures.
-
-The anchor editor uses a dark tile because a white shirt on a light tile is invisible, and a black garment on a dark tile is invisible. `--tile-dark` reads both.
-
-## Layout
+## Screens
 
 ### Wardrobe
 
-- Masonry grid: 4 columns at 1280 and above, 3 at 960, 2 below. Gaps of 16.
-- Cards keep the garment's aspect ratio, minimum height 220. Radius 16, hairline edge, no shadow.
-- Card contents in order: cutout on `--tile`, name, category and metadata in `--ink-muted`, actions revealed on hover and focus.
-- Sticky filter row: category chips, plus a **Needs anchors** chip. That chip matters — an unverified garment is a garment the mirror cannot use, so it should be visible rather than buried in a detail view.
-- Empty state: one sentence and an upload button. No illustration.
+- Masonry grid at `{spacing.sm}` gutters, 4 columns at 1280 and above, 3 at 1024, 2 at 768, 2 at 480. Two columns on a phone rather than one, because a wardrobe is browsed by comparison.
+- Tile: cutout on `{colors.canvas}` inside a `{rounded.md}` border, `{spacing.lg}` padding, metadata below in `{typography.body-sm}`.
+- Filter row: `{component.filter-chip}` vocabulary, plus a **Needs anchors** chip. An unverified garment cannot be used by the mirror, so it is surfaced rather than buried.
+- Empty state: one sentence in `{typography.body-md}`, one `{component.button-primary}`. No illustration.
 
 ### Anchor editor
 
-- Full-screen sheet on a phone, side panel on desktop.
-- Scrim behind, garment on `--tile-dark`, centred.
-- Six handles, 44 px hit area, joined by hairlines so the torso quad is visible while placing.
-- Pinch to zoom. Handles are keyboard-movable with arrow keys, 1% per press and 10% with shift.
-- **Suggest** re-runs the silhouette estimate, **Reset** restores the previous positions.
-- Save stays disabled until all six anchors exist.
+- Full-width sheet on a phone, side panel on desktop, `{rounded.lg}` top corners.
+- Garment on `{colors.surface-dark}`. A white shirt on a light tile is invisible and a black garment on a dark tile is invisible; the mid-dark surface reads both.
+- Six handles at 44px, joined by `{colors.hairline}` lines so the torso quad is visible while placing.
+- Handles are keyboard-movable with arrow keys, 1% per press and 10% with shift.
+- Save is disabled until all six anchors exist.
 
 ### Mirror
 
-- Full-bleed video, mirrored for display, `object-fit: cover`.
-- The middle 60% of the screen is empty. No buttons, no labels, no frame.
-- Bottom rail: circular garment thumbnails at 64 px with 16 px gaps, the active one ringed in `--accent`.
-- Top-left status pill: **Live**, **Finding you**, **Paused**.
-- Bottom-right: one stop button.
+- Full-bleed video, mirrored for display, `object-fit: cover`. No card, no border, no radius.
+- The middle 60% of the screen carries nothing. No controls, no labels, no frame.
+- Bottom rail: circular thumbnails at 64px on `{rounded.full}`, the active one ringed in `{colors.primary}`.
+- Top-left status pill, `{rounded.full}`, on `{colors.surface-dark}` at 70% opacity.
+- Bottom-right: a single stop control.
 - Nothing moves except state transitions.
 
 ### Analyzer
 
-- Desktop: video at 60% width on the left, feedback rail at 40% on the right, independently scrollable.
-- Phone: video pinned at the top in 16:9, rail below it.
-- A feedback row shows timestamp in tabular figures, metric name, direction of difference, and a confidence chip. Clicking the row seeks the clip.
-- Low-confidence rows are muted and labelled, never hidden. A withheld measurement is a result.
+- Desktop: video at 60% width, feedback rail at 40%, independently scrollable. Phone: video pinned in 16:9 at the top, rail below.
+- A feedback row carries the timestamp in tabular figures, the metric, the direction, and a confidence chip.
+- Rows below the confidence threshold are muted and labelled, never hidden. A withheld measurement is a result.
 
 ## States
 
-Every screen needs all four. Missing states are where projects look unfinished.
+Every screen needs all five. Missing states are where a project looks unfinished.
 
 | State | Treatment |
 | --- | --- |
-| Loading | Skeleton card at the real card size, not a spinner |
+| Loading | Skeleton at the real card size, not a spinner |
 | Empty | One sentence, one action, no illustration |
-| Error | Plain sentence, what failed, one retry |
-| Permission denied | Explain what the camera is for, and that nothing leaves the device |
-| Extraction failed | Show the original photo beside the failure, offer retake or manual erase |
+| Error | What failed, in a sentence, with one retry |
+| Permission denied | What the camera is for, and that nothing leaves the device |
+| Extraction failed | The original photo beside the failure, with retake and manual erase |
 
 ## Motion
 
-160 ms, `cubic-bezier(0.2, 0, 0, 1)`. No bounce, no spring, no parallax. Honour `prefers-reduced-motion` by replacing transitions with instant changes.
+160ms, `cubic-bezier(0.2, 0, 0, 1)`. No bounce, no spring, no parallax. `prefers-reduced-motion` replaces transitions with instant changes.
 
 ## Accessibility
 
 - Text contrast 4.5:1, large text 3:1.
-- Focus ring 2 px `--accent` with 2 px offset. Never removed.
-- 44 px minimum target on anything tappable.
-- State is never communicated by colour alone; every colour change carries a label or an icon.
-- The camera and analyzer screens are operable by keyboard.
+- The focus ring is never removed.
+- 44px minimum on anything tappable, including anchor handles.
+- State is never carried by colour alone; every colour change carries a label or an icon.
+- The wardrobe, editor and analyzer are fully keyboard operable.
 
-## What to avoid
+## Integrity rule
 
-- **Shadows or filters on garment images.** They imply depth and change how the product reads.
-- **Textured or photographic backgrounds behind cutouts.** The garment edge disappears into it.
-- **Category colours.** Six saturated hues will fight every garment in the grid.
-- **Anything over the torso in the mirror.** It hides the seams the evaluation is measuring.
-- **A flattering frame around the preview.** No vignette, no soft edge, no glow. The preview is being judged, so the interface must not improve it.
+The preview is not to be flattered. No vignette, no soft edge, no glow, no filter, and nothing over the torso region.
 
-That last point is an integrity requirement, not an aesthetic one. The plausibility ratings are only worth recording if the interface is not doing half the work.
+This is a requirement rather than a preference. The plausibility ratings are recorded as a result, and they are worthless if the interface is doing part of the work.

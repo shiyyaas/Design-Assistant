@@ -48,12 +48,13 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 
 ## Project status
 
-Design documentation for all three features is present. No prototype has been built or measured, so every performance figure in these documents is a target rather than a result.
+Design documentation for all three features is present. The backend scaffold exists, but no feature is implemented yet, so every performance figure in these documents remains a target except the extraction baselines recorded in the plan.
 
 ## Documentation
 
 - [Plan](docs/PLAN.md)
-- [Design](docs/design.md)
+- [Design system, Pinterest reference](Design.md)
+- [Design applied to this product](docs/design.md)
 - [Academic abstract](docs/ABSTRACT.md)
 - [Research and gap analysis](docs/RESEARCH.md)
 - [Technical feasibility and evaluation plan](docs/TECHNICAL_FEASIBILITY.md)
