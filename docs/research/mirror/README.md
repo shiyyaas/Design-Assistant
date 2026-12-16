@@ -2,7 +2,10 @@
 
 [All research](../README.md)
 
-1. [Native platform research](NATIVE-MIRROR.md) covers camera access, pose estimation and latency.
-2. [Mirror algorithm](MIRROR-ALGORITHM.md) documents the retired browser prototype for future comparison.
+**Both Android and Windows will include the live mirror.** Native implementations remain in research.
 
-**Open question.** Can a native prototype keep the garment aligned during movement on a target phone? Measure frame delay, jitter and recovery after tracking loss.
+1. [Competitor study and visual references](COMPETITORS.md) compares live tracking with generated previews and defines the first cross-platform test.
+2. [Native platform research](NATIVE-MIRROR.md) covers camera access, pose estimation and latency.
+3. [Mirror algorithm](MIRROR-ALGORITHM.md) documents the retired browser prototype for future comparison.
+
+**Open question.** Can a native prototype keep the garment aligned during movement on both a target Android phone and a Windows laptop? Measure frame delay, jitter and recovery after tracking loss.

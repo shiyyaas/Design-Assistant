@@ -14,7 +14,7 @@ A BCA final-year project exploring garment organisation, live outfit previews an
 
 ## Project status
 
-**The Android and desktop apps are in the research phase.** Development has yet to begin on either client. Current [mirror research](docs/research/mirror/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/mirror/MIRROR-ALGORITHM.md) is a reference for future experiments.
+**The Android and desktop apps are in the research phase.** Both Android and Windows will include the live mirror, wardrobe and runway analyzer. Development has yet to begin on either client. Current [mirror research](docs/research/mirror/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/mirror/MIRROR-ALGORITHM.md) is a reference for future experiments.
 
 The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stores garments with six warp anchors and analyses uploaded runway clips. See [Results](docs/RESULTS.md) for existing measurements and open evaluation questions. Native performance remains unmeasured.
 

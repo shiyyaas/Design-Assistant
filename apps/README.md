@@ -10,51 +10,30 @@ Two clients, one service.
 | Pose | MediaPipe Tasks, GPU delegate | same models, different runtime |
 | Render | OpenGL ES | depends on the shell |
 | Service | remote over HTTPS | bundled, `127.0.0.1` |
-| Mirror | the real thing | secondary, see below |
+| Mirror | required | required |
 
 Both consume the same contract: [API-CONTRACT.md](../docs/API-CONTRACT.md).
 
-## What is actually native
+## Shared mirror requirements
 
-The word is doing different amounts of work on each platform, and pretending
-otherwise will cost weeks.
+Android and Windows must both provide Wardrobe, Live Mirror and Runway. Both mirrors should track the wearer in real time, switch saved garments, preserve foreground hands and hair, recover after tracking loss and release the camera on exit. Keep live frames on the device. Once models and a garment are cached, test the mirror with the service disconnected.
 
-**Android is native in the sense that matters.** `CameraX` gives frames
-straight from the sensor, MediaPipe runs on the GPU through its Android
-delegate, and the warp is an OpenGL ES draw call. This is the only way to get
-the frame rates the [mirror research](../docs/research/mirror/NATIVE-MIRROR.md)
-measured on real hardware.
+The [mirror comparison](../docs/research/mirror/COMPETITORS.md) defines common test scenarios. Use the same garment texture and normalised anchors on both platforms. Report performance independently.
 
-**Desktop is a shell unless someone writes a Direct3D renderer.** Tauri gives
-you WebView2, Electron gives you Chromium. Both run the mirror through the same
-JavaScript and WebGL pipeline as the browser client that was just deleted, with
-the same latency. A genuinely native Windows mirror means C++ and Direct3D, or
-C# and WinUI with a native capture pipeline. That is a different project.
+### Android candidate
 
-## The recommendation for desktop
+Test CameraX, MediaPipe Tasks and OpenGL ES. Measure preview delay during sustained use, including thermal throttling and camera rotation.
 
-**Consider leaving the mirror off the desktop app entirely.**
+### Windows candidates
 
-The wardrobe is a catalogue, which wants a big screen and a file picker. The
-runway analyzer produces a report, which you read on a laptop. Neither is
-phone-shaped. The mirror is: you prop a phone up, step back, and look at
-yourself. That is a phone in a room, not a laptop on a desk.
-
-So the desktop client should be wardrobe and runway, and the Android client
-should be all three. That keeps the desktop app honest — it does everything a
-desktop is good at, and claims nothing it cannot deliver — and it removes the
-awkward question of which shell to use for a feature that will not perform
-properly in either.
-
-If the mirror has to be on desktop, say so before the shell is chosen, because
-it changes the answer.
+Compare a native MediaCapture and MediaFrameReader pipeline with a Direct3D renderer against an embedded web renderer if considered. Choose the shell after testing end-to-end delay, camera switching and GPU transfers on an integrated-GPU laptop. A desktop camera may be built in or connected by USB. Support resizing and keyboard garment selection.
 
 ## Where the code will go
 
 ```
 apps/
   android/          Kotlin project
-  desktop/          shell project
+  desktop/          Windows project
 ```
 
 Neither directory is created yet. An empty directory is not a starting point,
@@ -71,7 +50,7 @@ not build.
    `com.google.mediapipe:tasks-vision`.
 3. Then the parts that are specific to this product, which are the parts worth
    writing carefully:
-   - the capture-to-texture path, so frames never touch CPU memory
+   - the capture-to-texture path, measuring any CPU copies
    - pose and segmentation wired to the live-stream API
    - the TPS warp as an OpenGL ES vertex buffer
    - the restore-skin occlusion pass from
