@@ -18,6 +18,10 @@ ENV WARDROBE_DATA_DIR=/data \
     WARDROBE_MODEL_CACHE=/models \
     PYTHONUNBUFFERED=1
 
+# Spaces runs Docker containers as an unprivileged user, so the writable
+# directories must exist and be writable before the app starts.
+RUN mkdir -p /data /models && chmod 777 /data /models
+
 EXPOSE 8000
 # Render, Railway and Fly all inject the port they expect the app to bind to.
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

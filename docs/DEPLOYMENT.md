@@ -81,6 +81,27 @@ process.
 Static hosting for the mirror plus a small Python instance for the rest is the
 cheapest arrangement that still demonstrates everything.
 
+## Hugging Face Spaces
+
+The Docker Space SDK builds this repository's Dockerfile directly, and the free
+CPU tier provides 16 GB of RAM. That headroom matters here: the service loads a
+segmentation model, a pose model and a classifier, which is uncomfortable in the
+512 MB tiers that other free platforms offer.
+
+Three things are specific to Spaces.
+
+The container runs as an unprivileged user, so `/data` and `/models` are created
+writable in the image rather than left to the startup code.
+
+Spaces route to a fixed port declared in the Space's README metadata as
+`app_port: 8000`. The image honours `$PORT` when a platform injects one and
+falls back to 8000 otherwise, so the same image serves both.
+
+Free Spaces have no persistent storage. Uploads, the database and the model
+cache live inside the container, so a restart empties the wardrobe and
+re-downloads roughly 350 MB of models. Persistent storage is a paid add-on. For
+a demonstration that is acceptable; for anything longer, mount a volume.
+
 ## Known constraints
 
 - SQLite with one process. Multiple workers would each hold their own file and

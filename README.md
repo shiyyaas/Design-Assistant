@@ -1,3 +1,13 @@
+---
+title: Design Assistant
+emoji: 👗
+colorFrom: purple
+colorTo: pink
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # AI-Powered Fashion and Modeling Assistant
 
 A BCA final-year project for fashion models. It combines a digital wardrobe, a live garment replacement preview that runs in the browser, and video-based runway practice feedback.
