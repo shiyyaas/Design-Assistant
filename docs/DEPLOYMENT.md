@@ -43,7 +43,8 @@ without a certificate.
 
 ## Models
 
-Four models are downloaded on first use and then cached:
+Four models are baked into the container image at build time, so a cold start
+needs no network and the first user request is not a two-minute wait:
 
 | Model | Size | Used by |
 | --- | --- | --- |
@@ -52,11 +53,13 @@ Four models are downloaded on first use and then cached:
 | `mobilenetv2-7` | 14 MB | category suggestion |
 | `pose_landmarker_lite` | 5.6 MB | runway analyzer |
 
-The first request for each pays that download. Warm them before a demonstration
-by uploading one flat-lay, one worn photograph, and one short clip, or mount the
-cache volumes so the images survive a restart.
+They are fetched during `docker build` and land in `/models`. Without that step
+every restart downloads 357 MB, which is slow on a free tier and fails outright
+when a container starts without outbound network.
 
-`U2NET_HOME` and `WARDROBE_MODEL_CACHE` control where they land.
+Running outside a container, the same files are fetched on first use instead, so
+the first flat-lay, worn photograph and clip each pay a download. `U2NET_HOME`
+and `WARDROBE_MODEL_CACHE` control where they land.
 
 ## Environment
 
@@ -101,6 +104,21 @@ Free Spaces have no persistent storage. Uploads, the database and the model
 cache live inside the container, so a restart empties the wardrobe and
 re-downloads roughly 350 MB of models. Persistent storage is a paid add-on. For
 a demonstration that is acceptable; for anything longer, mount a volume.
+
+## Verifying a deployment
+
+`scripts/verify_deploy.py` exercises what a user touches and reports pass or
+fail, using only the standard library so it runs from any machine:
+
+```bash
+python scripts/verify_deploy.py https://your-app.hf.space
+python scripts/verify_deploy.py https://your-app.hf.space --video clip.mp4
+```
+
+It checks health, the three pages, a garment upload through segmentation, the
+texture the mirror reads, deletion, and optionally the analyzer. It exits
+non-zero when something fails, so it can gate a release. Its output is also the
+evidence that a deployment works, which is worth keeping for the report.
 
 ## Known constraints
 
