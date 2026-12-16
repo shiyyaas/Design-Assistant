@@ -58,7 +58,7 @@ here so that the difference between "written" and "proven" stays visible.
 
 ## Research base
 
-[The runway walk research](WALK-RESEARCH.md) records what a runway walk is, how
+[The runway walk research](research/WALK-RESEARCH.md) records what a runway walk is, how
 it is judged, and which criteria a camera can actually see. It is the evidence
 behind the feature set, and it identifies two gaps in the current analyzer:
 centre-line foot crossing, which is missing, and `shoulder_roll`, which is

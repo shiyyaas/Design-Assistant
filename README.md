@@ -41,7 +41,7 @@ camera frame
   -> feather the seams
 ```
 
-The garment is a flat photograph of a garment, warped onto a body. The preview composites existing pixels; it does not synthesise new ones. It therefore conveys placement and appearance, and cannot reproduce fabric drape, physical fit or lighting. [Technical feasibility](docs/TECHNICAL_FEASIBILITY.md) records the resulting limitations and the alternatives that were considered and rejected.
+The garment is a flat photograph of a garment, warped onto a body. The preview composites existing pixels; it does not synthesise new ones. It therefore conveys placement and appearance, and cannot reproduce fabric drape, physical fit or lighting. [Technical feasibility](docs/research/TECHNICAL_FEASIBILITY.md) records the resulting limitations and the alternatives that were considered and rejected.
 
 ## Technology stack
 
@@ -64,13 +64,14 @@ All three features are implemented. The wardrobe cuts garments out of photograph
 
 - [Plan and status](docs/PLAN.md)
 - [Results](docs/RESULTS.md)
-- [Runway walk research](docs/WALK-RESEARCH.md)
+- [Runway walk research](docs/research/WALK-RESEARCH.md)
+- [Native mirror research](docs/research/NATIVE-MIRROR.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Review checklist](docs/REVIEW.md)
 - [Demonstration script](docs/DEMO.md)
 - [Design system, Pinterest reference](Design.md)
 - [Design applied to this product](docs/design.md)
 - [Academic abstract](docs/ABSTRACT.md)
-- [Research and gap analysis](docs/RESEARCH.md)
-- [Technical feasibility and evaluation plan](docs/TECHNICAL_FEASIBILITY.md)
-- [References and verification notes](docs/REFERENCES.md)
+- [Research and gap analysis](docs/research/RESEARCH.md)
+- [Technical feasibility and evaluation plan](docs/research/TECHNICAL_FEASIBILITY.md)
+- [References and verification notes](docs/research/REFERENCES.md)

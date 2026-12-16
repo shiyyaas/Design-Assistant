@@ -100,7 +100,7 @@ so whether they are correct is unknown.
 
 ### After the research pass
 
-The research in [WALK-RESEARCH.md](WALK-RESEARCH.md) changed the feature set:
+The research in [WALK-RESEARCH.md](research/WALK-RESEARCH.md) changed the feature set:
 `shoulder_roll` became `counter_rotation`, `head_roll` became relative to the
 shoulder line, and `crossing` was added. Thresholds for `lean` and `sway` are
 now scaled from published variation in normal gait rather than guessed.
