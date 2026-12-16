@@ -3,7 +3,7 @@
 | Topic | What you’ll find |
 |---|---|
 | [Wardrobe](wardrobe/README.md) | Photo import, five app comparisons, garment extraction, category suggestions, duplicate detection, outfit recommendations and offline storage |
-| [Live mirror](mirror/README.md) | Competitor demos, tracking, segmentation, garment deformation, lighting, occlusion, generative try-on and Android GPU rendering |
+| [Live mirror](mirror/README.md) | Competitor demos, tracking, segmentation, garment deformation, lighting, occlusion, generative try-on and GPU rendering on Android and Windows |
 | [Runway](runway/README.md) | Walk analysis, camera constraints and feedback validation |
 | [Shared research](shared/README.md) | Project-wide research, feasibility and references |
 
