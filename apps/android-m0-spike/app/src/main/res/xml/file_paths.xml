@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path
+        name="traces"
+        path="traces/" />
+    <files-path
+        name="internal_traces"
+        path="traces/" />
+</paths>

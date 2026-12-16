@@ -67,10 +67,24 @@ and `WARDROBE_MODEL_CACHE` control where they land.
 | `WARDROBE_MAX_UPLOAD_BYTES` | 20 MB | upload size ceiling |
 | `WARDROBE_MAX_PIXELS` | 40,000,000 | decoded pixel ceiling |
 | `WARDROBE_ALLOWED_ORIGINS` | `http://localhost:5173` | CORS origins |
+| `FASHYY_API_TOKEN` | unset | when set, every route except `/healthz` and `/health` requires `Authorization: Bearer <token>` |
 | `WARDROBE_MODEL_CACHE` | `~/.cache/wardrobe` | classifier and pose models |
 | `WARDROBE_POSE_MODEL` | cache path | explicit pose model location |
 | `WARDROBE_RUNWAY_MIN_VALID` | `0.60` | visibility needed before judging a clip |
 | `WARDROBE_RUNWAY_MIN_FRAMES` | `30` | minimum clip length in frames |
+
+## Auth
+
+`FASHYY_API_TOKEN` is optional for local development. When it is set, the API
+rejects every route except `/healthz` and `/health` unless the request carries
+`Authorization: Bearer <token>`; failures return `401` with the usual error
+envelope and a `WWW-Authenticate: Bearer` header. CORS preflight `OPTIONS`
+requests are allowed through so a browser client can discover the policy.
+
+```bash
+export FASHYY_API_TOKEN=replace-me
+curl -H "Authorization: Bearer $FASHYY_API_TOKEN" http://localhost:8000/garments
+```
 
 ## Hosting
 
@@ -122,5 +136,5 @@ evidence that a deployment works, which is worth keeping for the report.
 
 - SQLite with one process. Multiple workers would each hold their own file and
   contend on writes, so run a single uvicorn worker.
-- A single bearer token protects the demo. There are no accounts, so the token is shared and rotated; that is acceptable for a demonstration and is not acceptable for a multi-user release.
+- A single bearer token protects the demo when `FASHYY_API_TOKEN` is set. There are no accounts, so the token is shared and rotated; that is acceptable for a demonstration and is not acceptable for a multi-user release. Health checks stay public so a platform can probe the service.
 - Uploaded clips are retained for 7 days and then removed by the cleanup job; users can delete them sooner.

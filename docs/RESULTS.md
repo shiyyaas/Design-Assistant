@@ -3,6 +3,13 @@
 Everything here was produced on a 4-core, 15 GB container with no GPU. Figures
 are wall-clock, single run, unless stated otherwise.
 
+## Native mirror
+
+No on-device mirror measurements exist yet. The M0 Android spike in
+[`apps/android-m0-spike/`](../apps/android-m0-spike/README.md) builds and writes
+a frame trace, but it has not run on the Vivo Y50 or Vivo Y30. FPS, overlay age,
+hold time and thermal drift remain unmeasured until it does.
+
 ## Wardrobe
 
 | Operation | Input | Time |

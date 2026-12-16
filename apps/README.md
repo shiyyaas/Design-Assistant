@@ -4,7 +4,7 @@ Two clients, one service.
 
 | | Android | Desktop (Windows) |
 | --- | --- | --- |
-| Status | v1 target | v1.1 |
+| Status | M0 spike in [`android-m0-spike/`](android-m0-spike/README.md) | v1.1 |
 | Language | Kotlin | C++/WinRT (WinUI 3) |
 | Camera | CameraX | MediaCapture + MediaFrameReader |
 | Pose | MediaPipe Tasks, GPU delegate | MediaPipe native |
@@ -38,34 +38,29 @@ Test CameraX, MediaPipe Tasks and OpenGL ES. Measure preview delay during sustai
 
 Compare a native MediaCapture and MediaFrameReader pipeline with a Direct3D renderer against an embedded web renderer if considered. Choose the shell after testing end-to-end delay, camera switching and GPU transfers on an integrated-GPU laptop. A desktop camera may be built in or connected by USB. Support resizing and keyboard garment selection.
 
-## Where the code will go
+## Where the code is
 
 ```
 apps/
-  android/          Kotlin project
-  desktop/          Windows project
+  android-m0-spike/   Kotlin measurement app (M0, not the v1 app)
+  desktop/            Windows project (not created yet)
 ```
 
-Neither directory is created yet. An empty directory is not a starting point,
-and a Gradle project written by hand, blind, with guessed plugin versions, does
-not build.
+The Android spike is a real Gradle project. It exists to answer the M0 gate, not
+to become the v1 app. Keep its measurement code and delete the rest when the
+gate is decided.
 
-### How the Android app should start
+### Android M0 spike
 
-1. Android Studio, New Project, Empty Compose Activity, Kotlin. This generates
-   a Gradle setup whose AGP, Kotlin and Compose versions actually match each
-   other. Hand-written build files are the most common reason a fresh project
-   will not compile.
-2. Add `camera-camera2`, `camera-lifecycle`, `camera-view`, and
-   `com.google.mediapipe:tasks-vision`.
-3. Then the parts that are specific to this product, which are the parts worth
-   writing carefully:
-   - the capture-to-texture path, measuring any CPU copies
-   - pose and segmentation wired to the live-stream API
-   - the TPS warp as an OpenGL ES vertex buffer
-   - the restore-skin occlusion pass from
-     [MIRROR-ALGORITHM.md](../docs/research/mirror/MIRROR-ALGORITHM.md)
-   - an API client for the wardrobe
+Open [`android-m0-spike/README.md`](android-m0-spike/README.md) for build,
+install, trace and protocol details. In short:
 
-Step 3 is where the work is. Steps 1 and 2 are generated, and generating them
-by hand would produce something that looks finished and does not build.
+```sh
+cd apps/android-m0-spike
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+It uses CameraX, MediaPipe Tasks and OpenGL ES 3, measures overlay age per
+presented frame, and writes a CSV trace. The first build downloads about 22 MB
+of model files into a gitignored directory.

@@ -8,6 +8,7 @@ from PIL import Image
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .anchors import suggest_anchors
+from .auth import BearerAuthMiddleware
 from .config import load_settings
 from .db import connect, init_db
 from .errors import ApiError, api_error_handler, http_error_handler
@@ -32,6 +33,7 @@ def create_app() -> FastAPI:
     app.state.settings = settings
     app.add_exception_handler(ApiError, api_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_error_handler)
+    app.add_middleware(BearerAuthMiddleware, token=settings.api_token)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),
@@ -43,6 +45,7 @@ def create_app() -> FastAPI:
     app.include_router(runway_router)
 
     @app.get("/healthz")
+    @app.get("/health", include_in_schema=False)
     def healthz() -> dict[str, str]:
         conn = connect(settings.db_path)
         try:

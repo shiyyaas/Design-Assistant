@@ -9,6 +9,7 @@ class Settings:
     max_upload_bytes: int
     max_pixels: int
     allowed_origins: tuple[str, ...]
+    api_token: str | None
 
     @property
     def originals_dir(self) -> Path:
@@ -35,4 +36,5 @@ def load_settings() -> Settings:
             ).split(",")
             if origin.strip()
         ),
+        api_token=(os.environ.get("FASHYY_API_TOKEN") or "").strip() or None,
     )

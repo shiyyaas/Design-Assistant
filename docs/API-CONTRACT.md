@@ -15,6 +15,8 @@ Base URL is whatever hosts it. The Windows client uses the hosted service.
 - IDs are opaque hex strings. Clients must not parse them.
 - Times are not returned; timestamps inside runway feedback are seconds into
   the clip.
+- When `FASHYY_API_TOKEN` is set, every endpoint except `/healthz` and `/health`
+  requires `Authorization: Bearer <token>`.
 
 ## Garment
 
@@ -49,6 +51,7 @@ that resizes the texture must map them proportionally, not re-detect them.
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/healthz` | `{"status":"ok","db":"ok"}` |
+| GET | `/health` | Alias for `/healthz`; hidden from OpenAPI |
 
 ### Fixture
 
