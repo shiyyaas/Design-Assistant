@@ -1,5 +1,5 @@
 ---
-title: Design Assistant
+title: Fashyy
 emoji: 👗
 colorFrom: purple
 colorTo: pink
@@ -8,13 +8,13 @@ app_port: 8000
 pinned: false
 ---
 
-# AI-Powered Fashion and Modeling Assistant
+# Fashyy
 
-A BCA final-year project exploring garment organisation, live outfit previews and runway practice for fashion models.
+Fashyy is a BCA final-year project exploring garment organisation, live outfit previews and runway practice for fashion models.
 
 ## Project status
 
-**The Android and desktop apps are in the research phase.** Both Android and Windows will include the live mirror, wardrobe and runway analyzer. Development has yet to begin on either client. Current [mirror research](docs/research/mirror/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/mirror/MIRROR-ALGORITHM.md) is a reference for future experiments.
+**The Android app is the v1 target; the Windows app follows as v1.1.** Development has yet to begin on either client. The mirror is gated by a Milestone 0 measurement on both target phones (Vivo Y50 primary, Vivo Y30 floor). If the Y50 passes and the Y30 falls short, the mirror is gated by device capability; if the Y50 fails, v1 ships the wardrobe and runway modules and the mirror becomes a v1.1 experiment. Current [mirror research](docs/research/mirror/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/mirror/MIRROR-ALGORITHM.md) is a reference for future experiments.
 
 The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stores garments with six warp anchors and analyses uploaded runway clips. See [Results](docs/RESULTS.md) for existing measurements and open evaluation questions. Native performance remains unmeasured.
 
@@ -64,6 +64,9 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 
 ## Documentation
 
+- [Product blueprint](docs/blueprint/PRODUCT.md)
+- [Design blueprint](docs/blueprint/DESIGN.md)
+- [Technical architecture](docs/blueprint/ARCHITECTURE.md)
 - [Results](docs/RESULTS.md)
 - [Runway walk research](docs/research/runway/README.md)
 - [Native mirror research](docs/research/mirror/NATIVE-MIRROR.md)

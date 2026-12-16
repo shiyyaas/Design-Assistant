@@ -2,16 +2,11 @@
 
 ## What actually needs a server
 
-Two native clients and one service.
+One service, two clients in sequence.
 
-The **Android app** and the **desktop app** are the product. Both talk to the
-same HTTP API over JSON and multipart uploads. The mirror runs on the device and
-needs no server at all; the wardrobe and the runway analyzer do, because they
-run models in Python and keep a SQLite database.
+The **Android app** is the v1 product; the **Windows app** follows as v1.1. Both talk to the same HTTP API over JSON and multipart uploads. The mirror runs on the device and needs no server at all; the wardrobe and the runway analyzer do, because they run models in Python and keep a SQLite database.
 
-The desktop app can bundle the service and run it on `127.0.0.1`, which makes it
-fully offline. The Android app cannot carry a Python runtime, so it needs the
-service hosted somewhere reachable.
+The Windows app talks to the hosted service in v1.1. Bundling the Python service is a later option, not the v1 plan. The Android app cannot carry a Python runtime, so it needs the service hosted somewhere reachable.
 
 ## Local
 
@@ -84,7 +79,7 @@ operation is a four-second segmentation. A single small instance with 1 GB of
 RAM runs it, though model loading will be slow on the first request of each
 process.
 
-Static hosting for the mirror plus a small Python instance for the rest is the
+A native client plus a small Python instance for the wardrobe and runway is the
 cheapest arrangement that still demonstrates everything.
 
 ## Hugging Face Spaces
@@ -118,7 +113,7 @@ python scripts/verify_deploy.py https://your-app.hf.space
 python scripts/verify_deploy.py https://your-app.hf.space --video clip.mp4
 ```
 
-It checks health, the three pages, a garment upload through segmentation, the
+It checks health, a garment upload through segmentation, the
 texture the mirror reads, deletion, and optionally the analyzer. It exits
 non-zero when something fails, so it can gate a release. Its output is also the
 evidence that a deployment works, which is worth keeping for the report.
@@ -127,8 +122,5 @@ evidence that a deployment works, which is worth keeping for the report.
 
 - SQLite with one process. Multiple workers would each hold their own file and
   contend on writes, so run a single uvicorn worker.
-- No authentication. Anyone who reaches the service can read, add and delete
-  garments. That is acceptable for a demonstration and is not acceptable for
-  anything else.
-- Uploaded clips are kept on disk under the data directory and are never
-  cleaned up.
+- A single bearer token protects the demo. There are no accounts, so the token is shared and rotated; that is acceptable for a demonstration and is not acceptable for a multi-user release.
+- Uploaded clips are retained for 7 days and then removed by the cleanup job; users can delete them sooner.

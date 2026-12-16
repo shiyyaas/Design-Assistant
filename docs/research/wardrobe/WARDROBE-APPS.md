@@ -1,6 +1,6 @@
 # Wardrobe research 02 — From a closet full of clothes to one usable look
 
-16 December 2026 · Product and interface review for Design Assistant
+16 December 2026 · Product and interface review for Fashyy
 
 **Recommendation to test.** Let someone start with a garment they have to wear or a brief they need to satisfy. Both paths should open the same editable outfit. For a model preparing for a casting, keeping the required black trousers while replacing the shoes is more useful than generating another complete look.
 
@@ -72,7 +72,7 @@ I reviewed selected comments from Apple's most-recent US review feeds. Each feed
 | [Essembl](https://itunes.apple.com/us/rss/customerreviews/id=6479642952/sortby=mostrecent/json) 14892528520 | Liked detection but found the interface crowded | Find and edit today's suggestion without a tutorial |
 | [SimpleCloset](https://itunes.apple.com/us/rss/customerreviews/id=1344153452/sortby=mostrecent/json) 14046441498 | Wanted to share or transfer a closet | Share one look with a stylist while keeping other garments private |
 
-## Proposed screen flow for Design Assistant
+## Proposed screen flow for Fashyy
 
 These are research sketches. Native development has yet to begin.
 

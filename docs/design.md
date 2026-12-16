@@ -2,6 +2,8 @@
 
 [Design system](../Design.md) · [Wardrobe screenshots](research/wardrobe/WARDROBE-APPS.md#design-references) · [Research library](research/README.md)
 
+> **Superseded.** The approved screen behaviour is in [docs/blueprint/DESIGN.md](blueprint/DESIGN.md). This page is kept as a research sketch.
+
 These layouts are proposals for a first prototype. The walkthrough follows a model preparing for a casting that requires black trousers and closed shoes.
 
 ## Navigation

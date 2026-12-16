@@ -1,5 +1,5 @@
 ---
-name: Design Assistant
+name: Fashyy
 status: proposal
 colors:
   canvas: "#F7F7F5"
@@ -18,7 +18,7 @@ colors:
   dark-danger: "#FFAAA9"
 ---
 
-# Design Assistant · Design system
+# Fashyy · Design system
 
 **Give the clothes the clearest part of the screen.** A model preparing for a casting should be able to find a particular jacket, compare two looks and review a walk without losing sight of the garment. Use a quiet photographic surface for that work. Float a small set of controls above it.
 
@@ -94,7 +94,7 @@ Let the selected image expand from its grid position and collapse back to the sa
 
 The linked [15-screen comparison](docs/research/wardrobe/WARDROBE-APPS.md#design-references) contains original publisher images. Use the following questions when reviewing them.
 
-| Reference | Pattern to borrow | Adaptation for Design Assistant |
+| Reference | Pattern to borrow | Adaptation for Fashyy |
 |---|---|---|
 | Fits | Freeform canvas and rapid swapping | Keep required garments fixed while changing one slot |
 | Acloset | Import review and calendar | Confirm ownership and distinguish planned looks from actual wears |

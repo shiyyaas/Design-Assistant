@@ -2,9 +2,9 @@
 
 ## Description
 
-The AI-Powered Fashion and Modeling Assistant is a proposed Bachelor of Computer Applications final-year project for fashion models. It investigates whether on-device computer vision can support garment organisation, a live visual preview of a selected garment, and structured runway practice review within a single workflow.
+Fashyy is a proposed Bachelor of Computer Applications final-year project for fashion models. It investigates whether on-device computer vision can support garment organisation, a live visual preview of a selected garment, and structured runway practice review within a single workflow.
 
-Two native clients will provide the interface: an Android application, and a desktop application for Windows. Both will communicate with a shared Python service that stores garments and analyses recorded clips. The live preview runs entirely on the device and needs no service at all.
+The Android application is the first client; a Windows desktop application follows as v1.1. Both communicate with a shared Python service that stores garments and analyses recorded clips. The live preview runs entirely on the device and needs no service at all.
 
 The Smart Digital Wardrobe will accept a garment photograph, either a flat-lay or a photograph of the garment being worn, extract the garment, suggest a category, and record six warp anchors describing where the garment's shoulders, waist and hem sit inside the extracted image.
 

@@ -1,10 +1,12 @@
 # API contract
 
+> **Target contract.** The v1 contract, including the M1 status-code changes and the Looks and runway endpoints, is in [docs/blueprint/ARCHITECTURE.md §5.8](blueprint/ARCHITECTURE.md#58-api-contract). This page describes the running service as of 16 December 2026.
+
 Both native clients talk to this service. The contract is generated from the
 running code in `backend/app/`, not from intention; where a client needs
 something the service does not return, the service changes first.
 
-Base URL is whatever hosts it. The desktop client runs it on `127.0.0.1`.
+Base URL is whatever hosts it. The Windows client uses the hosted service.
 
 ## Conventions
 

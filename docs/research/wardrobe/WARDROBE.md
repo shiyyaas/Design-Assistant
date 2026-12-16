@@ -12,7 +12,7 @@
 - The [web importer](https://github.com/tandpfun/wardrobe/blob/75352bb1bb930642246e997b2f0204eb20a13699/scripts/import-job-api.mjs#L430-L475) sends a source image to an image editing model, removes the generated solid background and offers review. A separate stage combines the garment and a reference portrait to generate a still photo. The [local library](https://github.com/tandpfun/wardrobe/blob/75352bb1bb930642246e997b2f0204eb20a13699/README.md) stores files on disk. With default settings, the web workflow sends images to OpenAI for processing.
 - The [outfit workflow](https://github.com/tandpfun/wardrobe/blob/75352bb1bb930642246e997b2f0204eb20a13699/.agents/skills/generate-outfits/SKILL.md) selects combinations from saved items, rejects repeated sets and checks the generated looks. A lookbook can help users explore combinations. It provides no evidence of physical fit or live tracking performance.
 
-## Design Assistant hypothesis
+## Fashyy hypothesis
 
 Start with an outfit photo and show one candidate per visible garment. Let the user confirm a new item, link it to an existing piece or defer it. Keep the source crop available during review. Two similar black shirts should stay separate unless the wearer confirms a match.
 
