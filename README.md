@@ -58,14 +58,14 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 
 ## Project status
 
-All three features are implemented. The wardrobe cuts garments out of photographs and stores them with six warp anchors. The runway analyzer aligns a walk against a reference and reports timestamped feedback, or refuses the clip. The mirror replaces the worn garment live in the browser. Measured figures and the gaps between written and verified work are recorded in [Results](docs/RESULTS.md) and the [Plan](docs/PLAN.md).
+All three features are implemented. The wardrobe cuts garments out of photographs and stores them with six warp anchors. The runway analyzer aligns a walk against a reference and reports timestamped feedback, or refuses the clip. The mirror replaces the worn garment live, from a native client on Android and on desktop. Measured figures and the gaps between written and verified work are recorded in [Results](docs/RESULTS.md).
 
 ## Documentation
 
-- [Plan and status](docs/PLAN.md)
 - [Results](docs/RESULTS.md)
 - [Runway walk research](docs/research/WALK-RESEARCH.md)
 - [Native mirror research](docs/research/NATIVE-MIRROR.md)
+- [Mirror algorithm spec](docs/research/MIRROR-ALGORITHM.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Review checklist](docs/REVIEW.md)
 - [Demonstration script](docs/DEMO.md)

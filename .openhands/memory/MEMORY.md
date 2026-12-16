@@ -27,7 +27,7 @@ its old cwd. Use `cd X; cmd &` or absolute paths.
 
 ## Architecture
 
-- `backend/app/` — FastAPI. `web/` holds the three pages, served by a
+- `backend/app/` — FastAPI, API only (browser client removed). Was: `web/` held three pages, served by a
   StaticFiles mount registered **last** so it does not shadow API routes.
 - Garment contract (`models.Garment`) is shared with the mirror and deliberately
   has no `original_path`; the original is at `/garments/{id}/original`.

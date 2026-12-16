@@ -1,5 +1,5 @@
 services:
-  wardrobe:
+  api:
     build: .
     ports:
       - "8000:8000"
@@ -9,25 +9,7 @@ services:
       WARDROBE_MODEL_CACHE: /models
     volumes:
       - wardrobe-data:/data
-      - model-cache:/models
-    restart: unless-stopped
-
-  # Adds HTTPS, which the mirror needs before a phone will allow the camera.
-  proxy:
-    image: caddy:2-alpine
-    depends_on:
-      - wardrobe
-    environment:
-      DOMAIN: ${DOMAIN:-localhost}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
     restart: unless-stopped
 
 volumes:
   wardrobe-data:
-  model-cache:
-  caddy-data:

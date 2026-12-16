@@ -10,6 +10,9 @@ written down, and a claim that cannot be sourced is labelled as a guess.
 - [NATIVE-MIRROR.md](NATIVE-MIRROR.md) — what iOS and Android can and cannot
   give a live mirror: camera access, pose inference costs, the front-camera
   depth limitation, warping methods and why generative try-on is not real time.
+- [MIRROR-ALGORITHM.md](MIRROR-ALGORITHM.md) — the mirror pipeline as
+  built: anchors, thin-plate spline, mesh rasterisation, and the
+  restore-skin occlusion trick. The reference the native ports match.
 - [RESEARCH.md](RESEARCH.md) — problem analysis, existing solutions, gaps.
 - [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md) — architecture, per
   feature feasibility, and the alternatives considered and rejected.

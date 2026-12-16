@@ -1,3 +1,8 @@
+> **Stale.** This script was written for the browser client, which has been
+> removed now that the product is two native apps. Rewrite it once the
+> Android and desktop clients exist. The wardrobe and runway sections still
+> describe behaviour that has not changed; the mirror section does not.
+
 # Demonstration script
 
 Roughly seven minutes. Each section has a fallback for when the live path fails.

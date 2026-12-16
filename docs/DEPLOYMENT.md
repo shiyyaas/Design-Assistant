@@ -2,13 +2,16 @@
 
 ## What actually needs a server
 
-The mirror does not. It is static HTML, JavaScript and two models fetched from a
-CDN, so it can be hosted anywhere that serves files. Only the wardrobe and the
-runway analyzer need Python, because they run models on the server and keep a
-SQLite database.
+Two native clients and one service.
 
-That split is worth keeping in mind: the mirror can be demonstrated from a
-static host even if the backend is down.
+The **Android app** and the **desktop app** are the product. Both talk to the
+same HTTP API over JSON and multipart uploads. The mirror runs on the device and
+needs no server at all; the wardrobe and the runway analyzer do, because they
+run models in Python and keep a SQLite database.
+
+The desktop app can bundle the service and run it on `127.0.0.1`, which makes it
+fully offline. The Android app cannot carry a Python runtime, so it needs the
+service hosted somewhere reachable.
 
 ## Local
 
@@ -18,8 +21,9 @@ pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-Open `http://localhost:8000`. The wardrobe and the runway page are served from
-the same origin, so no CORS configuration is needed in development.
+There is no browser client any more, so nothing is served at `/` and that is
+expected. Point a native client at `http://localhost:8000`, or exercise the API
+directly with `scripts/verify_deploy.py`.
 
 On a machine without the graphics libraries that MediaPipe loads at import time
 even for CPU inference, point the loader at them:
@@ -34,12 +38,11 @@ export LD_LIBRARY_PATH=$HOME/.local/egl
 docker compose up --build
 ```
 
-This starts the application on port 8000 and a Caddy reverse proxy in front of
-it. Set `DOMAIN` to your hostname and Caddy will obtain a certificate.
+This starts the API on port 8000 with a volume for uploaded garments. The
+models are baked into the image, so `/models` needs no volume.
 
-The proxy is not decoration. `getUserMedia` refuses to run on anything except
-`localhost` or an HTTPS origin, so the mirror cannot open the camera on a phone
-without a certificate.
+TLS is terminated by whatever hosts it. Managed platforms do this for you; a
+bare VM needs a proxy in front. The Android client should refuse plain HTTP.
 
 ## Models
 

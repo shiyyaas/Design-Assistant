@@ -16,7 +16,6 @@ from .routes.garments import router as garments_router
 from .routes.runway import router as runway_router
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
-WEB = Path(__file__).resolve().parent.parent / "web"
 
 
 def create_app() -> FastAPI:
@@ -63,9 +62,6 @@ def create_app() -> FastAPI:
             anchors=suggest_anchors(image),
             anchors_verified=True,
         )
-
-    # Mounted last so it acts as a fallback and does not shadow the API routes.
-    app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
 
     return app
 

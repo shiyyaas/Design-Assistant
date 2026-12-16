@@ -4,9 +4,9 @@
     python scripts/verify_deploy.py https://your-app.hf.space
     python scripts/verify_deploy.py https://your-app.hf.space --video clip.mp4
 
-Exercises the paths a user touches: the pages, a garment upload through
-segmentation, the texture that the mirror reads, and deletion. With --video it
-also runs the analyzer.
+Exercises the paths a client touches: health, a garment upload through
+segmentation, the texture the mirror reads, and deletion. With --video it also
+runs the analyzer.
 
 Uses only the standard library, so it works on a machine with nothing installed.
 Exits non-zero if anything fails, which makes it usable as a smoke test.
@@ -69,10 +69,6 @@ def main():
 
     status, body, took = call(base + "/healthz")
     record("health", status == 200 and b'"ok"' in body, f"{status} in {took:.1f}s")
-
-    for page in ("/", "/runway.html", "/mirror.html"):
-        status, body, took = call(base + page)
-        record(f"page {page}", status == 200 and len(body) > 500, f"{status}, {len(body)} bytes")
 
     if not FIXTURE.exists():
         print(f"\nCannot find {FIXTURE}, so upload checks are skipped.")
