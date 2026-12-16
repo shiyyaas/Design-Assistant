@@ -12,5 +12,6 @@
 | Which tags should the app suggest? | [04 · Categories, colours and classifier checks](CLASSIFICATION.md) | Compare manual entry with editable suggestions and later retrieval. |
 | Is this the same garment or a similar one? | [05 · Duplicate detection and visual similarity](DUPLICATES.md) | Compare candidate retrieval and false prompts on lookalikes. |
 | What completes a look while respecting a brief? | [06 · Outfit compatibility and personalisation](OUTFITS.md) | Compare manual selection, rules and learned ranking. |
+| How should offline edits and deletion work? | [07 · Local storage, sync and privacy](STORAGE.md) | Decide whether two-device editing is essential for launch. |
 
 [Compare the 15 design screenshots](WARDROBE-APPS.md#design-references)
