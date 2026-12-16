@@ -1,0 +1,5 @@
+walker,session,take,split,anchor,reviewer,seconds,visibility,decision
+w1,s1,t1,dev,arrival,A,2.00,clear,keep
+w1,s1,t1,dev,arrival,B,2.04,clear,cue
+w1,s1,t1,dev,exit,A,,hidden,unclear
+w1,s1,t1,dev,exit,B,3.20,clear,keep
