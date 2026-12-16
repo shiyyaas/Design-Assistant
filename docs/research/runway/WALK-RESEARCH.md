@@ -1,9 +1,8 @@
 # The runway walk: what it is, how it is judged, and what a camera can see
 
-Research notes compiled before extending the analyzer. The purpose is to stop
-guessing: every threshold and every piece of feedback in the product should
-trace back to something written here, and anything that cannot should be
-dropped or labelled as a guess.
+[Runway library](README.md) · [Walk fundamentals](WALK-01.md) · [Evidence review and rehearsal exercises](WALK-02.md)
+
+These notes distinguish instructor cues from measured movement. The follow-up revisits the runway paper, footwear and arm swing. Historical software thresholds remain provisional.
 
 Sources are marked by kind, because they are not equal:
 
@@ -19,27 +18,9 @@ Sources are marked by kind, because they are not equal:
 
 The walk is not a pose. It is a set of repeatable physical choices.
 
-**Foot placement comes first, and the hips follow.** Models place each foot
-close to an imaginary centre line running down the runway. The characteristic
-hip movement is a *consequence* of that placement, not a deliberate sway.
-Forcing the hips is named by several coaches as the fastest way to look
-untrained. [I]
+**Foot placement and hip movement.** Some coaches teach walking along an imaginary line and letting the hips move naturally. Other briefs call for deliberate sway. Watch the landing and the upper body separately. [I, references 15 and 19]
 
-> "You do not swing your hips on purpose. You place your feet on the line, keep
-> your stride long, and the hip motion happens as a consequence."
-> — Online Model Academy
-
-This matters because it inverts a common assumption. Most amateur attempts at
-runway software try to detect hip swing as the signature of a good walk. Hip
-swing is an *artefact*. The signal is foot placement.
-
-**Stride is longer than everyday walking, and driven from the hip.** The leg
-extends fully; the head should not bob. A bobbing head means the stride is
-coming from the knees rather than the hips. [I]
-
-**Heel strike differs from normal gait.** In heels, weight stays over the ball
-of the foot and the heel touches down under control. A hard heel strike reads
-as heavy. [I]
+**Stride and head movement.** A long, smooth step is one exercise. Head movement alone cannot establish how the knees, hips or trunk produced it. Footwear and available space affect the result. [A]
 
 **Pace is faster than it appears.** Coaches describe a contradiction: the model
 moves at a clip that would feel like a march in daily life while appearing
@@ -56,13 +37,11 @@ lower body does the work and the torso must not wobble. [I]
 hands relaxed. Two named faults: arms pinned to the sides, and arms swinging
 across the body. [I]
 
-**The turn is part of the walk, not the end of it.** The standard turn pivots
-on the ball of the foot, keeps the shoulders controlled, and re-establishes the
-stride within one step. Rushing the turn is a listed beginner fault. [I]
+**The turn belongs to the choreography.** A continuous turn and a held pose require different timing. See the [paired rehearsal](WALK-01.md). [I]
 
 ### 1.2 What "good" means, and why that is contested
 
-There is no single correct walk. Every source agrees, and the disagreement
+There is no single correct walk. The disagreement
 between designers is explicit and on the record:
 
 | Brand (reported) | What they ask for |
@@ -82,8 +61,7 @@ confirms it was the right call rather than a shortcut.
 
 ### 1.3 The academic picture
 
-The strongest evidence available is a 2024 study in *Sensors* that did almost
-exactly what this project does, at a larger scale. [R]
+A 2024 *Sensors* study classified runway movement from selected video. [R]
 
 Kobayashi, Saito and Murahori took **69 runway videos** from Paris and Milan
 spring/summer shows, extracted 13 body landmarks per frame with pose detection,
@@ -92,9 +70,8 @@ hierarchical clustering, and reconstructed stick figures per cluster.
 
 Findings:
 
-1. Model gaits fall into **five clusters**.
-2. Clusters differ significantly by **year of show** (p = 0.013 between the
-   oldest and newest clusters).
+1. The authors selected **five clusters** for this sample.
+2. Clusters differ significantly by **year of show** (overall p = 0.013, Cluster 1 versus Cluster 5 p < 0.001).
 3. **Exaggerated leg crossing has declined.** Cluster 1, the oldest (early
    2000s to mid-2010s), crossed the legs most; Clusters 4 and 5, the most
    recent, did not cross at all. The medio-lateral ankle distance differed
@@ -103,10 +80,7 @@ Findings:
 4. One cluster (Cluster 3) walked with a **larger upper-body sway**, and the
    authors attribute this to deliberate attention-seeking rather than error.
 
-Two things follow. First, the field's own literature treats *variation* as the
-subject, not conformance. Second, the single most historically important
-measurement in this domain is **leg crossing along the centre line**, which
-our analyzer does not measure at all. See section 7.
+The figures reconstruct group patterns. The authors’ explanation of intent is interpretive. The paper did not establish an ideal amount of crossing or a way to infer personal intent. See the [measurement review](WALK-02.md).
 
 The same study is also a warning: they had to manually correct landmarks where
 flowing dresses were misread as body parts, and they deliberately excluded
@@ -139,13 +113,7 @@ which suggests the industry taxonomy is partly folklore. [A]
 turn (a complete circle mid-runway), and the "one and a half" (walk, turn, walk
 back toward the front, pose again, turn away). [I]
 
-**Consequence for the product [A]:** a style selector is not cosmetic. The
-expected arm swing, stride and hip motion differ by an order of magnitude
-between editorial and power walk. If the product offers only one standard, it
-is wrong for most shows. Comparing to a reference sidesteps this, because the
-reference carries its own style.
-
----
+**Interpretation [A]** Ask which elements should change. A style label alone does not specify the step, gesture or timing.
 
 ## 3. How a walk is judged
 
@@ -164,23 +132,18 @@ and *reliability*, which no video analysis can assess.
 
 ### 3.2 The named faults
 
-The list is remarkably consistent across coaches: [I]
+These are prompts for a coach to check against the brief. [I, references 13, 17 and 19]
 
-- **Looking down**, even once, signals distrust of one's own feet.
-- **Forced hip swing** from the waist rather than from foot placement.
-- **Dead or rigid arms**, or hands held stiff.
-- **Bouncing**, a head that bobs with each step, meaning the stride comes from
-  the knees and the core is disengaged.
-- **Rushing the turn.**
-- **Performing a personality** beyond the brief.
-- **"Apologising with the body"**, shrunken shoulders and a short stride.
-- **Leading with the shoulders** rather than the legs (Naomi Campbell's note).
-- **"Drunken sailor" arms** swinging too widely (Supreme's bookers).
-- **Chin not parallel to the floor.**
+- Where did the gaze change and was it intentional?
+- Did the arms, shoulders or hands change at the same point on another pass?
+- Did the walker arrive on the cue and leave at the intended time?
+- Was the change in hip movement or head height requested?
 
-### 3.3 The one published grading formula
+A visible movement cannot establish anxiety, disengaged muscles or lack of confidence. [A]
 
-The only prior system that quantifies a catwalk is *CatwalkGrader* (Dong and
+### 3.3 A published grading formula
+
+One prior system is *CatwalkGrader* (Dong and
 Sun, 2021), a MediaPipe-based mobile app. [R] It grades from a front-view video
 with three components and these weights:
 
@@ -207,12 +170,11 @@ starting point for discussion, not a fact.
 
 ## 4. Normal walking, in numbers
 
-To say "your sway is excessive" requires knowing what normal is. Adult gait
-norms: [R]
+These adult walking measurements provide context. They were collected under different conditions from runway rehearsals. [R]
 
 | Measure | Typical value | Source |
 | --- | --- | --- |
-| Cadence | 90-120 steps/min, mean 113; women 6-9 slower than men | NPTE / Musculoskeletal Key |
+| Cadence | 90–120 steps/min | NPTE / Musculoskeletal Key |
 | Cadence, measured | 107.6 +/- 4.3 (men), 114.5 +/- 7.6 (women) | Chung et al. 2010 |
 | Walking speed | ~1.18-1.21 m/s | Chung et al. 2010 |
 | Stride length | 1.31 m (men), 1.26 m (women) | Chung et al. 2010 |
@@ -223,22 +185,11 @@ norms: [R]
 | Lateral head sway | 6.0 +/- 1.7 cm | Murray et al. 1964 |
 | Vertical oscillation | 4.9 +/- 1.1 cm | Murray et al. 1964 |
 
-The most useful number here is **trunk obliquity of 3.3 degrees in normal
-walking**. Lateral trunk lean is small in healthy gait; anything visibly larger
-is a deviation worth reporting. Our `lean` and `sway` features currently have
-no such anchor, which is why their thresholds were provisional.
-
-The shoulder girdle and pelvis rotate in *opposite* directions. [R] So
-"shoulder roll" is not a fault in itself; it is normal gait mechanics. Only its
-*asymmetry* or *excess* relative to the pelvis is meaningful. Our current
-`shoulder_roll` feature measures shoulder tilt without reference to the pelvis,
-which means it will fire on perfectly normal walking. [A]
-
----
+The obliquity value describes a range over a gait cycle. A difference between two video frames is a different quantity. The same issue applies to head movement in centimetres and shoulder displacement in a normalised image. None of these values supplies an error threshold. [A]
 
 ## 5. What heels do
 
-Runway walking is usually in heels, which changes the baseline:
+Studies of footwear use different speeds, shoes and outcomes. Their results include the following observations.
 
 - Stride length and walking speed fall significantly; foot clearance falls;
   toe-out angle increases. Effect size for stride length: Cohen's d = -1.09. [R]
@@ -252,16 +203,7 @@ Runway walking is usually in heels, which changes the baseline:
 - One older study found **no** significant heel effect on pelvis and trunk
   motion in the frontal and transverse planes. [R]
 
-That last point conflicts with the others and should be reported as a conflict
-rather than smoothed over. The literature is not unanimous.
-
-**Consequence for the product [A]:** heel height changes stride, speed and
-vertical oscillation. Comparing a clip in 12 cm heels against a reference in
-flats will produce differences that are about the shoes, not the walk. Either
-the reference must be matched for footwear, or the comparison must be flagged
-as confounded.
-
----
+An unchanged frontal-plane angle can coexist with a shorter stride or altered vertical excursion. Compare equivalent outcomes and conditions before treating findings as contradictory. Record shoe changes when comparing passes. [A]
 
 ## 6. Music, tempo and pacing
 
@@ -287,81 +229,27 @@ in isolation.
 
 This is the section that should drive the feature set.
 
-### Visible from a fixed front camera
+### Distinguish the movement from the image
 
-| Criterion | Visible? | Notes |
-| --- | --- | --- |
-| Foot placement on the centre line | **Yes, best signal** | Needs the feet in frame and a stable camera |
-| Stride length (normalised) | Yes | Needs full body and a torso-length normaliser |
-| Cadence | Yes | Count steps per second |
-| Trunk lean / obliquity | Yes | Compare to 3.3 degree norm |
-| Lateral head sway | Yes | Compare to 6 cm norm |
-| Arm swing amplitude and asymmetry | Yes | "Shopping bag arms" is one arm only; asymmetry is the signal |
-| Head-down posture | Partly | Chin position relative to shoulders |
-| Shoulder/pelvis counter-rotation | Yes, if both tracked | The meaningful form of "shoulder roll" |
-| Turn timing and control | Yes | Already implemented |
-| Foot clearance / heel strike quality | **No** | Too small at distance |
-| Hand and jaw tension | **No** | Sub-pixel at typical framing |
-| Facial expression | **No** | Listed by coaches as a top criterion; not measurable |
-| Attitude, confidence, presence | **No** | The thing casting directors actually select for |
-| Garment drape and movement | **No** | Requires segmentation of cloth, not body |
+| Observation | What remains uncertain |
+|---|---|
+| Apparent gap between ankles | Which foot landed across the path, ground distance and toe direction |
+| Time between visible contacts | Cadence if contacts are hidden or misidentified |
+| Sideways torso displacement | Camera roll, depth and the cause of movement |
+| Relative shoulder and hip slopes | Rotation about the vertical axis |
+| Wrist height difference | Forward and backward reach or effort |
+| Ear line relative to shoulders | Chin pitch and gaze |
+| Timing of a change of facing | Whether the turn met the brief |
 
-### The gap that matters
-
-The literature's headline measurement, **leg crossing along the centre line**
-(Kobayashi et al.'s entire finding), is not implemented in our analyzer. We
-measure six things and none of them is the thing the research says changed most
-over twenty years of runway history.
-
-That is the single most valuable addition available, and it is cheap: the
-medio-lateral distance between the left and right ankles at foot contact, which
-our landmark set already contains.
-
-**Implemented.** `crossing` is now the lateral ankle separation normalised by
-shoulder width, and the summary reports its 5th percentile as `tightest`, the
-closest the feet come during the clip. On the reference clips the single model
-on a runway measured 0.029 at the tightest point and the outdoor catwalk 0.406,
-a factor of fourteen. The measure behaves as the literature predicts.
-
-What is still missing is the absolute value: how tight should a current runway
-walk be? Kobayashi et al. show the trend but publish no target. That question
-needs the user's reference clips and is deliberately left open.
-
-### The second gap
-
-`shoulder_roll` as currently implemented measures absolute shoulder tilt.
-Normal gait has opposite shoulder and pelvis rotation, so this feature will fire
-on healthy walking. It needs to become a *counter-rotation* measure, shoulder
-angle relative to pelvis angle, or it should be removed. [A]
-
-**Implemented.** The feature is now `counter_rotation`, the shoulder-line angle
-minus the pelvis-line angle. If the pelvis is not visible the value is left
-missing rather than falling back to shoulder tilt, because the fallback is
-exactly the bug being fixed. `head_roll` was also made relative to the shoulder
-line, which turns it into the "chin parallel" cue that coaches actually name.
-
----
+The [feature definitions](../../../backend/app/runway/features.py) use projected landmarks. The field called `stride` is ankle separation in an image divided by shoulder width. It does not measure the distance travelled between successive contacts of the same foot. The field called `crossing` uses absolute horizontal separation. Its fifth percentile can include passing feet. See [Study 02](WALK-02.md) for the difference from contact-based measurements.
 
 ## 8. What this changes in the product
 
-Concrete decisions this research supports:
-
-1. **Keep reference-based comparison, never absolute scoring.** Justified by
-   the brand-dependence in section 1.2 and by the five-cluster result.
-2. **Add centre-line crossing.** The top criterion in the literature, absent
-   from our features, cheap to compute.
-3. **Reformulate `shoulder_roll` as shoulder-pelvis counter-rotation.**
-   Otherwise it is a false-positive generator.
-4. **Anchor `lean` and `sway` to published norms** (3.3 degree trunk obliquity,
-   6 cm head sway) instead of guessed thresholds.
-5. **Exclude the turn from event reporting.** Already implemented; now
-   justified, since turning rotates the shoulders by construction.
-6. **Record footwear and garment class per clip**, or the comparison is
-   confounded (sections 5 and 9).
-7. **State in the report that expression, attitude and directability, three of
-   the four things a casting assesses, are out of scope by construction.**
-
----
+1. Compare similar passes against the intended action. Avoid an overall quality grade.
+2. Review turns separately from steady walking.
+3. Record constraints that matter to the rehearsal, including footwear and occupied hands.
+4. Keep uncertain events unlabelled. A missed observation is different from a successful pass.
+5. Treat published adult gait values as background until instructors validate the specific coaching outcome.
 
 ## 9. Garments on the walk
 
@@ -394,11 +282,7 @@ the analyzer does not know what the model is wearing, it will report correct
 adaptation as error. Either the user declares the garment class, or the
 analyzer must abstain on arm-swing and stride judgements.
 
-This also connects to the wardrobe: the garment record already carries a
-category. If the analyzer knew which garment was being worn, thresholds could
-be conditioned on it. That is a design opportunity the two features share.
 
----
 
 ## 10. Men and women: is the walk different?
 
@@ -471,23 +355,9 @@ fashion from the mid-2010s. [R] Co-ed casting is now ordinary: Burberry's first
 co-ed show in 2016, Margiela's in 2019, Versace showing equal numbers of men and
 women in 2020, and women walking "menswear" looks at Paris men's week. [I]
 
-### 10.4 What this means for the analyzer
+### 10.4 What this means for coaching
 
-1. **`crossing` already measures the X-versus-V distinction.** The main gendered
-   difference in runway practice is the one feature added after the research
-   pass, by coincidence rather than design.
-2. **Do not add a gender field.** The measured differences are modest and
-   overlapping; normalising by shoulder width removes much of what remains;
-   casting is increasingly gender-blind; and inferring a sensitive attribute
-   from video is not something this project should be doing. A classifier we
-   cannot validate would also be a liability in the report.
-3. **The right control is style, not gender.** Menswear, womenswear, editorial
-   and power walks differ far more from each other than men and women do within
-   a style. Reference comparison already handles this, because the reference
-   carries its own style.
-4. **A crossing walk compared against a V walk will report a large crossing
-   difference.** That is correct behaviour: it is a difference, described as a
-   difference, not a fault.
+Describe foot direction, lane width and crossing separately. A narrow stance can have turned-out toes. A single absolute gap cannot distinguish the examples in section 10.3. Ask about the requested movement and avoid assigning technique by gender. [A]
 
 ## 11. Open questions
 
@@ -506,10 +376,9 @@ or declare:
 5. **Do heels or garment class dominate the measured differences?** Testable by
    comparing the same model under the same conditions with only the shoes
    changed.
-6. **How much of the X-versus-V difference survives our normalisation?** We
-   divide by shoulder width, which removes part of the silhouette cue observers
-   use. Measuring `crossing` on matched men's and women's clips would show
-   whether the residual is large enough to be worth reporting.
+6. **Can reviewers distinguish crossover from narrow placement?** Check the same contacts against a marked path and record uncertain observations separately.
+
+[Study 02](WALK-02.md) follows up on questions 1, 4, 5 and 6. Instructor agreement remains unmeasured.
 
 ---
 

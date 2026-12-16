@@ -110,9 +110,9 @@ now scaled from published variation in normal gait rather than guessed.
 | 47779, single model on a runway | 0.256 | **0.029** | -0.029 | 0 |
 | 47777, several models, outdoor | 0.993 | 0.406 | +0.108 | 2 |
 
-The crossing measure separates the two clips by a factor of fourteen at the
-tightest point. That is the behaviour the literature predicts: the single model
-walks with her feet on a line, the outdoor catwalk does not.
+The two fifth-percentile ankle gaps differ by a factor of fourteen. Neither
+value identifies a landing across the path. The [walk evidence review](research/runway/WALK-02.md)
+explains why this comparison cannot validate crossover detection or coaching thresholds.
 
 Two things follow, and only one is good news. The turn-related false positive is
 gone: clip 47779 now reports nothing, because every event it produced fell

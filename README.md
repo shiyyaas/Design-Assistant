@@ -65,7 +65,7 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 ## Documentation
 
 - [Results](docs/RESULTS.md)
-- [Runway walk research](docs/research/runway/WALK-RESEARCH.md)
+- [Runway walk research](docs/research/runway/README.md)
 - [Native mirror research](docs/research/mirror/NATIVE-MIRROR.md)
 - [Mirror algorithm spec](docs/research/mirror/MIRROR-ALGORITHM.md)
 - [Native clients](apps/README.md)
