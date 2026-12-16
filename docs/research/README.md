@@ -2,7 +2,7 @@
 
 | Topic | What you’ll find |
 |---|---|
-| [Wardrobe](wardrobe/README.md) | Photo import, garment fidelity, five competing apps and screenshot comparisons |
+| [Wardrobe](wardrobe/README.md) | Photo import, five app comparisons, garment extraction and cleanup tests |
 | [Live mirror](mirror/README.md) | Native platform limits and the original garment rendering algorithm |
 | [Runway](runway/README.md) | Walk analysis, camera constraints and feedback validation |
 | [Shared research](shared/README.md) | Project-wide research, feasibility and references |
