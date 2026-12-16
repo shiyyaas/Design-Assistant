@@ -1,0 +1,15 @@
+# Local uploads, the sqlite database and downloaded models must never be baked
+# into the image: the container gets its own volumes for these.
+backend/data/
+backend/**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+
+.git/
+.gitignore
+.venv/
+venv/
+
+*.mp4
+*.mov
+docs/

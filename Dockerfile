@@ -1,9 +1,10 @@
 FROM python:3.13-slim
 
-# ffmpeg for the analyzer, libegl1 and libgl1 because mediapipe loads them even
-# for CPU inference.
+# ffmpeg for the analyzer. mediapipe dlopens the EGL/GL stack even when it runs
+# on the CPU, and it needs all three: without libgles2 the pose landmarker dies
+# with "libGLESv2.so.2: cannot open shared object file".
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg libegl1 libgl1 libglib2.0-0 \
+ && apt-get install -y --no-install-recommends ffmpeg libegl1 libgl1 libgles2 libglib2.0-0 \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
