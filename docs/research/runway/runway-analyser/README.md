@@ -10,7 +10,7 @@ Only linked studies are published. Each phase ends with a decision.
 
 | Phase | Studies | Decision |
 |---|---|---|
-| Product | [01 Competitors](COMPETITORS.md) · 02 Interaction design · 03 Sources and usage rights | Which task and which authorised collection should we prototype? |
+| Product | [01 Competitors](COMPETITORS.md) · [02 Interaction design](UI-UX.md) · 03 Sources and usage rights | Which task and which authorised collection should we prototype? |
 | Vision | 04 Video and shot selection · 05 Garment separation · 06 Attributes and construction · 07 Colour · 08 Multiple views | Which details survive a change of camera angle or light? |
 | Intelligence | 09 Similarity search · 10 Trend detection · 11 Archives · 12 Collection narratives · 13 Forecasting | Which claims have enough evidence to show? |
 | Personalisation | 14 Wardrobe matches · 15 Everyday adaptations · 16 Mirror handoff · 17 Taste and preferences | Do people choose and wear the adaptations? |
