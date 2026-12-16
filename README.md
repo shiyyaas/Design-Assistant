@@ -10,9 +10,15 @@ pinned: false
 
 # AI-Powered Fashion and Modeling Assistant
 
-A BCA final-year project for fashion models. It combines a digital wardrobe, a live garment replacement preview that runs in the browser, and video-based runway practice feedback.
+A BCA final-year project exploring garment organisation, live outfit previews and runway practice for fashion models.
 
-The repository holds the research, design and feasibility documentation alongside a working prototype: a FastAPI backend serving the wardrobe and the analyzer, and a browser mirror.
+## Project status
+
+**The Android and desktop apps are in the research phase.** Development has yet to begin on either client. Current [mirror research](docs/research/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/MIRROR-ALGORITHM.md) is a reference for future experiments.
+
+The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stores garments with six warp anchors and analyses uploaded runway clips. See [Results](docs/RESULTS.md) for existing measurements and open evaluation questions. Native performance remains unmeasured.
+
+**[Read the research and open design questions](docs/research/README.md)** · [Compare wardrobe app screenshots](docs/research/WARDROBE-APPS.md#design-references)
 
 ## Objectives
 
@@ -28,9 +34,9 @@ The repository holds the research, design and feasibility documentation alongsid
 | Live Garment Replacement | Open the camera, select a saved garment, and see the garment you are wearing replaced by it in the preview. | One person, front-facing, upper-body garments with a roughly fitted silhouette. Composited, not generated. |
 | AI Runway Walk Analyzer | Upload a runway video, select a professional reference, and review timestamped observations on posture, stride, balance, arm movement and turns. | Single-person, fixed-camera clips. Observable movement proxies; sections the view cannot support are reported as unassessable. |
 
-## How the live preview works
+## Proposed live preview
 
-All live inference runs in the browser. No camera frame leaves the device.
+The proposed mirror would process camera frames on the device using the following pipeline from the browser prototype.
 
 ```
 camera frame
@@ -45,20 +51,16 @@ The garment is a flat photograph of a garment, warped onto a body. The preview c
 
 ## Technology stack
 
-The browser uses React, Tailwind CSS and HTML Canvas. MediaPipe tasks supply pose landmarks and person segmentation, and a triangle-mesh warp renders the garment.
+The earlier browser prototype used MediaPipe for pose landmarks and person segmentation and a triangle mesh to render the garment.
 
-The Python backend uses FastAPI and SQLite for wardrobe storage, garment preparation and video analysis. Rembg extracts garments, and its clothing-parsing model handles photographs of garments being worn. MediaPipe supplies landmarks for recorded video, and OpenCV and NumPy support frame processing. Dynamic time warping aligns comparable movement sequences.
+The Python backend uses FastAPI and SQLite for wardrobe storage, garment preparation and video analysis. Rembg extracts garments, and its clothing-parsing model handles photographs of garments being worn. MediaPipe supplies landmarks for recorded video, and FFmpeg and NumPy support frame processing. Dynamic time warping aligns comparable movement sequences.
 
-## What the prototype does not do
+## Scope limits
 
 - It does not generate a photorealistic image of the wearer. That needs a server-side generative model and is documented as a possible later tier, not part of this build.
 - It does not estimate size, fit or drape, and cannot say whether a garment suits the wearer.
 - It does not support several people, side views, or garments whose silhouette differs substantially from the one being worn.
 - It does not measure three-dimensional movement from a single camera.
-
-## Project status
-
-All three features are implemented. The wardrobe cuts garments out of photographs and stores them with six warp anchors. The runway analyzer aligns a walk against a reference and reports timestamped feedback, or refuses the clip. The mirror replaces the worn garment live, from a native client on Android and on desktop. Measured figures and the gaps between written and verified work are recorded in [Results](docs/RESULTS.md).
 
 ## Documentation
 
