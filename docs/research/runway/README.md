@@ -31,3 +31,20 @@ The literature review is complete. The rubric and drills are proposals. No instr
 [Review template](experiments/review_template.csv) · [Paired review checker](experiments/review_pairs.py) · [Instructor sheet](REHEARSAL.md)
 
 The comparison tests and timing simulation were run. Competitor capabilities come from documentation. No live instructor pilot has taken place.
+
+## Phase 3 · AI and computer vision
+
+**Fix the geometry and timing checks before evaluating a replacement pose model.** The prototype can report different lean values for identical geometry on different canvas shapes. Repeated alignment matches can also produce maximum confidence from a single source frame.
+
+| Study | Decision and evidence |
+|---|---|
+| [11 · 2D and 3D pose](WALK-11.md) | Lite, Full and Heavy CPU timings and mirror consistency on one sample |
+| [12 · Camera calibration](WALK-12.md) | Reproduced aspect-ratio effect and proposed floor checks |
+| [13 · Foot contact and gait cycles](WALK-13.md) | View-specific contact candidates and evaluation against reviewed events |
+| [14 · Temporal comparison](WALK-14.md) | Synthetic phase failures and separate timing and shape review |
+| [15 · Reliability and abstention](WALK-15.md) | Four event counterexamples and a calibration plan |
+| [16 · Personalised coaching](WALK-16.md) | Eight rule cases for turning a reviewed hold into a relevant response |
+
+[Pose script](experiments/pose_variants.py) · [Prototype audit](experiments/walk_audit.py) · [Cue cases](experiments/cue_cases.py)
+
+These are research findings against backend revision `5ca42d0`. The application has not been changed. Moving-walker accuracy and instructor agreement remain open. Phase 4 can use these failure cases to design replay, live feedback and validation.
