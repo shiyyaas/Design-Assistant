@@ -1,3 +1,5 @@
+> Archived exploration of collection browsing. This is outside the AI runway coach project. [Current research](../README.md)
+
 # Runway Analyser 01 — What happens after someone saves a look?
 
 16 December 2026 · [Research plan](README.md)

@@ -1,3 +1,5 @@
+> Archived exploration of collection browsing. This is outside the AI runway coach project. [Current research](../README.md)
+
 # Runway Analyser 02 — From a show to a piece you own
 
 16 December 2026 · [Study plan](README.md) · [Competitors](COMPETITORS.md) · [Design system](../../../../Design.md)

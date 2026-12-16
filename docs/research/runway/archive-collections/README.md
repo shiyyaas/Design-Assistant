@@ -1,3 +1,5 @@
+> Archived exploration of collection browsing. This is outside the AI runway coach project. [Current research](../README.md)
+
 # Runway Analyser
 
 [Runway library](../README.md) · [Wardrobe](../../wardrobe/README.md) · [Live mirror](../../mirror/README.md)
