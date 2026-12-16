@@ -1,12 +1,9 @@
 # The mirror algorithm
 
-The web implementation is gone, but its behaviour is the specification the
-native ports have to match. This records the pipeline exactly as it was built,
-so the Android and desktop versions can be compared against it rather than
-reinvented.
+The retired browser implementation provides a comparison baseline for Android and Windows. This page describes the intended pipeline. [Study 04](OCCLUSION.md) reproduced a defect in the final compositing pass. Use its corrected reference when testing the native renderers.
 
 Models: `pose_landmarker_lite` for the body, `selfie_multiclass_256x256` for the
-segmentation. Both are the same files the analyzer and wardrobe already use.
+segmentation. See [the tracking study](TRACKING.md) for model assets and output labels.
 
 ## 1. Pipeline
 
@@ -63,25 +60,11 @@ should be cheaper.
 
 ## 5. Occlusion, without depth
 
-This is the part worth copying carefully. There is no depth sensor on a
-front-facing camera, so occlusion is done by **restoring the original pixels**:
+The intended effect is to keep foreground hair and skin visible over the replacement garment. The archived implementation instead overwrote its restoration mask and painted the camera's original clothing back over the replacement. The [isolated Canvas check](OCCLUSION.md#finding-1--the-archived-renderer-covered-the-replacement-shirt) reproduces this behaviour.
 
-1. Composite the warped garment over the camera frame.
-2. Take the segmentation mask and build a matte for the garment's own region.
-3. Draw the *original frame* again, masked to that region, keeping only the
-   pixels classified as **hair (1), body skin (2), face skin (3)**.
+For the next experiment, retain the camera as an opaque base and blend the warped garment only inside its alpha, the torso support and the visible clothing region. Match the mask and frame timestamps and apply the same orientation to both. Avoid a second restoration pass when hard labels already exclude skin and hair.
 
-The effect is that an arm crossing the torso repaints itself over the garment,
-because those pixels are classified as body skin. Hair falling over a shoulder
-does the same.
-
-Class indices follow the selfie multiclass model: 0 background, 1 hair,
-2 body skin, 3 face skin, 4 clothes, 5 accessories.
-
-Limits, stated plainly: it handles something passing *in front* of the garment.
-It does not handle the garment occluding itself, and a hand the same colour as
-the background will be misclassified. It also flickers without temporal
-smoothing of the mask.
+The tested selfie model uses 0 background, 1 hair, 2 body skin, 3 face skin, 4 clothes and 5 others. A long sleeve over the chest can share label 4 with the torso. Treat this as a separate test from a bare arm crossing.
 
 ## 6. Temporal smoothing
 
