@@ -88,7 +88,7 @@ For a desktop study, keep the library beside the board. On the phone, test a bot
 
 ## What the software would need
 
-The [current schema](../../backend/app/db.py) stores category, original, texture, anchors, verification and creation time per garment. The [category list](../../backend/app/models.py) lacks distinct shoes and accessories. The following are proposed extensions, independent of the competitors' private implementations.
+The [current schema](../../../backend/app/db.py) stores category, original, texture, anchors, verification and creation time per garment. The [category list](../../../backend/app/models.py) lacks distinct shoes and accessories. The following are proposed extensions, independent of the competitors' private implementations.
 
 1. **Import and identity.** One source photo can produce several candidates. Several photos may show the same physical item. Preserve the crop and source link, keep inferred attributes editable and never silently merge lookalikes. Treat a generated illustration as a separate asset. See [the first import study](WARDROBE.md).
 2. **Retrieval.** Start with explicit category, colour, availability and optional tags. A borrowed blazer can appear in search while being unavailable after its return date. Preserve user corrections when retrying image processing.

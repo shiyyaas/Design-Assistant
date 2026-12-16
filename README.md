@@ -14,11 +14,11 @@ A BCA final-year project exploring garment organisation, live outfit previews an
 
 ## Project status
 
-**The Android and desktop apps are in the research phase.** Development has yet to begin on either client. Current [mirror research](docs/research/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/MIRROR-ALGORITHM.md) is a reference for future experiments.
+**The Android and desktop apps are in the research phase.** Development has yet to begin on either client. Current [mirror research](docs/research/mirror/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/mirror/MIRROR-ALGORITHM.md) is a reference for future experiments.
 
 The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stores garments with six warp anchors and analyses uploaded runway clips. See [Results](docs/RESULTS.md) for existing measurements and open evaluation questions. Native performance remains unmeasured.
 
-**[Read the research and open design questions](docs/research/README.md)** · [Compare wardrobe app screenshots](docs/research/WARDROBE-APPS.md#design-references)
+**[Read the research and open design questions](docs/research/README.md)** · [Compare wardrobe app screenshots](docs/research/wardrobe/WARDROBE-APPS.md#design-references)
 
 ## Objectives
 
@@ -47,7 +47,7 @@ camera frame
   -> feather the seams
 ```
 
-The garment is a flat photograph of a garment, warped onto a body. The preview composites existing pixels; it does not synthesise new ones. It therefore conveys placement and appearance, and cannot reproduce fabric drape, physical fit or lighting. [Technical feasibility](docs/research/TECHNICAL_FEASIBILITY.md) records the resulting limitations and the alternatives that were considered and rejected.
+The garment is a flat photograph of a garment, warped onto a body. The preview composites existing pixels; it does not synthesise new ones. It therefore conveys placement and appearance, and cannot reproduce fabric drape, physical fit or lighting. [Technical feasibility](docs/research/shared/TECHNICAL_FEASIBILITY.md) records the resulting limitations and the alternatives that were considered and rejected.
 
 ## Technology stack
 
@@ -65,15 +65,15 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 ## Documentation
 
 - [Results](docs/RESULTS.md)
-- [Runway walk research](docs/research/WALK-RESEARCH.md)
-- [Native mirror research](docs/research/NATIVE-MIRROR.md)
-- [Mirror algorithm spec](docs/research/MIRROR-ALGORITHM.md)
+- [Runway walk research](docs/research/runway/WALK-RESEARCH.md)
+- [Native mirror research](docs/research/mirror/NATIVE-MIRROR.md)
+- [Mirror algorithm spec](docs/research/mirror/MIRROR-ALGORITHM.md)
 - [Deployment](docs/DEPLOYMENT.md)
 - [Review checklist](docs/REVIEW.md)
 - [Demonstration script](docs/DEMO.md)
 - [Design system, Pinterest reference](Design.md)
 - [Design applied to this product](docs/design.md)
 - [Academic abstract](docs/ABSTRACT.md)
-- [Research and gap analysis](docs/research/RESEARCH.md)
-- [Technical feasibility and evaluation plan](docs/research/TECHNICAL_FEASIBILITY.md)
-- [References and verification notes](docs/research/REFERENCES.md)
+- [Research and gap analysis](docs/research/shared/RESEARCH.md)
+- [Technical feasibility and evaluation plan](docs/research/shared/TECHNICAL_FEASIBILITY.md)
+- [References and verification notes](docs/research/shared/REFERENCES.md)

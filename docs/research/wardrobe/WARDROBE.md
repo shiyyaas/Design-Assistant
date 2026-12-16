@@ -16,7 +16,7 @@
 
 Start with an outfit photo and show one candidate per visible garment. Let the user confirm a new item, link it to an existing piece or defer it. Keep the source crop available during review. Two similar black shirts should stay separate unless the wearer confirms a match.
 
-Our [current extractor](../../backend/app/extraction.py) masks source pixels. A jacket covering a shirt hides part of the shirt. A generated catalogue image might fill that gap with a plausible but incorrect pocket. Keep the observed cutout and any generated illustration separate. Ask for a second photo when the shoulder, waist or hem is hidden before approving [mirror anchors](../../backend/app/anchors.py). A portrait should be optional for basic cataloguing.
+Our [current extractor](../../../backend/app/extraction.py) masks source pixels. A jacket covering a shirt hides part of the shirt. A generated catalogue image might fill that gap with a plausible but incorrect pocket. Keep the observed cutout and any generated illustration separate. Ask for a second photo when the shoulder, waist or hem is hidden before approving [mirror anchors](../../../backend/app/anchors.py). A portrait should be optional for basic cataloguing.
 
 ## First experiment
 
