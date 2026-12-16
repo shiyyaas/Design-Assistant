@@ -1,15 +1,18 @@
 import os
+import urllib.request
 from pathlib import Path
 
 import numpy as np
 
 from ..errors import ApiError
 
-MODEL = Path(
-    os.environ.get(
-        "WARDROBE_POSE_MODEL",
-        Path.home() / ".cache" / "wardrobe" / "pose_landmarker_lite.task",
-    )
+MODEL_NAME = "pose_landmarker_lite.task"
+MODEL_URL = (
+    "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
+    "pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
+)
+CACHE_DIR = Path(
+    os.environ.get("WARDROBE_MODEL_CACHE", Path.home() / ".cache" / "wardrobe")
 )
 
 LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
@@ -21,6 +24,34 @@ LEFT_EAR, RIGHT_EAR = 7, 8
 MIN_VISIBILITY = 0.5
 
 
+def _model_path() -> Path:
+    explicit = os.environ.get("WARDROBE_POSE_MODEL")
+    return Path(explicit) if explicit else CACHE_DIR / MODEL_NAME
+
+
+def _ensure_model() -> Path:
+    """Return the pose model, fetching it on first use.
+
+    A deployed container starts with an empty cache, so requiring a manual
+    download would leave the runway feature broken until someone noticed.
+    """
+    path = _model_path()
+    if path.exists():
+        return path
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(path.suffix + ".part")
+        urllib.request.urlretrieve(MODEL_URL, partial)
+        partial.replace(path)
+    except Exception as error:
+        raise ApiError(
+            "pose_model_missing",
+            f"Could not fetch the pose model ({error}). Set WARDROBE_POSE_MODEL to a local copy.",
+            503,
+        ) from error
+    return path
+
+
 def _new_landmarker():
     import mediapipe as mp
     from mediapipe.tasks.python import BaseOptions
@@ -30,14 +61,9 @@ def _new_landmarker():
         RunningMode,
     )
 
-    if not MODEL.exists():
-        raise ApiError(
-            "pose_model_missing",
-            f"Pose model not found at {MODEL}. Download pose_landmarker_lite.task.",
-            503,
-        )
+    model = _ensure_model()
     options = PoseLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=str(MODEL)),
+        base_options=BaseOptions(model_asset_path=str(model)),
         running_mode=RunningMode.VIDEO,
         num_poses=1,
         min_pose_detection_confidence=0.3,
