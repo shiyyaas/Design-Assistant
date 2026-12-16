@@ -1,9 +1,19 @@
 # Runway · AI walk coach
 
-[All research](../README.md)
+[All research](../README.md) · [Original walk research and bibliography](WALK-RESEARCH.md) · [Prototype results](../../RESULTS.md#runway-analyzer)
 
-Start with [01 · How a runway walk works](WALK-01.md). What did the model intend, what happened during the walk, and what could they try on the next pass?
+## Phase 1 · Understanding the walk
 
-[Walk research and bibliography](WALK-RESEARCH.md) collect background on biomechanics, industry practice and camera limits. Treat their proposed norms as hypotheses. [Prototype results](../../RESULTS.md#runway-analyzer) document earlier engineering work. Neither establishes a universal standard for a good walk.
+**Start with the brief.** Identify a visible moment, choose one cue and see whether the walker can repeat the change independently. Use the [blank rehearsal sheet](REHEARSAL.md) to try this with an instructor.
 
-Continue with [02 · When does a difference need a correction?](WALK-02.md) for foot placement, arm swing, shoe effects and an instructor review exercise.
+| Study | Decision it supports |
+|---|---|
+| [01 · Walk fundamentals](WALK-01.md) | What happened during the entrance, approach and exit? |
+| [02 · When to correct](WALK-02.md) | Could placement, footwear or a deliberate gesture explain the difference? |
+| [03 · Coaching and judging](WALK-03.md) | Which instruction should the reviewer prioritise? |
+| [04 · Styles and designer direction](WALK-04.md) | What should change between two interpretations? |
+| [05 · Body mechanics](WALK-05.md) | Which movement can a reviewer describe at the same point in a step? |
+| [06 · Turns, poses and recovery](WALK-06.md) | When does a hold begin and how should the walker leave? |
+| [07 · Training and progression](WALK-07.md) | Does the change survive a later rehearsal and a different route? |
+
+The literature review is complete. The rubric and drills are proposals. No instructor panel or live training trial has verified them. The next research phase starts with existing runway coaching systems and how they support these tasks.
