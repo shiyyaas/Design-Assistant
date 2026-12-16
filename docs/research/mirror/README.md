@@ -9,7 +9,8 @@
 3. [Garment deformation and cloth simulation](DEFORMATION.md) compares warp methods and tests mesh reversals in 15 cases.
 4. [Occlusion, lighting and shadows](OCCLUSION.md) includes a renderer correction, source review and three reproducible experiments.
 5. [Generative try-on](GENERATIVE.md) audits still and streaming models, licensing, privacy and garment input preparation.
-6. [Native platform research](NATIVE-MIRROR.md) covers camera access, pose estimation and latency.
-7. [Mirror algorithm](MIRROR-ALGORITHM.md) documents the retired browser prototype for future comparison.
+6. [Android GPU rendering](ANDROID-GPU.md) traces CameraX and MediaPipe and tests queuing and shader uploads.
+7. [Native platform research](NATIVE-MIRROR.md) covers camera access, pose estimation and latency.
+8. [Mirror algorithm](MIRROR-ALGORITHM.md) documents the retired browser prototype for future comparison.
 
 **Open question.** Can a native prototype keep the garment aligned during movement on both a target Android phone and a Windows laptop? Measure frame delay, jitter and recovery after tracking loss.
