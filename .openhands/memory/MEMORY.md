@@ -33,3 +33,8 @@ its old cwd. Use `cd X; cmd &` or absolute paths.
   has no `original_path`; the original is at `/garments/{id}/original`.
 - Thresholds that are provisional are named as such in code:
   `category.MIN_CONFIDENCE`, `runway.analyze.THRESHOLDS`.
+- M0 Android spike: `apps/android-m0-spike/`. Build with
+  `JAVA_HOME=/tmp/jdk ./gradlew :app:assembleDebug :app:lintDebug`; SDK at
+  `/tmp/android-sdk`, adb at `/tmp/android-sdk/platform-tools/adb`. No device
+  is attached and `/dev/kvm` is absent, so on-device M0 numbers are still
+  missing. `scripts/analyze_trace.py` summarises the CSV trace.
