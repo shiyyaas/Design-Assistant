@@ -3,5 +3,6 @@
 [All research](../README.md)
 
 - [Problem and gap analysis](RESEARCH.md)
+- [Problem evidence: wardrobe use, try-on trust and privacy](PROBLEM-EVIDENCE.md)
 - [Technical feasibility of the earlier browser design](TECHNICAL_FEASIBILITY.md)
 - [Sources and verification notes](REFERENCES.md)

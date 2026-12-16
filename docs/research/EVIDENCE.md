@@ -1,0 +1,88 @@
+# Evidence index
+
+[All research](README.md)
+
+Every claim in this library is one of four kinds. This page records which, so a
+reader can tell a measurement from an illustration. It is the companion to
+[Results](../RESULTS.md), which reports the end-to-end figures.
+
+| Kind | Meaning |
+| --- | --- |
+| **Measured** | Recorded from a run on the stated data or hardware, with the command kept. |
+| **Simulated** | Produced by a model or synthetic input. Useful for comparing policies; not evidence of device performance. |
+| **Arithmetic** | Derived from stated dimensions and rates. |
+| **Source review** | Taken from a paper, vendor document, repository or product description. Not reproduced here. |
+
+A study can contain more than one kind. The table lists the artefact that carries
+the claim, not the whole document.
+
+## Problem
+
+| Artefact | What it supports | Kind | Run on / input | Reproduce | Reported in |
+| --- | --- | --- | --- | --- | --- |
+| Problem evidence | Wardrobe under-use is large; privacy and intrusiveness are first-order barriers to try-on; retail try-on reduces returns but measures fit tools, not live mirrors | Source review | Published surveys and field experiments, 2012–2026 | — | [PROBLEM-EVIDENCE](shared/PROBLEM-EVIDENCE.md) |
+
+## Mirror
+
+| Artefact | What it supports | Kind | Run on / input | Reproduce | Reported in |
+| --- | --- | --- | --- | --- | --- |
+| Resolution comparison | 500 px analysis width keeps mask agreement and saves time on one still | Measured | MediaPipe 1.4.0, Python 3.12, AMD EPYC 9V74, one 1000×667 still, 20 timed calls | Inline snippet | [TRACKING](mirror/TRACKING.md#measured-resolution-experiment) |
+| Mesh density test | A finer grid reduces sampled error but can reproduce an invalid warp more precisely | Simulated | Archived JS solver, synthetic torso, 15 input cases | Inline snippet, commit `4ce1152` | [DEFORMATION](mirror/DEFORMATION.md#experiment--when-does-a-finer-mesh-help) |
+| Compositing check | The archived renderer painted the old shirt over the replacement | Simulated | Canvas-compatible Node test, flat label regions | `experiments/composite.cjs` | [OCCLUSION](mirror/OCCLUSION.md#finding-1--the-archived-renderer-covered-the-replacement-shirt) |
+| Mask-shift sensitivity | A stale mask exposes clothing pixels that are now skin or hair | Simulated | One predicted mask, translated 5–40 px | `experiments/mask.py` | [OCCLUSION](mirror/OCCLUSION.md#finding-2--a-correct-mask-from-the-wrong-instant-still-paints-skin) |
+| Lighting estimators | Direct transfer is exact on a plain synthetic surface and worse on a printed one | Simulated | 256-sample strip, no specular, noise or real folds | `experiments/lighting.py` | [OCCLUSION](mirror/OCCLUSION.md#finding-3--the-old-print-can-masquerade-as-a-shadow) |
+| Garment input preparation | RGB conversion drops alpha; stretching changes width-to-height by 12.35% | Measured | Repository fixture, Pillow | `experiments/tryon_inputs.py` | [GENERATIVE](mirror/GENERATIVE.md#input-experiment--distortion-before-inference) |
+| Streaming try-on figures | Published latency and throughput of WearAct, LiveVVT and Mobile-VTON | Source review | Authors' reported results | — | [GENERATIVE](mirror/GENERATIVE.md#streaming-evidence--read-the-timer-before-the-headline) |
+| Inference queue policies | A replaceable waiting frame keeps result age low under overload | Simulated | 600 frames at 30 Hz; 22 and 45 ms service times are invented | `experiments/android_queue.py` | [ANDROID-GPU](mirror/ANDROID-GPU.md#experiment-a--what-should-happen-when-inference-falls-behind) |
+| Mask upload alignment | `GL_UNPACK_ALIGNMENT = 4` corrupts 6 of 21 bytes of a 7-wide mask | Measured | Offscreen GLES 3.2 on Mesa llvmpipe, synthetic 7×3 map | `experiments/android_mask.py` | [ANDROID-GPU](mirror/ANDROID-GPU.md#experiment-b--a-six-pixel-error-in-a-21-pixel-mask) |
+| Display-age policies | The slower policy gains completions while showing older results | Simulated | 600 captures at 30 Hz; 22, 45 and 65 ms work times are invented | `experiments/windows_display.py` | [WINDOWS-GPU](mirror/WINDOWS-GPU.md#experiment-a--measure-the-result-that-is-still-on-screen) |
+| Row pitch and DPI | Reading a padded row at 7 bytes misclassifies 7 of 21 pixels; scale errors reach 628.6 px | Arithmetic | Synthetic 7×3 map, 1280×720 → 800×600 panel | `experiments/windows_layout.py` | [WINDOWS-GPU](mirror/WINDOWS-GPU.md#experiment-b--why-a-correctly-tracked-collar-can-move) |
+| CPU pipeline cost | Pose + segmentation median 139.2 ms; zero pairs met 33.33 ms | Measured | AMD EPYC 9V74, 2-CPU quota, MediaPipe 1.4.0, 100 pairs | `experiments/performance_cpu.py` | [PERFORMANCE](mirror/PERFORMANCE.md#experiment-a--repeated-video-input) |
+| Trace scoring | A frozen or hidden overlay is detectable from tick-level timestamps | Simulated | 600 ticks at 60 Hz | `experiments/performance_trace.py` | [PERFORMANCE](mirror/PERFORMANCE.md#experiment-b--when-good-timing-hides-a-broken-mirror) |
+| Platform capability tables | Front-camera pose, segmentation and depth availability | Source review | Apple, Google and Android documentation; practitioner measurements | — | [NATIVE-MIRROR](mirror/NATIVE-MIRROR.md) |
+
+## Wardrobe
+
+| Artefact | What it supports | Kind | Run on / input | Reproduce | Reported in |
+| --- | --- | --- | --- | --- | --- |
+| Reference app review | An outfit import flow that keeps source crops for review | Source review | Code and workflow at commit `75352bb` | — | [WARDROBE](wardrobe/WARDROBE.md) |
+| Five-app comparison | Fifteen screens and five interaction patterns to test | Source review | 45 US App Store screenshots, 50 review entries per app | — | [WARDROBE-APPS](wardrobe/WARDROBE-APPS.md) |
+| Cloth-seg palette | `cc="full"` keeps only class 3; `attire` keeps 1, 2 and 3 | Code inspection | rembg 2.0.93 | Inline snippet | [EXTRACTION](wardrobe/EXTRACTION.md) |
+| Skin-removal guard | A 36% skin-toned stripe is kept; 35% is removed | Simulated | 15 synthetic swatches | Inline snippet | [EXTRACTION](wardrobe/EXTRACTION.md#the-cleanup-step-can-erase-actual-fabric) |
+| Keyword map | Index 264 (corgi) and 474 (cardigan) both map to Tops | Measured on label list; scores simulated | 1,000 ImageNet labels | Inline snippet | [CLASSIFICATION](wardrobe/CLASSIFICATION.md#two-checks-on-the-existing-classifier) |
+| Background sensitivity | The top ImageNet class changes with the backdrop; all three abstain | Measured | Repository fixture, MobileNetV2 | Inline snippet | [CLASSIFICATION](wardrobe/CLASSIFICATION.md#2-the-background-changes-the-top-prediction) |
+| Duplicate features | A solid blue fill can outrank an unchanged garment on a new background | Measured | Repository fixture, seven variants | Inline snippet | [DUPLICATES](wardrobe/DUPLICATES.md#experiment--colour-versus-background) |
+| Outfit selection | Pins and availability change the winner; the unrestricted pick breaks the brief | Simulated | 3 × 3 × 4 synthetic wardrobe | Inline snippet | [OUTFITS](wardrobe/OUTFITS.md#reproducible-check--when-preference-overrides-the-brief) |
+| Deletion failure | A file-removal error leaves two files and a 404 on retry | Measured under injected fault | Temporary database, patched `Path.unlink` | Inline snippet | [STORAGE](wardrobe/STORAGE.md#finding-1--a-failed-deletion-can-leave-files-behind) |
+| Sync bookkeeping | Revision checks reject a stale edit and cleanup survives a reopen | Simulated | Local SQLite revision model | Inline snippet | [STORAGE](wardrobe/STORAGE.md#finding-2--stale-edits-and-cleanup-retries) |
+
+## Runway
+
+| Artefact | What it supports | Kind | Run on / input | Reproduce | Reported in |
+| --- | --- | --- | --- | --- | --- |
+| Literature and norms | Five gait clusters; leg crossing declined; trunk obliquity 3.3° | Source review | 42 cited sources, including Kobayashi et al. 2024 | — | [WALK-RESEARCH](runway/WALK-RESEARCH.md) |
+| Analyzer on stock clips | Turn detection at 16.7 s; abstention at 0.497 visibility | Measured | Three Mixkit clips, MediaPipe | `scripts/measure.py`, `POST /runway/analyze` | [RESULTS §Runway](../RESULTS.md#runway-analyzer) |
+| Category suggestion | 3 of 8 answered, all three correct, 5 abstained | Measured | 8 synthetic pairs from `flatlay-to-model-pairs` | `scripts/evaluate_category.py` | [RESULTS §Category](../RESULTS.md#category-suggestion) |
+| TPS and DTW checks | Identity solves exactly; DTW recovers a 0.25 offset | Measured ad hoc | Not committed | No script in the repository | [RESULTS §Numerical](../RESULTS.md#numerical-checks) |
+
+## Known gaps
+
+These are the claims the library does **not** yet support. They are listed so the
+report can name them rather than let a reader infer them.
+
+- **No primary user research.** Secondary evidence is collected in
+  [PROBLEM-EVIDENCE.md](shared/PROBLEM-EVIDENCE.md); interviews and task sessions
+  with models and coaches are still needed. The App Store review is also
+  secondary evidence.
+- **No mirror device trace.** Every mirror performance number is a CPU
+  measurement, a simulation or a third party's figure. None was measured on the
+  target phone or laptop.
+- **Uncommitted numerical checks.** The TPS and DTW figures in
+  `RESULTS.md` were produced ad hoc; the repository has no test or script for
+  them. The backend suite covers feature geometry, not alignment.
+- **Small evaluation sets.** Category accuracy rests on eight synthetic items;
+  runway events have not been compared with instructor annotations.
+- **Provisional thresholds.** The event thresholds in
+  `backend/app/runway/analyze.py` are uncalibrated except for `lean` and `sway`.
+
+The backend suite currently contains 24 tests; all pass.

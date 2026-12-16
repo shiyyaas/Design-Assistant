@@ -6,8 +6,15 @@
 | [Live mirror](mirror/README.md) | Competitor demos, tracking, segmentation, garment deformation, lighting, occlusion, generative try-on and GPU rendering and performance tests for Android and Windows |
 | [Runway](runway/README.md) | Walk technique, existing coaches, datasets, pose estimation, calibration, timing, reliability and personalised feedback |
 | [Shared research](shared/README.md) | Project-wide research, feasibility and references |
+| [Problem evidence](shared/PROBLEM-EVIDENCE.md) | Published evidence on wardrobe under-use, try-on trust and privacy; what it does and does not establish |
+| [Evidence index](EVIDENCE.md) | Which claims are measured, simulated, arithmetic or source review, and how to reproduce each |
 
 Each topic has its own reading guide. Keep new studies with their topic and link them from its guide. Separate observations from proposals, cite sources and identify the decision each study informs.
 
 Conventions: **[R]** research or vendor documentation, **[I]** industry
-practice or practitioner measurement, **[A]** inference from the above.
+practice or practitioner measurement, **[A]** inference from the above. The two
+synthesis documents ([NATIVE-MIRROR](mirror/NATIVE-MIRROR.md),
+[WALK-RESEARCH](runway/WALK-RESEARCH.md)) use these tags; the numbered studies
+use inline links instead. Every study should end with a command or source that
+lets a reader check it, and the [evidence index](EVIDENCE.md) records which kind
+of evidence it is.

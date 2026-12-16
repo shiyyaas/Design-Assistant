@@ -5,6 +5,11 @@ purpose is the same as the walk research: every capability claim in the design
 should trace to something written here, and anything that cannot should be
 dropped or labelled as a guess.
 
+**Scope.** The shipped clients are Android and Windows
+([client plan](../../../apps/README.md)). iOS appears in section 3 only because
+the framework and occlusion arguments are easier to see with both platforms side
+by side; it is not a target client.
+
 Sources are marked by kind:
 
 - **[R]** research, peer reviewed or vendor documentation with stated behaviour
@@ -67,7 +72,7 @@ covers.
 | Capability | Front camera | Notes |
 | --- | --- | --- |
 | `AVCaptureSession` at 60 fps | yes | full control of focus, exposure, white balance |
-| Vision `DetectHumanBodyPoseRequest` | yes | 19 joints, iOS 18+ API [R] |
+| Vision body pose | yes | 19 joints; `VNDetectHumanBodyPoseRequest` iOS 14+; the Swift `DetectHumanBodyPoseRequest` iOS 18+ adds hand detection [R] |
 | MediaPipe Tasks (pose, segmentation) | yes | GPU/Metal delegate [R] |
 | ARKit body tracking | **no** | rear camera only [R] |
 | ARKit people occlusion | **no** | rear camera world tracking [R] |
@@ -79,7 +84,7 @@ covers.
 | Capability | Front camera | Notes |
 | --- | --- | --- |
 | CameraX `Preview` + `ImageAnalysis` | yes | `STRATEGY_KEEP_ONLY_LATEST` |
-| Zero-copy GPU buffers | yes | `OUTPUT_IMAGE_FORMAT_PRIVATE` + `HardwareBuffer`, CameraX 1.7.0+ on API 29+ [R] |
+| Zero-copy GPU buffers | yes | `OUTPUT_IMAGE_FORMAT_PRIVATE` + `HardwareBuffer`, CameraX 1.7.0+ on API 29+, with a per-device capability check [R] |
 | MediaPipe Tasks with GPU delegate | yes | falls back to CPU on some Mali/Adreno parts [I] |
 | ML Kit pose detection | yes | ~30 fps on Pixel 3XL, stream mode with tracking [R] |
 | ARCore depth | **no** | rear camera |
@@ -108,6 +113,11 @@ apps:
 | Redmi Note 12 (Snapdragon 685) | **lite** | CPU | 80 ms | ~12 fps |
 
 ML Kit's bundled pose detector reports ~30 fps on a Pixel 3XL. [R]
+
+The flagship and budget rows come from two different production React Native
+MediaPipe plugins. The 10–20 ms flagship figures are reported for pose plus
+hands combined; the Redmi Note 12 figures are pose only. They are not one
+controlled benchmark, so compare within a device, not across the table.
 
 **The gap between flagship and budget is a factor of six.** A mirror that runs at
 30 fps on the developer's phone may run at 11 fps on a mid-range Android. Any
@@ -276,9 +286,10 @@ Decisions that follow from the above:
 2. **Target a warp, not a synthesis.** 80 s per frame rules out generative
    try-on. The mirror is a fast, well-shaded, correctly occluded warp.
 3. **Reuse the existing models.** `pose_landmarker_lite` and
-   `selfie_multiclass_256x256` are the same models the web mirror uses, so the
-   33-landmark feature code and the segmentation classes carry over unchanged.
-   This also keeps the two implementations comparable.
+   `selfie_multiclass_256x256` are the same models the web mirror used (archived
+   at commit `4ce1152`, `backend/web/`), so the 33-landmark feature code and the
+   segmentation classes carry over from that archive unchanged. This also keeps
+   the two implementations comparable.
 4. **Ship a degradation path from day one.** Lite model, reduced analysis
    resolution, lower target frame rate, thermal backoff. A mid-range Android
    will otherwise deliver 11 fps and look broken.
@@ -301,50 +312,85 @@ Decisions that follow from the above:
 
 ---
 
-## 11. Sources
+## 11. References
 
 ### Vendor documentation
 
-- Apple, *ARBodyTrackingConfiguration* — rear-facing camera only.
-- Apple, *Occluding virtual content with people* — `personSegmentationWithDepth`,
-  A12 and later.
-- Apple, *Capturing Body Motion in 3D* — A12 and later, rear camera.
-- Apple WWDC20 session 10611, *Explore ARKit 4* — LiDAR `sceneDepth` at 60 Hz.
-- Apple, *Detecting human actions in a live video feed* — `AVCaptureSession`,
-  `alwaysDiscardsLateVideoFrames`, reusing a single request.
-- Google, *Pose landmark detection guide, iOS and Android* — live-stream mode,
-  tracking, frame dropping, async delegates.
-- Google, *ML Kit pose detection, Android* — ~30 fps on Pixel 3XL, stream mode.
-- Android, *Image analysis (CameraX)* — `STRATEGY_KEEP_ONLY_LATEST`, frame
-  budget, `OUTPUT_IMAGE_FORMAT_PRIVATE` zero-copy buffers, CameraX 1.7.0.
-- Flutter, *Platform views* — hybrid composition cost on older Android.
+1. Apple, *ARBodyTrackingConfiguration* — rear-facing camera only.
+   [Documentation](https://developer.apple.com/documentation/arkit/arbodytrackingconfiguration)
+2. Apple, *Occluding virtual content with people* — `personSegmentationWithDepth`,
+   A12 and later.
+   [Documentation](https://developer.apple.com/documentation/arkit/occluding-virtual-content-with-people)
+3. Apple, *Capturing Body Motion in 3D* — A12 and later, rear camera.
+   [Documentation](https://developer.apple.com/documentation/arkit/capturing-body-motion-in-3d)
+4. Apple WWDC20 session 10611, *Explore ARKit 4* — LiDAR `sceneDepth` at 60 Hz.
+   [Session](https://developer.apple.com/videos/play/wwdc2020/10611/)
+5. Apple, *alwaysDiscardsLateVideoFrames* — drops late frames instead of
+   building a backlog, as the live-video sample does when it reuses a single
+   request. [Documentation](https://developer.apple.com/documentation/avfoundation/avcapturevideodataoutput/alwaysdiscardslatevideoframes)
+6. Apple, *Detecting Human Body Poses in Images* — 19 joints from iOS 14; the
+   Swift `DetectHumanBodyPoseRequest` adds hands from iOS 18.
+   [Documentation](https://developer.apple.com/documentation/vision/detecting-human-body-poses-in-images)
+7. Google, *Pose landmark detection guide, iOS and Android* — live-stream mode,
+   tracking, frame dropping, async delegates.
+   [Guide](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
+8. Google, *ML Kit pose detection, Android* — ~30 fps on Pixel 3XL, stream mode.
+   [Guide](https://developers.google.com/ml-kit/vision/pose-detection/android)
+9. Android, *Image analysis (CameraX)* — `STRATEGY_KEEP_ONLY_LATEST`, frame
+   budget, `OUTPUT_IMAGE_FORMAT_PRIVATE` zero-copy buffers, CameraX 1.7.0.
+   [Guide](https://developer.android.com/media/camera/camerax/analyze)
+10. Flutter, *Platform views* — hybrid composition cost on older Android.
+    [Documentation](https://docs.flutter.dev/platform-integration/android/platform-views)
 
 ### Research
 
-- Jerald & Whitton, *Relating Scene-Motion Thresholds to Latency Thresholds for
-  Head-Mounted Displays* — JND 16.6 ms, PSE 38.9 ms.
-- Penner et al., *Perceptual Requirements for Low-Latency Head-Mounted
-  Displays*, ACM 2026 — 2.8 ms AR, 33.6 ms VR detection thresholds.
-- Yang, Zhang & Yu, *Perceptual Tolerance to Motion-To-Photon Latency*, 2019 —
-  ~23 ms at maximum head speed.
-- Kang et al., *MIRROR: Towards Generalizable On-Device Video Virtual Try-On for
-  Mobile Shopping*, IMWUT 2023 — PF-AFN 3.04 s/frame, 23.7% battery per video;
-  MIRROR 20.1× faster.
-- Wan, *Mobile-VTON: High-Fidelity On-Device Virtual Try-On*, CVPR 2026 — 80 s
-  per 1024×768 frame on a Snapdragon 8 Gen 5 NPU, 2.84 GB memory.
-- Waqas, Jeon & Lee, *Virtual Try-On: Real-Time Interactive Hybrid Network*,
-  AAAI 2024 — structured triangulation mesh warping for real time.
-- Liu et al., *Toward Realistic Virtual Try-on Through Landmark Guided Shape
-  Matching*, AAAI 2021 — TPS insufficient for large geometric change.
-- Wu et al., *KF-VTON: Keypoints-Driven Flow Based Virtual Try-On*, 2024 — TPS
-  combined with appearance flow.
-- ReGarSyn, *Real-Time Per-Garment Virtual Try-On with Temporal Consistency*,
-  2025 — jitter as a named problem; semantic maps unreliable under loose
-  garments.
+11. Jerald & Whitton, *Relating Scene-Motion Thresholds to Latency Thresholds
+    for Head-Mounted Displays* — JND 16.6 ms, PSE 38.9 ms.
+    [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC3095496/)
+12. Penner et al., *Perceptual Requirements for Low-Latency Head-Mounted
+    Displays*, ACM 2026 — 2.8 ms AR, 33.6 ms VR detection thresholds.
+    [DOI](https://doi.org/10.1145/3811335) ·
+    [arXiv](https://arxiv.org/abs/2603.15796)
+13. Yang, Zhang & Yu, *Perceptual Tolerance to Motion-To-Photon Latency*, 2019 —
+    ~23 ms at maximum head speed.
+    [DOI](https://doi.org/10.1109/pcs48520.2019.8954518)
+14. Kang et al., *MIRROR: Towards Generalizable On-Device Video Virtual Try-On for
+    Mobile Shopping*, IMWUT 2023 — PF-AFN 3.04 s/frame, 23.7% battery per video;
+    MIRROR 20.1× faster. [DOI](https://doi.org/10.1145/3631420)
+15. Wan et al., *Mobile-VTON: High-Fidelity On-Device Virtual Try-On*, CVPR 2026 —
+    80 s per 1024×768 frame on a Snapdragon 8 Gen 5 NPU, 2.84 GB memory.
+    [Paper](https://openaccess.thecvf.com/content/CVPR2026/papers/Wan_Mobile-VTON_High-Fidelity_On-Device_Virtual_Try-On_CVPR_2026_paper.pdf) ·
+    [Deployment details](https://openaccess.thecvf.com/content/CVPR2026/supplemental/Wan_Mobile-VTON_High-Fidelity_On-Device_CVPR_2026_supplemental.pdf) ·
+    [arXiv](https://arxiv.org/abs/2603.00947)
+16. Waqas, Jeon & Lee, *Virtual Try-On: Real-Time Interactive Hybrid Network with
+    High-Fidelity*, AAAI 2024 — structured triangulation mesh warping for real
+    time. [DOI](https://doi.org/10.1609/aaai.v38i21.30585)
+17. Wang et al., *Toward Characteristic-Preserving Image-based Virtual Try-On
+    Network* (CP-VTON), ECCV 2018 — the TPS-warp lineage named in section 6.
+    [Paper](https://openaccess.thecvf.com/content_ECCV_2018/html/Bochao_Wang_Toward_Characteristic-Preserving_Image-based_ECCV_2018_paper.html)
+18. Liu et al., *Toward Realistic Virtual Try-on Through Landmark Guided Shape
+    Matching* (LM-VTON), AAAI 2021 — TPS insufficient for large geometric change.
+    [DOI](https://doi.org/10.1609/aaai.v35i3.16309)
+19. Wu et al., *KF-VTON: Keypoints-Driven Flow Based Virtual Try-On Network*,
+    ACM TOMM 2024 — TPS combined with appearance flow.
+    [DOI](https://doi.org/10.1145/3673903)
+20. Wu, Shen & Igarashi, *Real-Time Per-Garment Virtual Try-On with Temporal
+    Consistency for Loose-Fitting Garments* (ReGarSyn), 2025 — jitter as a named
+    problem; semantic maps unreliable under loose garments.
+    [DOI](https://doi.org/10.1111/cgf.70272) ·
+    [arXiv](https://arxiv.org/abs/2506.12348)
 
 ### Practitioner measurements
 
-- React Native pose detection plugin, performance documentation — per-frame
-  timings for iPhone 16 Pro Max, Pixel 7 and Redmi Note 12; lite vs full model.
-- Cross-platform framework performance studies (ACM, DiVA) — CPU, memory, jank
-  and camera response time across native, Flutter and React Native.
+21. React Native pose detection plugin, *Performance* — per-frame timings for a
+    Redmi Note 12, lite vs full model, and the 256×256 input note.
+    [Documentation](https://khalid999devs.github.io/react-native-pose-detection/performance)
+22. React Native MediaPipe pose plugin, *Validation* — ~10–20 ms per frame for
+    pose plus hands on iPhone 16 Pro Max and Pixel 7.
+    [Repository](https://github.com/munishbp/react-native-mediapipe-pose-plugin)
+23. *Evaluating the performance of Android based Cross-Platform App Development
+    Frameworks*, ACM — CPU, memory and camera response time across native,
+    Flutter and React Native. [Paper](https://doi.org/10.1145/3442555.3442561)
+24. *React Native vs. Flutter: A performance comparison between cross-platform
+    mobile application development frameworks*, DiVA — janky-frame counts in the
+    camera test. [Thesis](https://www.diva-portal.org/smash/get/diva2:1768521/FULLTEXT01.pdf)

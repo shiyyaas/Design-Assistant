@@ -141,8 +141,10 @@ fitting and should be said out loud.
 
 ## Test suite
 
-15 tests, all passing. They cover upload validation, anchor geometry, storage
-and filtering, deletion, erasure, the fixture contract, and the error envelope.
+24 tests, all passing. They cover upload validation, anchor geometry, runway
+feature geometry, storage and filtering, deletion, erasure, the fixture contract,
+and the error envelope. The numerical checks above were run ad hoc and are not
+part of the suite.
 
 ## Not measured
 

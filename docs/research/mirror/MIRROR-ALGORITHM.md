@@ -1,6 +1,6 @@
 # The mirror algorithm
 
-The retired browser implementation provides a comparison baseline for Android and Windows. This page describes the intended pipeline. [Study 04](OCCLUSION.md) reproduced a defect in the final compositing pass. Use its corrected reference when testing the native renderers.
+The retired browser implementation provides a comparison baseline for Android and Windows. This page describes the intended pipeline. [Study 04](OCCLUSION.md) reproduced a defect in the final compositing pass. Use its corrected reference when testing the native renderers. The archived source is at commit `4ce1152` (`backend/web/`); the reproduce commands in studies 03 and 04 use it.
 
 Models: `pose_landmarker_lite` for the body, `selfie_multiclass_256x256` for the
 segmentation. See [the tracking study](TRACKING.md) for model assets and output labels.

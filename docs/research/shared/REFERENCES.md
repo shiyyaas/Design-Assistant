@@ -1,6 +1,18 @@
 # References
 
-Citations were checked against author-maintained repositories or official documentation source files. Every link in this document was re-requested on 15 December 2026 and returned successfully. No product trials, model benchmarks or independent performance verification were conducted. Product descriptions reflect what their maintainers document.
+Citations were checked against author-maintained repositories or official documentation source files when this list was compiled on 15 December 2026. No product trials, model benchmarks or independent performance verification were conducted. Product descriptions reflect what their maintainers document.
+
+## How references are organised
+
+This file lists the shared, project-level sources used by [RESEARCH.md](RESEARCH.md) and [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md). The topic studies keep their own dated source lists, because they cite material this file does not cover:
+
+| Topic | Where its sources live |
+| --- | --- |
+| Live mirror | [NATIVE-MIRROR.md §11](../mirror/NATIVE-MIRROR.md#11-references); each numbered mirror study links its sources inline |
+| Runway | [WALK-RESEARCH.md §References](../runway/WALK-RESEARCH.md#references) |
+| Wardrobe | Inline links in each numbered wardrobe study |
+| Problem evidence | [PROBLEM-EVIDENCE.md §References](PROBLEM-EVIDENCE.md#references) |
+| Evidence types | [EVIDENCE.md](../EVIDENCE.md) records which claims are measured, simulated, arithmetic or source review |
 
 ## Research papers and datasets
 
@@ -22,7 +34,7 @@ Citations were checked against author-maintained repositories or official docume
 - **D4.** TensorFlow.js pretrained models for alternative pose detection and image embeddings. [Pose detection](https://raw.githubusercontent.com/tensorflow/tfjs-models/master/pose-detection/README.md) · [MobileNet](https://raw.githubusercontent.com/tensorflow/tfjs-models/master/mobilenet/README.md)
 - **D5.** OpenCV documentation for interactive segmentation and video capture. PyAV documents presentation timing. [GrabCut tutorial](https://raw.githubusercontent.com/opencv/opencv/4.x/doc/py_tutorials/py_imgproc/py_grabcut/py_grabcut.markdown) · [OpenCV video I/O](https://raw.githubusercontent.com/opencv/opencv/4.x/modules/videoio/include/opencv2/videoio.hpp) · [PyAV time documentation](https://raw.githubusercontent.com/PyAV-Org/PyAV/main/docs/api/time.rst)
 - **D6.** MDN Web Docs on permission-based camera access and 2D compositing. [MediaDevices.getUserMedia](https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/mediadevices/getusermedia/index.md) · [Canvas API](https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/api/canvas_api/index.md)
-- **D7.** Proposed application stack. [React](https://raw.githubusercontent.com/facebook/react/main/README.md) · [Tailwind CSS](https://raw.githubusercontent.com/tailwindlabs/tailwindcss/main/README.md) · [FastAPI](https://raw.githubusercontent.com/fastapi/fastapi/master/README.md) · [MongoDB Python driver](https://raw.githubusercontent.com/mongodb/mongo-python-driver/master/README.md) · [NumPy](https://raw.githubusercontent.com/numpy/numpy/main/README.md)
+- **D7.** Current backend stack: [FastAPI](https://raw.githubusercontent.com/fastapi/fastapi/master/README.md) · [NumPy](https://raw.githubusercontent.com/numpy/numpy/main/README.md) · [Pillow](https://raw.githubusercontent.com/python-pillow/Pillow/main/README.md) · SQLite through Python's standard library · [FFmpeg](https://ffmpeg.org/documentation.html). The retired browser prototype used React, Tailwind CSS and a MongoDB driver; none of those are part of the current service.
 - **D8.** MediaPipe Image Segmenter task documentation: running modes, the `categoryMask` and `confidenceMasks` outputs, and the available person models. [Task documentation](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter)
 - **D9.** Selfie Multiclass segmenter model card: a 256×256 model of approximately 16.4 MB that labels each pixel as background, hair, body-skin, face-skin, clothes, or other accessories. [Model card](https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Multiclass)
 - **D10.** Cloth-segmentation: the source of the `u2net_cloth_seg` weights. The authors describe a U²-Net variant with four output channels for upper body, lower body, full body and background, trained on the iMaterialist (Fashion) 2019 dataset at 768×768. The repository is MIT licensed. [Author repository](https://raw.githubusercontent.com/levindabhi/cloth-segmentation/main/README.md)

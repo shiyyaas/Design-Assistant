@@ -1,6 +1,6 @@
 # Technical feasibility
 
-> This document describes the earlier browser design. See [native mirror research](../mirror/NATIVE-MIRROR.md) for the proposed direction.
+> This document describes the earlier browser design. The live-preview sections are superseded by [native mirror research](../mirror/NATIVE-MIRROR.md); the wardrobe and runway sections still describe the current backend service.
 
 This design targets a browser for live preview and a CPU-based Python backend for preparation and recorded-video analysis. Feasibility is conditional on benchmarking the selected model versions on named hardware. A small demonstration needs one supported camera setup, a few garment categories, and short, permission-cleared runway clips. Training custom neural networks, cloth simulation, and multi-camera reconstruction are outside the MVP.
 

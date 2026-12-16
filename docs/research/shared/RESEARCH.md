@@ -12,6 +12,8 @@ This review distinguishes capabilities described in published research or primar
 
 These workflow hypotheses require interviews or observed task sessions with consenting models. Ask participants how they currently catalogue clothing, whether they would trust a composited preview, and how they review rehearsal footage. A runway instructor or experienced model should review the metric definitions and examples before evaluation. Account for different runway briefs, techniques, apparel and footwear rather than assuming a universal ideal.
 
+Published evidence that bears on these hypotheses, and what it does not establish, is collected in [Problem evidence](PROBLEM-EVIDENCE.md). It is secondary evidence and does not replace the sessions above.
+
 ## Existing solutions and research
 
 | Source | Confirmed from the source | Relevance and scope |
