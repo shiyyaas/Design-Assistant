@@ -3,5 +3,5 @@ uvicorn==0.57.0
 python-multipart==0.0.34
 pydantic==2.14.4
 pillow==13.0.0
-rembg==2.0.93
+rembg[cpu]==2.0.93
 mediapipe==1.4.0
