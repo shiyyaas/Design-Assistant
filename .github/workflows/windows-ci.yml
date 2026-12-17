@@ -4,11 +4,14 @@ on:
   push:
     paths:
       - "apps/desktop/**"
+      - "global.json"
       - ".github/workflows/windows-ci.yml"
   pull_request:
     paths:
       - "apps/desktop/**"
+      - "global.json"
       - ".github/workflows/windows-ci.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

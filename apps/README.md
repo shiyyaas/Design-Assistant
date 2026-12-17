@@ -68,15 +68,14 @@ when the gate is decided.
 
 ### Release workflows
 
-The target is one `release.yml` that builds both clients and publishes one
-release. The current split workflows are transitional and are replaced in
-Step 3. See [Deployment](../docs/DEPLOYMENT.md#releases) for the required
-signing secrets and artifact names.
+The release workflow is one `release.yml` that builds both clients and
+publishes one release. See [Deployment](../docs/DEPLOYMENT.md#releases) for the
+required signing secrets and artifact names.
 
 The Windows project is
-`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. The transitional
-`windows-release.yml` still publishes separately; Step 3 replaces it with the
-combined release workflow.
+`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. `release.yml` publishes an
+unpackaged, self-contained `win-x64` build and adds it to the same release as
+the Android APK.
 
 ### Android M0 spike
 

@@ -1,0 +1,258 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub Release when this run is on a v* tag
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fashyy-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      is_release: ${{ steps.resolve.outputs.is_release }}
+    steps:
+      - name: Resolve version
+        id: resolve
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [[ "${REF_TYPE}" == "tag" ]]; then
+            if [[ ! "${REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+              echo "::error::Tag ${REF_NAME} must look like v1.2.3 or v1.2.3-rc.1."
+              exit 1
+            fi
+            version="${REF_NAME#v}"
+            tag="${REF_NAME}"
+            is_release=true
+          else
+            version="0.0.0-dev.${RUN_NUMBER}"
+            tag="v${version}"
+            is_release=false
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "is_release=${is_release}" >> "${GITHUB_OUTPUT}"
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/android-m0-spike
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build APK
+        env:
+          IS_RELEASE: ${{ needs.version.outputs.is_release }}
+          VERSION: ${{ needs.version.outputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          mkdir -p dist
+
+          if [[ "${IS_RELEASE}" == "true" ]]; then
+            missing=()
+            [[ -n "${ANDROID_KEYSTORE_BASE64}" ]] || missing+=("ANDROID_KEYSTORE_BASE64")
+            [[ -n "${ANDROID_KEYSTORE_PASSWORD}" ]] || missing+=("ANDROID_KEYSTORE_PASSWORD")
+            [[ -n "${ANDROID_KEY_ALIAS}" ]] || missing+=("ANDROID_KEY_ALIAS")
+            [[ -n "${ANDROID_KEY_PASSWORD}" ]] || missing+=("ANDROID_KEY_PASSWORD")
+            if (( ${#missing[@]} )); then
+              echo "::error::Missing repository secrets: ${missing[*]}"
+              exit 1
+            fi
+
+            export ANDROID_KEYSTORE_PATH="${RUNNER_TEMP}/fashyy-release.jks"
+            printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${ANDROID_KEYSTORE_PATH}"
+            if [[ ! -s "${ANDROID_KEYSTORE_PATH}" ]]; then
+              echo "::error::Decoded keystore is empty."
+              exit 1
+            fi
+
+            ./gradlew --no-daemon --stacktrace :app:assembleRelease \
+              -PversionName="${VERSION}" \
+              -PversionCode="${RUN_NUMBER}"
+
+            apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
+            if [[ -z "${apk}" ]]; then
+              echo "::error::No release APK was produced."
+              exit 1
+            fi
+
+            sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+            "${sdk_root}/build-tools/34.0.0/apksigner" verify --verbose "${apk}"
+            cp "${apk}" "dist/Fashyy-${VERSION}.apk"
+          else
+            ./gradlew --no-daemon --stacktrace :app:assembleDebug \
+              -PversionName="${VERSION}" \
+              -PversionCode="${RUN_NUMBER}"
+
+            apk="$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' | head -n 1)"
+            if [[ -z "${apk}" ]]; then
+              echo "::error::No debug APK was produced."
+              exit 1
+            fi
+            cp "${apk}" "dist/Fashyy-${VERSION}-debug.apk"
+          fi
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/fashyy-release.jks"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fashyy-android
+          path: apps/android-m0-spike/dist/*
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish Windows x64 build
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          dotnet publish apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Platform=x64 `
+            -p:WindowsPackageType=None `
+            -p:WindowsAppSDKSelfContained=true `
+            -p:Version="$env:VERSION" `
+            -o publish
+          if (-not (Get-ChildItem -Path publish -Filter "Fashyy.Desktop.exe" -File -Recurse -ErrorAction SilentlyContinue)) {
+            throw "dotnet publish produced no Fashyy.Desktop.exe under publish/."
+          }
+
+      - name: Run app smoke test
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path publish -Filter "Fashyy.Desktop.exe" -File -Recurse |
+            Select-Object -First 1
+          & $exe.FullName --smoke-test
+          if ($LASTEXITCODE -ne 0) {
+            throw "Fashyy.Desktop.exe --smoke-test exited with $LASTEXITCODE."
+          }
+
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          if (Test-Path Fashyy-Windows-x64.zip) {
+            Remove-Item Fashyy-Windows-x64.zip -Force
+          }
+          Compress-Archive -Path publish/* -DestinationPath Fashyy-Windows-x64.zip -CompressionLevel Optimal
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fashyy-windows
+          path: Fashyy-Windows-x64.zip
+          if-no-files-found: error
+
+  publish:
+    needs:
+      - version
+      - android
+      - windows
+    if: needs.version.outputs.is_release == 'true' && (github.event_name == 'push' || inputs.publish == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager --install "build-tools;34.0.0"
+
+      - name: Verify release assets
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          apk="dist/Fashyy-${VERSION}.apk"
+          zip="dist/Fashyy-Windows-x64.zip"
+
+          for asset in "${apk}" "${zip}"; do
+            if [[ ! -s "${asset}" ]]; then
+              echo "::error::Missing or empty release asset: ${asset}"
+              exit 1
+            fi
+          done
+
+          sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME}}"
+          "${sdk_root}/build-tools/34.0.0/apksigner" verify --verbose "${apk}"
+
+          (
+            cd dist
+            sha256sum "Fashyy-${VERSION}.apk" "Fashyy-Windows-x64.zip" > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          name: Fashyy ${{ needs.version.outputs.tag }}
+          files: |
+            dist/Fashyy-${{ needs.version.outputs.version }}.apk
+            dist/Fashyy-Windows-x64.zip
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ contains(needs.version.outputs.version, '-') }}

@@ -144,9 +144,8 @@ release containing:
 | `SHA256SUMS.txt` | Both assets |
 
 Build jobs upload workflow artifacts; one publish job creates the release after
-both builds pass. A release with only one client is incomplete. This replaces
-the two transitional workflows currently in the repository; the change is
-Step 3 of [PLAN.md](blueprint/PLAN.md).
+both builds pass. A release with only one client is incomplete. This is
+`.github/workflows/release.yml`; the old split release workflows are removed.
 
 The Android job builds the production app with the tag version, requires a
 signed APK, and fails if the APK is unsigned. Configure these repository
@@ -158,13 +157,16 @@ secrets before tagging:
 - `ANDROID_KEY_PASSWORD`
 
 The Windows job uses the project at
-`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. The transitional
-`windows-release.yml` publishes an unpackaged, self-contained `win-x64` build,
-runs `Fashyy.Desktop.exe --smoke-test`, and zips the publish folder as
-`Fashyy-Windows-x64.zip`. Step 3 replaces that workflow with the combined
-release job. Windows CI also runs the console smoke harness from
+`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. `release.yml` publishes an
+unpackaged, self-contained `win-x64` build, runs `Fashyy.Desktop.exe
+--smoke-test`, and zips the publish folder as `Fashyy-Windows-x64.zip`. Windows
+CI also runs the console smoke harness from
 `apps/desktop/Fashyy.Desktop.SmokeTest/` so configuration and `/healthz` checks
 work when the hosted runner cannot host the WinUI process.
+
+A manual `workflow_dispatch` run without a tag builds a debug APK and the
+Windows zip as workflow artifacts only. A tag run publishes both clients and
+`SHA256SUMS.txt` in one release.
 
 The Android release version comes from the tag (`v1.2.3` becomes `1.2.3`);
 `versionCode` comes from the GitHub run number.

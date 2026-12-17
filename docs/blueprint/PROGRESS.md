@@ -8,7 +8,7 @@ tested, and linked here.
 | --- | --- | --- |
 | 1. Baseline and contract freeze | Done | [BASELINE.md](BASELINE.md); backend `32 passed` |
 | 2. Windows walking skeleton | In verification | `6eac3ea`; `apps/desktop/`; core tests `8 passed`; smoke check passes against `/healthz`; Windows CI added but not yet run |
-| 3. Dual-platform release walking skeleton | Not started | Depends on Step 2 verification |
+| 3. Dual-platform release walking skeleton | In verification | `.github/workflows/release.yml`; manual artifact-only run pending |
 | 4. Backend contract hardening | Not started | Contract gaps listed in BASELINE.md; depends on Step 1 |
 | 5. Android production shell and wardrobe | Not started | Depends on Steps 3 and 4 |
 | 6. Windows wardrobe | Not started | Depends on Steps 3 and 4 |
