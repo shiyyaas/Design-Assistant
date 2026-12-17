@@ -157,12 +157,14 @@ secrets before tagging:
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-The Windows job expects the project at
-`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. That project is created in
-Step 2; until then the Windows job fails fast with a clear message rather than
-publishing a placeholder executable. It publishes an unpackaged,
-self-contained `win-x64` build, runs `Fashyy.Desktop.exe --smoke-test`, and zips
-the publish folder as `Fashyy-Windows-x64.zip`.
+The Windows job uses the project at
+`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. The transitional
+`windows-release.yml` publishes an unpackaged, self-contained `win-x64` build,
+runs `Fashyy.Desktop.exe --smoke-test`, and zips the publish folder as
+`Fashyy-Windows-x64.zip`. Step 3 replaces that workflow with the combined
+release job. Windows CI also runs the console smoke harness from
+`apps/desktop/Fashyy.Desktop.SmokeTest/` so configuration and `/healthz` checks
+work when the hosted runner cannot host the WinUI process.
 
 The Android release version comes from the tag (`v1.2.3` becomes `1.2.3`);
 `versionCode` comes from the GitHub run number.

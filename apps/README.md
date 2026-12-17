@@ -4,7 +4,7 @@ Two clients, one service.
 
 | | Android | Desktop (Windows) |
 | --- | --- | --- |
-| Status | M0 spike in [`android-m0-spike/`](android-m0-spike/README.md); production app in Step 5 | Planned; walking skeleton in Step 2 |
+| Status | M0 spike in [`android-m0-spike/`](android-m0-spike/README.md); production app in Step 5 | WinUI 3 shell in [`desktop/`](desktop/README.md); wardrobe in Step 6, runway in Step 10 |
 | Language | Kotlin | C#/.NET 8 (WinUI 3) |
 | Camera | CameraX | Not in the first Windows release |
 | Pose | MediaPipe Tasks, GPU delegate | Not in the first Windows release |
@@ -73,9 +73,10 @@ release. The current split workflows are transitional and are replaced in
 Step 3. See [Deployment](../docs/DEPLOYMENT.md#releases) for the required
 signing secrets and artifact names.
 
-The Windows job expects
-`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`; it fails fast until that
-project is created.
+The Windows project is
+`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. The transitional
+`windows-release.yml` still publishes separately; Step 3 replaces it with the
+combined release workflow.
 
 ### Android M0 spike
 

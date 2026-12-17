@@ -1,0 +1,81 @@
+# Fashyy Desktop
+
+The Windows companion is a WinUI 3 wardrobe and runway client. It talks to the
+hosted FastAPI service and does not include the live camera mirror.
+
+## Projects
+
+| Project | Purpose |
+| --- | --- |
+| `Fashyy.Desktop` | WinUI 3 shell and windows |
+| `Fashyy.Desktop.Core` | Settings, API client, and smoke-test logic |
+| `Fashyy.Desktop.Core.Tests` | Unit tests for settings and API client |
+| `Fashyy.Desktop.SmokeTest` | Console smoke check used by CI and local verification |
+
+The solution is `Fashyy.Desktop.sln`. Build and publish on Windows with the
+.NET 8 SDK. The WinUI project targets `net8.0-windows10.0.19041.0` and is
+unpackaged and self-contained for `win-x64`.
+
+## Configuration
+
+| Variable | Meaning |
+| --- | --- |
+| `FASHYY_API_BASE_URL` | Absolute HTTP or HTTPS base URL; defaults to `http://127.0.0.1:8000` |
+| `FASHYY_API_TOKEN` | Optional bearer token sent as `Authorization: Bearer <token>` |
+
+The shell prefills these values from the environment. The token is not written
+to disk.
+
+## Build
+
+```powershell
+dotnet build apps/desktop/Fashyy.Desktop.sln -c Release
+```
+
+## Run
+
+```powershell
+dotnet run --project apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj -c Release
+```
+
+## Smoke test
+
+The console harness validates configuration without a UI:
+
+```powershell
+dotnet run --project apps/desktop/Fashyy.Desktop.SmokeTest/Fashyy.Desktop.SmokeTest.csproj -c Release -- --smoke-test
+```
+
+Add `--check-api` to call `/healthz`:
+
+```powershell
+$env:FASHYY_API_BASE_URL = "http://127.0.0.1:8000"
+dotnet run --project apps/desktop/Fashyy.Desktop.SmokeTest/Fashyy.Desktop.SmokeTest.csproj -c Release -- --smoke-test --check-api
+```
+
+The app also accepts `--smoke-test`:
+
+```powershell
+dotnet run --project apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj -c Release -- --smoke-test
+```
+
+## Publish
+
+```powershell
+dotnet publish apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj `
+  -c Release `
+  -r win-x64 `
+  --self-contained true `
+  -p:Platform=x64 `
+  -p:WindowsPackageType=None `
+  -p:WindowsAppSDKSelfContained=true `
+  -o publish
+```
+
+`publish/Fashyy.Desktop.exe` and its dependencies are the release payload. The
+release workflow packages them as `Fashyy-Windows-x64.zip`.
+
+## Scope
+
+Wardrobe and runway work arrive in Steps 6 and 10. The shell only checks the
+service connection in Step 2. See [PLAN.md](../../docs/blueprint/PLAN.md).

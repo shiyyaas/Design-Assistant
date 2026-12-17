@@ -1,8 +1,8 @@
 # Fashyy — Step Plan
 
-**Status:** proposed
+**Status:** active
 **Supersedes:** the earlier roadmap in `PRODUCT.md` §6.
-**Companions:** [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [API contract](../API-CONTRACT.md)
+**Companions:** [PROGRESS.md](PROGRESS.md) · [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [API contract](../API-CONTRACT.md)
 
 This plan is ordered by dependency, not by calendar time. Progress is measured
 by completed steps and the evidence each step leaves behind. There are no time
@@ -90,7 +90,7 @@ decision, not a hidden requirement of this plan.
 | --- | --- | --- |
 | Backend auth + CI | Bearer middleware, health endpoints, 32 tests, `backend-ci.yml` green. | Step 1 can start from a working backend baseline. |
 | Android M0 spike | Builds; APK exists; not measured on either phone. | Step 3 can publish a real APK; Step 7 remains blocked until hardware is available. |
-| Windows client | No project exists under `apps/desktop/`. | Step 2 creates the walking skeleton before any Windows feature work. |
+| Windows client | Step 2 skeleton exists under `apps/desktop/`; core tests pass; the WinUI build and zip are not yet verified on Windows. | Step 2 is in verification; Step 3 wires the dual-platform release once Windows CI passes. |
 | Release workflows | Two transitional workflows upload separately. | Step 3 replaces them with one build-and-publish workflow. |
 | API contract | Known drift from the backend. | Step 4 hardens it before both clients depend on it. |
 
@@ -108,8 +108,8 @@ decision, not a hidden requirement of this plan.
 - Record the two target Android devices and the Windows target machine.
 - Identify the signing secrets and the hosted API URL as external dependencies.
 
-**Output.** A baseline note and a contract-gap list, both linked from this plan
-or `docs/RESULTS.md`.
+**Output.** [BASELINE.md](BASELINE.md) with the test result, route list, contract
+gaps, named hardware, and external dependencies.
 
 **Done when.** Backend tests pass; the contract gaps have named fixes; the
 working tree is clean.

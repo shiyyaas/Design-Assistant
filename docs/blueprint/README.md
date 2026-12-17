@@ -8,6 +8,8 @@ This folder is the single source of truth for what Fashyy v1 is, how it looks, a
 |---|---|---|
 | [PRODUCT.md](PRODUCT.md) | 1 Product Vision · 2 Feature Specification · 3 User Journeys · 6 Development Plan · 7 Validation | What we are building, for whom, and how we will know it works |
 | [PLAN.md](PLAN.md) | Step plan, dependencies, gates, verification, risks | The order of work and the evidence required for each step |
+| [PROGRESS.md](PROGRESS.md) | Step state and evidence | Which steps are done, in verification, or blocked |
+| [BASELINE.md](BASELINE.md) | Step 1 baseline, route list, contract gaps | The state the plan started from |
 | [DESIGN.md](DESIGN.md) | 4 UI/UX Planning | Screens, states, navigation, interaction rules, accessibility |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 5 Technical Architecture | Platforms, models, mirror and runway pipelines, data, API, performance, privacy, CI/CD |
 

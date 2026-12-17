@@ -1,0 +1,87 @@
+name: windows-ci
+
+on:
+  push:
+    paths:
+      - "apps/desktop/**"
+      - ".github/workflows/windows-ci.yml"
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - ".github/workflows/windows-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore core and smoke projects
+        run: dotnet restore apps/desktop/Fashyy.Desktop.SmokeTest/Fashyy.Desktop.SmokeTest.csproj
+
+      - name: Build core and smoke projects
+        run: dotnet build apps/desktop/Fashyy.Desktop.SmokeTest/Fashyy.Desktop.SmokeTest.csproj -c Release --no-restore
+
+      - name: Run core tests
+        run: dotnet test apps/desktop/Fashyy.Desktop.Core.Tests/Fashyy.Desktop.Core.Tests.csproj -c Release
+
+      - name: Run configuration smoke test
+        run: dotnet run --project apps/desktop/Fashyy.Desktop.SmokeTest/Fashyy.Desktop.SmokeTest.csproj -c Release --no-build -- --smoke-test
+
+      - name: Publish WinUI app
+        run: >
+          dotnet publish apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:Platform=x64
+          -p:WindowsPackageType=None
+          -p:WindowsAppSDKSelfContained=true
+          -o publish
+
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path publish -Filter "Fashyy.Desktop.exe" -File -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if (-not $exe) {
+            throw "dotnet publish produced no Fashyy.Desktop.exe under publish/."
+          }
+          Write-Host "Found $($exe.FullName)"
+
+      - name: Run app smoke test
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path publish -Filter "Fashyy.Desktop.exe" -File -Recurse |
+            Select-Object -First 1
+          & $exe.FullName --smoke-test
+          if ($LASTEXITCODE -ne 0) {
+            throw "Fashyy.Desktop.exe --smoke-test exited with $LASTEXITCODE."
+          }
+
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          if (Test-Path Fashyy-Windows-x64.zip) {
+            Remove-Item Fashyy-Windows-x64.zip -Force
+          }
+          Compress-Archive -Path publish/* -DestinationPath Fashyy-Windows-x64.zip -CompressionLevel Optimal
+
+      - name: Upload CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fashyy-windows-ci
+          path: Fashyy-Windows-x64.zip
+          if-no-files-found: error
