@@ -10,7 +10,7 @@ tested, and linked here.
 | 2. Windows walking skeleton | Done | `apps/desktop/`; core tests `16 passed`; Windows CI run `50095073539` publishes, smoke-tests, and zips the WinUI app |
 | 3. Dual-platform release walking skeleton | In verification | `.github/workflows/release.yml`; manual artifact-only run `50095475403` produced both artifacts from the Android and Windows runway clients; signed tag release still needs repository signing secrets |
 | 4. Backend contract hardening | Done | `docs/API-CONTRACT.md`; backend `39 passed`; pagination, Looks, runway status/delete, tombstones, cleanup queue, and seven-day retention |
-| 5. Android production shell and wardrobe | In verification | `apps/android/`; Android CI run `50091852248` builds and tests the debug APK; install on both phones is pending |
+| 5. Android production shell and wardrobe | In verification | `apps/android/`; Android CI run `50094342259` builds and tests the debug APK; install on both phones is pending |
 | 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `50095073539` builds the wardrobe; interactive checks on the target laptop are pending |
 | 7. Android mirror measurement gate | Blocked | No measurement on Vivo Y50 or Vivo Y30 |
 | 8. Android mirror alpha | Not started | Depends on Steps 5 and 7 |
@@ -65,7 +65,7 @@ tested, and linked here.
 - `apps/android/` is a Compose wardrobe client with search, category filters,
   texture thumbnails, upload, category confirmation, six-anchor editing,
   detail, and delete.
-- Android CI run `50091852248` runs unit tests and builds a debug APK.
+- Android CI run `50094342259` runs unit tests and builds a debug APK.
 - The bearer token is stored with Keystore-backed `EncryptedSharedPreferences`;
   plain HTTP is limited to localhost and the emulator in debug builds.
 - Installing and exercising the APK on the Vivo Y50 and Vivo Y30 is still
