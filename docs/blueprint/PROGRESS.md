@@ -8,7 +8,7 @@ tested, and linked here.
 | --- | --- | --- |
 | 1. Baseline and contract freeze | Done | [BASELINE.md](BASELINE.md); backend `39 passed` |
 | 2. Windows walking skeleton | Done | `apps/desktop/`; core tests `14 passed`; Windows CI run `50090736480` publishes, smoke-tests, and zips the WinUI app |
-| 3. Dual-platform release walking skeleton | In verification | `.github/workflows/release.yml`; manual artifact-only run `50089133905` produced both artifacts; signed tag release still needs repository signing secrets |
+| 3. Dual-platform release walking skeleton | In verification | `.github/workflows/release.yml`; manual artifact-only run `50092521637` produced both artifacts from the production Android app and the Windows wardrobe; signed tag release still needs repository signing secrets |
 | 4. Backend contract hardening | Done | `docs/API-CONTRACT.md`; backend `39 passed`; pagination, Looks, runway status/delete, tombstones, cleanup queue, and seven-day retention |
 | 5. Android production shell and wardrobe | In verification | `apps/android/`; Android CI run `50091852248` builds and tests the debug APK; install on both phones is pending |
 | 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `50090736480` builds the wardrobe; interactive checks on the target laptop are pending |
@@ -30,6 +30,16 @@ tested, and linked here.
   `win-x64` app, runs the app smoke test, and uploads the Windows zip.
 - The console smoke harness exits 0 without a service and prints
   `Health: ok; database: ok` when `--check-api` points at the local backend.
+
+## Step 3 evidence
+
+- `.github/workflows/release.yml` builds `apps/android` and `apps/desktop`, uploads
+  both workflow artifacts, and has one publish job that requires both.
+- Manual artifact-only run `50092521637` succeeded with `fashyy-android` and
+  `fashyy-windows` artifacts. The publish job is skipped because the run is not
+  on a `v*` tag.
+- A signed tag release cannot be exercised until the Android keystore secrets
+  are available to the workflow.
 
 ## Step 5 evidence
 

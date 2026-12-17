@@ -636,8 +636,8 @@ private data class AnchorDraft(
     val hemRightX: String = "",
     val hemRightY: String = "",
 ) {
-    fun toAnchors(): GarmentAnchors =
-        GarmentAnchors(
+    fun toAnchors(): GarmentAnchors {
+        val anchors = GarmentAnchors(
             shoulderLeft = point(shoulderLeftX, shoulderLeftY, "Shoulder left"),
             shoulderRight = point(shoulderRightX, shoulderRightY, "Shoulder right"),
             waistLeft = point(waistLeftX, waistLeftY, "Waist left"),
@@ -645,6 +645,19 @@ private data class AnchorDraft(
             hemLeft = point(hemLeftX, hemLeftY, "Hem left"),
             hemRight = point(hemRightX, hemRightY, "Hem right"),
         )
+        if (listOf(
+                anchors.shoulderLeft,
+                anchors.shoulderRight,
+                anchors.waistLeft,
+                anchors.waistRight,
+                anchors.hemLeft,
+                anchors.hemRight,
+            ).any { it == null }
+        ) {
+            throw IllegalArgumentException("Set all six anchors before verifying.")
+        }
+        return anchors
+    }
 
     companion object {
         fun from(anchors: GarmentAnchors?): AnchorDraft =
