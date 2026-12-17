@@ -19,6 +19,13 @@
   `storage.googleapis.com/mediapipe-models/...`.
 - Model cache: `~/.cache/wardrobe` (`WARDROBE_MODEL_CACHE`), rembg at
   `~/.rembg/models` (`U2NET_HOME`).
+- **.NET 8 SDK is installed at `~/.dotnet`** (dotnet-install, no PATH). Run it
+  with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`; the container has no ICU.
+- **WinUI cannot build on Linux.** The Windows App SDK XAML compiler is a
+  net472 `.exe`; `dotnet build apps/desktop/Fashyy.Desktop` fails with
+  `Exec format error`. The shared `Fashyy.Desktop.Core`, tests, and console
+  smoke harness build/run on Linux; the WinUI publish and zip must run on
+  `windows-latest` via `.github/workflows/windows-ci.yml`.
 
 ## Shell gotcha in this harness
 
