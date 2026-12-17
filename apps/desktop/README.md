@@ -95,5 +95,6 @@ release workflow packages them as `Fashyy-Windows-x64.zip`.
 
 ## Scope
 
-Wardrobe is implemented. Runway arrives in Step 10. See
+Wardrobe and runway upload/review are implemented. Playback and timeline
+seeking are pending. See
 [PLAN.md](../../docs/blueprint/PLAN.md).
