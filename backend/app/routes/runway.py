@@ -6,8 +6,11 @@ from fastapi import APIRouter, File, Request, UploadFile
 from fastapi.responses import FileResponse
 
 from ..config import Settings
+from ..db import connect
 from ..errors import ApiError
 from ..runway.analyze import analyze
+from ..runway.store import create_run, delete_run, expire_runs, get_run
+from ..storage import process_cleanup
 
 router = APIRouter(prefix="/runway", tags=["runway"])
 
@@ -31,6 +34,15 @@ def _save(upload: UploadFile, target: Path) -> None:
             handle.write(chunk)
 
 
+def _purge_expired(settings: Settings) -> None:
+    conn = connect(settings.db_path)
+    try:
+        expire_runs(conn)
+        process_cleanup(conn)
+    finally:
+        conn.close()
+
+
 @router.post("/analyze")
 def analyse(
     request: Request,
@@ -38,6 +50,8 @@ def analyse(
     reference: UploadFile | None = File(None),
 ) -> dict:
     settings: Settings = request.app.state.settings
+    _purge_expired(settings)
+
     run_id = uuid.uuid4().hex
     directory = _runs_dir(settings) / run_id
     directory.mkdir(parents=True, exist_ok=True)
@@ -53,6 +67,7 @@ def analyse(
     try:
         payload = analyze(query_path, reference_path)
     except ApiError:
+        shutil.rmtree(directory, ignore_errors=True)
         raise
     except Exception as error:
         shutil.rmtree(directory, ignore_errors=True)
@@ -60,13 +75,63 @@ def analyse(
 
     payload["id"] = run_id
     payload["video_url"] = f"/runway/{run_id}/video"
+
+    conn = connect(settings.db_path)
+    try:
+        create_run(
+            conn,
+            run_id=run_id,
+            query_path=query_path,
+            reference_path=reference_path,
+            payload=payload,
+        )
+    except Exception:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise
+    finally:
+        conn.close()
+    return payload
+
+
+@router.get("/{run_id}")
+def show(request: Request, run_id: str) -> dict:
+    settings: Settings = request.app.state.settings
+    _purge_expired(settings)
+    conn = connect(settings.db_path)
+    try:
+        payload = get_run(conn, run_id)
+    finally:
+        conn.close()
+    if payload is None:
+        raise ApiError("run_not_found", "That analysis is no longer available.", 404)
     return payload
 
 
 @router.get("/{run_id}/video")
 def video(request: Request, run_id: str) -> FileResponse:
     settings: Settings = request.app.state.settings
+    _purge_expired(settings)
+    conn = connect(settings.db_path)
+    try:
+        if get_run(conn, run_id) is None:
+            raise ApiError("run_not_found", "That analysis is no longer available.", 404)
+    finally:
+        conn.close()
+
     path = _runs_dir(settings) / run_id / "query"
     if not path.exists():
         raise ApiError("run_not_found", "That analysis is no longer available.", 404)
     return FileResponse(path, media_type="video/mp4")
+
+
+@router.delete("/{run_id}", status_code=204)
+def destroy(request: Request, run_id: str) -> None:
+    settings: Settings = request.app.state.settings
+    _purge_expired(settings)
+    conn = connect(settings.db_path)
+    try:
+        if not delete_run(conn, run_id):
+            raise ApiError("run_not_found", "That analysis is no longer available.", 404)
+        process_cleanup(conn)
+    finally:
+        conn.close()

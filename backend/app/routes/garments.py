@@ -1,7 +1,7 @@
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, File, Form, Request, UploadFile
+from fastapi import APIRouter, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -12,7 +12,7 @@ from ..db import connect
 from ..errors import ApiError
 from ..extraction import ExtractionMode, extract_garment
 from ..models import Category, Garment, GarmentAnchors, Point
-from ..storage import create, delete, get, list_garments, update
+from ..storage import create, delete, get, list_garments, process_cleanup, update
 from ..validation import encode_png, load_upload
 
 router = APIRouter(prefix="/garments", tags=["garments"])
@@ -67,11 +67,19 @@ def index(
     request: Request,
     category: Category | None = None,
     needs_anchors: bool = False,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
 ) -> list[Garment]:
     settings = _settings(request)
     conn = connect(settings.db_path)
     try:
-        return list_garments(conn, category=category, needs_anchors=needs_anchors)
+        return list_garments(
+            conn,
+            category=category,
+            needs_anchors=needs_anchors,
+            limit=limit,
+            offset=offset,
+        )
     finally:
         conn.close()
 
@@ -160,12 +168,19 @@ def destroy(request: Request, garment_id: str) -> None:
     settings = _settings(request)
     conn = connect(settings.db_path)
     try:
-        if not delete(conn, garment_id):
+        deleted = delete(
+            conn,
+            garment_id,
+            cleanup_paths=(
+                _texture_file(settings, garment_id),
+                _original_file(settings, garment_id),
+            ),
+        )
+        if not deleted:
             raise ApiError("garment_not_found", "No garment with that id.", 404)
+        process_cleanup(conn)
     finally:
         conn.close()
-    for path in (_texture_file(settings, garment_id), _original_file(settings, garment_id)):
-        path.unlink(missing_ok=True)
 
 
 @router.get("/{garment_id}/texture")
@@ -178,7 +193,7 @@ def texture(request: Request, garment_id: str) -> FileResponse:
         conn.close()
     path = _texture_file(settings, garment_id)
     if not path.exists():
-        raise ApiError("texture_missing", "The cutout for that garment is gone.", 410)
+        raise ApiError("texture_missing", "The cutout for that garment is gone.", 404)
     return FileResponse(path, media_type="image/png")
 
 
@@ -192,7 +207,7 @@ def original(request: Request, garment_id: str) -> FileResponse:
         conn.close()
     path = _original_file(settings, garment_id)
     if not path.exists():
-        raise ApiError("original_missing", "The original photo for that garment is gone.", 410)
+        raise ApiError("original_missing", "The original photo for that garment is gone.", 404)
     return FileResponse(path, media_type="image/png")
 
 
@@ -210,7 +225,7 @@ def erase(request: Request, garment_id: str, body: EraseRequest) -> Garment:
 
     path = _texture_file(settings, garment_id)
     if not path.exists():
-        raise ApiError("texture_missing", "The cutout for that garment is gone.", 410)
+        raise ApiError("texture_missing", "The cutout for that garment is gone.", 404)
 
     texture = Image.open(path).convert("RGBA")
     draw = ImageDraw.Draw(texture)

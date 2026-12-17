@@ -1,6 +1,6 @@
 # API contract
 
-> **Target contract.** The v1 contract, including the M1 status-code changes and the Looks and runway endpoints, is in [docs/blueprint/ARCHITECTURE.md §5.8](blueprint/ARCHITECTURE.md#58-api-contract). This page describes the running service as of 16 December 2026.
+> The target contract is in [docs/blueprint/ARCHITECTURE.md §5.8](blueprint/ARCHITECTURE.md#58-api-contract). This page describes the running service as of 17 December 2026.
 
 Both native clients talk to this service. The contract is generated from the
 running code in `backend/app/`, not from intention; where a client needs
@@ -44,6 +44,29 @@ Anchor coordinates are normalised to the **texture's own pixel bounds**, origin
 top left. They are the six control points for the thin-plate spline, so a client
 that resizes the texture must map them proportionally, not re-detect them.
 
+## Look
+
+```json
+{
+  "id": "9b0f5f6a4d3c4d7c8f7e6a5b4c3d2e1f",
+  "name": "Date night",
+  "brief": "Warm but sharp",
+  "items": [
+    {
+      "garment_id": "34302ef44ab844e7aa25aad0a8e29ced",
+      "slot": "top",
+      "pinned": true,
+      "position": {"x": 0.5, "y": 0.2, "scale": 1.0}
+    }
+  ]
+}
+```
+
+`slot` is one of `top`, `bottom`, `shoes`, `outerwear`. `position` is optional
+and is a client-owned object; the service stores it without interpreting it.
+A look can contain an empty `items` list. A garment can appear only once in a
+look. If a garment is deleted later, the look item remains as a missing piece.
+
 ## Endpoints
 
 ### Health
@@ -67,7 +90,7 @@ works.
 
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
-| GET | `/garments` | query: `category`, `needs_anchors` | `Garment[]` |
+| GET | `/garments` | query: `category`, `needs_anchors`, `limit`, `offset` | `Garment[]` |
 | POST | `/garments` | multipart: `file`, `mode`, `category` | `UploadResult`, 201 |
 | GET | `/garments/{id}` | — | `Garment` |
 | PATCH | `/garments/{id}` | `{category?, anchors?, anchors_verified?}` | `Garment` |
@@ -75,6 +98,10 @@ works.
 | GET | `/garments/{id}/texture` | — | PNG |
 | GET | `/garments/{id}/original` | — | PNG, the upload before extraction |
 | POST | `/garments/{id}/erase` | `{rects: [{x, y, width, height}]}` | `Garment` |
+
+`limit` defaults to 50 and is capped at 200. `offset` defaults to 0. Results are
+ordered by creation time, newest first, then by id so a page is stable when
+records share a timestamp.
 
 `mode` is one of `flat`, `worn_upper`, `worn_lower`, `worn_full`. It selects the
 extraction model, so it is not optional in practice even though it defaults to
@@ -99,35 +126,65 @@ a person can see.
 `flags` are diagnostic strings, not errors. `suggested_category` is a
 suggestion only; the stored `category` is what the client confirmed.
 
+Deleting a garment tombstones the record and queues its texture and original for
+file cleanup. The garment immediately stops appearing in the wardrobe, but the
+cleanup queue is retried if a file cannot be removed.
+
+### Looks
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| GET | `/looks` | query: `limit`, `offset` | `Look[]` |
+| POST | `/looks` | `{name, brief?, items}` | `Look`, 201 |
+| GET | `/looks/{id}` | — | `Look` |
+| PATCH | `/looks/{id}` | `{name?, brief?, items?}` | `Look` |
+| DELETE | `/looks/{id}` | — | 204 |
+
+`items` on `POST` and `PATCH` replaces the complete item list. Omit `items` on
+`PATCH` to leave it unchanged. Every `garment_id` must refer to a live garment
+when the look is written.
+
 ### Runway
 
 | Method | Path | Body | Returns |
 | --- | --- | --- | --- |
 | POST | `/runway/analyze` | multipart: `file`, `reference` (optional) | analysis object |
-| GET | `/runway/{run_id}/video` | — | the uploaded clip |
+| GET | `/runway/{id}` | — | stored analysis object |
+| GET | `/runway/{id}/video` | — | the uploaded clip |
+| DELETE | `/runway/{id}` | — | 204 |
 
 The analysis response is a dictionary that gains `id` and `video_url`. When the
 clip cannot support an assessment, the response reports the reason rather than
 guessing; `insufficient_visibility` is the common one. Clients must render that
 as a result, not as an error.
 
+Runs are retained for seven days. After that, `GET`, `GET /video`, and `DELETE`
+return `run_not_found`, and the clip files are queued for cleanup. Deleting a run
+tombstones it immediately.
+
 ## Error codes
 
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `empty_upload` | 400 | zero-byte file |
-| `file_too_large` | 413 | over the 20 MB limit |
-| `image_too_small` | 422 | below the minimum dimensions |
+| `file_too_large` | 413 | over the upload limit |
+| `image_too_large` | 413 | decoded pixels over the limit |
+| `unsupported_format` | 415 | not JPEG/PNG/WebP |
 | `unreadable_image` | 422 | not a decodable image |
+| `image_too_small` | 422 | below the minimum dimensions |
 | `unreadable_video` | 422 | not a decodable video |
 | `no_video_stream` | 422 | container with no video track |
 | `extraction_failed` | 422 | no garment found |
 | `erase_emptied_cutout` | 422 | erase rects removed everything |
+| `validation_error` | 422 | request body or query is invalid |
+| `look_invalid` | 422 | duplicate garment or invalid look contents |
+| `analysis_failed` | 422 | analyzer raised |
 | `garment_not_found` | 404 | unknown id |
-| `run_not_found` | 404 | unknown run id |
+| `look_not_found` | 404 | unknown look id |
+| `run_not_found` | 404 | unknown or expired run id |
 | `texture_missing` | 404 | record exists, file does not |
 | `original_missing` | 404 | record exists, file does not |
-| `analysis_failed` | 422 | analyzer raised |
+| `unauthorized` | 401 | missing or invalid token |
 
 Clients should show `message` verbatim. It is written for a person.
 

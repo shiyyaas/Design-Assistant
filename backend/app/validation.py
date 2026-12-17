@@ -22,7 +22,7 @@ def load_upload(raw: bytes, *, max_bytes: int, max_pixels: int) -> Image.Image:
         image = Image.open(io.BytesIO(raw))
         image.load()
     except Exception:
-        raise ApiError("unreadable_image", "That file is not a readable image.", 415)
+        raise ApiError("unreadable_image", "That file is not a readable image.", 422)
 
     if image.format not in ALLOWED_FORMATS:
         raise ApiError(

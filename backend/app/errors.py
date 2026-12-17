@@ -1,4 +1,5 @@
 from fastapi import Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -23,3 +24,13 @@ async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
 
 async def http_error_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
     return _envelope("http_error", str(exc.detail), exc.status_code)
+
+
+async def validation_error_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    return _envelope(
+        "validation_error",
+        "The request body or query parameters are invalid.",
+        422,
+    )
