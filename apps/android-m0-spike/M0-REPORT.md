@@ -68,7 +68,7 @@ Use the blueprint logic:
 
 - [ ] Both pass: ship the mirror on both phones; Y30 starts on the reduced ladder.
 - [ ] Y50 passes, Y30 falls short: gate the mirror by measured device capability.
-- [ ] Y50 fails: move the mirror to v1.1; ship wardrobe and runway.
+- [ ] Y50 fails: move the mirror to a later Android experiment; ship wardrobe and runway.
 
 Decision and reason:
 

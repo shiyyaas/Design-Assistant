@@ -13,11 +13,11 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 
 | # | Area | Decision | Evidence / reason |
 |---|---|---|---|
-| T1 | Platform order | **Android v1; Windows v1.1.** | The mirror is a camera product; the Vivo Y50 is the primary target and the Vivo Y30 the floor; the Windows runtime is unresolved. |
-| T2 | Windows runtime | **WinUI 3 + C++/WinRT + native MediaPipe**, WebView2 fallback if the spike fails. | Native frame ownership and GPU path; WebView2 is the escape hatch. |
+| T1 | Platform order | **Android reference client; Windows companion. Both are required release artifacts.** | The mirror is a camera product measured on the Android phones; Windows is a wardrobe and runway companion. Both clients build and publish from the same tag. |
+| T2 | Windows runtime | **WinUI 3 + C#/.NET 8** for the wardrobe/runway companion. C++/WinRT + native MediaPipe only if a Windows mirror is approved later. | Microsoft recommends C# WinUI 3 unless C++ performance or no-GC requirements apply. The first Windows release has no camera pipeline. |
 | T3 | Mirror scope | **Tops and fitted outerwear only.** | The warp cannot supply hidden arms or loose silhouettes. |
 | T4 | Mirror pipeline | **CameraX zero-copy → 500 px analysis → Pose Lite + Selfie Multiclass → six anchors → smoothing → TPS 20×28 → GLES 3 → one blend.** No second restoration pass. | `OCCLUSION.md` found the archived second pass painted the old shirt back; 500 px is the measured useful analysis width. |
-| T5 | Mirror gate | **M0 on both phones.** Y50 passes + Y30 falls short → **device-gated mirror**; Y50 fails → v1 ships Wardrobe + Runway. | No phone FPS target has been validated; the two phones span two hardware tiers. |
+| T5 | Mirror gate | **Step 7 measurement on both phones.** Y50 passes + Y30 falls short → **device-gated mirror**; Y50 fails → Android ships Wardrobe + Runway. | No phone FPS target has been validated; the two phones span two hardware tiers. |
 | T6 | Data topology | **One hosted FastAPI + SQLite, single user; device cache; no sync.** | Two-device sync adds conflict and privacy work v1 cannot absorb. |
 | T7 | Auth | **Bearer token on the hosted demo; no accounts.** | Keeps a public demo from being an open wardrobe without building identity. |
 | T8 | API contract | **Code is the source of truth.** Decode errors 422; unsupported format 415; missing assets 404; add runway status/delete and garment pagination. | `API-CONTRACT.md` says this, but it has drifted from `validation.py`, `ingest.py`, and `garments.py`. |
@@ -32,7 +32,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | T17 | Search | **Server pagination + client-side text.** | Small wardrobes; no search service. |
 | T18 | Visual baseline | **Solid platform surfaces; glass only on floating controls.** | Legibility and platform fidelity. |
 | T19 | Validation | **24 photos, 35 garments, 12 walkers, 2 reviewers, 8–10 usability participants.** | Feasible for one term. |
-| T20 | Build/release | **GitHub Actions; Docker; signed APK; Windows zip; assets on GitHub Releases.** | Reproducible and examiner-friendly. |
+| T20 | Build/release | **GitHub Actions; one release workflow; signed APK; Windows zip; assets on GitHub Releases.** | Reproducible, examiner-friendly, and atomic: both clients land in one release. |
 
 ## 5.1 System context
 
@@ -59,9 +59,9 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
                │ same contract
                ▼
 ┌──────────────────────────────┐
-│ Windows v1.1 (WinUI 3)       │
+│ Windows companion (WinUI 3)  │
 │  Wardrobe + Runway           │
-│  Optional mirror (measured)  │
+│  No live mirror in this scope│
 └──────────────────────────────┘
 ```
 
@@ -79,8 +79,8 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | Render | OpenGL ES 3.0 | External OES texture + RGBA garment + R8UI mask |
 | Networking | Retrofit + OkHttp | HTTPS only; bearer token |
 | Local cache | Room | Textures, anchors, last results, model metadata |
-| Windows | WinUI 3 + C++/WinRT + D3D11 | Windows 10 1809+; i5-4310U is the target |
-| Windows camera | MediaCapture + MediaFrameReader | Realtime acquisition; CPU frame first |
+| Windows | WinUI 3 + C#/.NET 8 | Windows 10 1809+; i5-4310U is the target |
+| Windows camera | Deferred | No Windows live mirror in this scope |
 | Backend | Python 3.13 + FastAPI | Single uvicorn worker |
 | Database | SQLite | WAL mode; one writer |
 | Media | FFmpeg / ffprobe | Sampling and probe |
@@ -93,9 +93,9 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | **Primary target** | **Vivo Y50** | Snapdragon 665 / Adreno 610 | 8 GB | Closest to the research's budget row; the mirror has a realistic chance at 24 fps with the lite model and 500 px analysis |
 | **Minimum floor** | **Vivo Y30** | Helio P35 / PowerVR GE8320 | 4–6 GB | Below the research's budget row; a serial pose + segmentation pipeline may exceed 200 ms per frame |
 
-The Y50 is the device the product is designed for. The Y30 is the stress test: if the mirror works there, it works on most budget Android phones. If the Y30 falls short while the Y50 passes, the mirror is **gated by device capability** rather than dropped; the Y30 keeps Wardrobe + Runway and the app explains why. If the Y50 fails, the mirror moves to v1.1 and v1 ships Wardrobe + Runway.
+The Y50 is the device the product is designed for. The Y30 is the stress test: if the mirror works there, it works on most budget Android phones. If the Y30 falls short while the Y50 passes, the mirror is **gated by device capability** rather than dropped; the Y30 keeps Wardrobe + Runway and the app explains why. If the Y50 fails, the mirror moves to a later Android experiment and the Android app ships Wardrobe + Runway.
 
-**Windows hardware reality.** The i5-4310U is a 2-core/4-thread Haswell CPU with Intel HD Graphics 4400 and 12 GB RAM. Windows 11 is not officially supported on this CPU; assume Windows 10 64-bit. Native CPU inference may not sustain a live mirror. Windows v1.1 is a wardrobe/runway companion; the mirror is measured separately and may be omitted.
+**Windows hardware reality.** The i5-4310U is a 2-core/4-thread Haswell CPU with Intel HD Graphics 4400 and 12 GB RAM. Windows 11 is not officially supported on this CPU; assume Windows 10 64-bit. The Windows client is a wardrobe/runway companion; a live mirror is not part of this scope.
 
 ## 5.3 Model registry
 
@@ -210,7 +210,7 @@ The mirror is enabled per device, not per product. On first open, the app runs a
 - Show the tier once, in plain language: "This phone runs the preview at reduced quality."
 - The gate is measurement-based, not an allowlist. A device that improves with a software update can move up.
 - The gate never overrides the safety rules: if tracking is lost or the overlay is stale, fade the garment regardless of tier.
-- Log the tier, median, model, and delegate in the M0 trace.
+- Log the tier, median, model, and delegate in the Step 7 trace.
 
 ## 5.5 Runway pipeline
 
@@ -527,7 +527,7 @@ The contract below is the **target** state after T8. The current service differs
 | `pose_model_missing` | 503 | model unavailable |
 | `unauthorized` | 401 | missing/invalid token |
 
-**Migration from the current code.** `unreadable_image`, `unreadable_video`, and `no_video_stream` move from 415 to 422; `texture_missing` and `original_missing` move from 410 to 404. The client is written against the target, and the code changes in M1.
+**Migration from the current code.** `unreadable_image`, `unreadable_video`, and `no_video_stream` move from 415 to 422; `texture_missing` and `original_missing` move from 410 to 404. The client is written against the target, and the code changes in Step 4.
 
 ## 5.9 Storage, caching, offline
 
@@ -576,11 +576,11 @@ The contract below is the **target** state after T8. The current service differs
 
 | Budget | Target | Notes |
 |---|---|---|
-| Android mirror — Y50 | ≥24 fps; p95 age ≤100 ms; no hold >150 ms | Primary target; M0 gate |
+| Android mirror — Y50 | ≥24 fps; p95 age ≤100 ms; no hold >150 ms | Primary target; Step 7 gate |
 | Android mirror — Y30 | ≥15 fps on the ladder; p95 age ≤150 ms | Floor; if missed, mirror disabled on that device |
 | Android memory | <250 MB above baseline | Models + textures + buffers |
 | Android thermal | No recurring stall in 10 min | Step down before throttling |
-| Windows v1.1 | Measure first; no FPS promise | i5-4310U / HD 4400 |
+| Windows companion | Cold start and API latency measured; no mirror FPS promise | i5-4310U / HD 4400 |
 | Backend extraction | <2 s warm on the demo host | 512 × 768 fixture measured 1.19 s via HTTP |
 | Backend runway | <15 s for a 20 s clip | 15 fps sampling |
 | API p95 | <300 ms excluding model work | Single user |
@@ -591,7 +591,7 @@ The contract below is the **target** state after T8. The current service differs
 
 - **Transport.** HTTPS only. Android network security config rejects cleartext. Windows refuses `http://` except `127.0.0.1` in development.
 - **Auth.** Bearer token from `FASHYY_API_TOKEN`. Stored in Android EncryptedSharedPreferences and Windows Credential Locker. Rotated per demo.
-- **No camera upload.** The mirror never calls the API. Verify with a network trace in M2.
+- **No camera upload.** The mirror never calls the API. Verify with a network trace in Step 8.
 - **Data minimisation.** Garment photos and runway clips only. No face templates, no contact data.
 - **Retention.** Runway clips delete after 7 days; users can delete immediately. Garments persist until deleted.
 - **Deletion.** Tombstone + cleanup queue; a second delete returns 404; files are retried.
@@ -606,8 +606,7 @@ The contract below is the **target** state after T8. The current service differs
 | Workflow | Trigger | Runner | Output |
 |---|---|---|---|
 | `backend-ci.yml` | PR, push to main | `ubuntu-latest` | `pytest` |
-| `android-release.yml` | tag `v*` | `ubuntu-latest` | signed APK + SHA-256 |
-| `windows-release.yml` | tag `v*` | `windows-latest` | `Fashyy-Windows-x64.zip` + SHA-256 |
+| `release.yml` | tag `v*`; manual test run | `ubuntu-latest` + `windows-latest` | signed APK, Windows zip, `SHA256SUMS.txt` |
 | `backend-image.yml` | tag `v*` | `ubuntu-latest` | Docker image (optional) |
 
 ### Release assets
@@ -615,6 +614,9 @@ The contract below is the **target** state after T8. The current service differs
 - `Fashyy-<version>.apk`
 - `Fashyy-Windows-x64.zip`
 - `SHA256SUMS.txt`
+
+Both clients are mandatory. Build jobs upload workflow artifacts; one publish
+job creates the GitHub Release after both builds pass.
 
 ### Android signing
 
@@ -625,17 +627,25 @@ The contract below is the **target** state after T8. The current service differs
 
 ### Windows packaging
 
-- Unpackaged, self-contained `win-x64` build of the WinUI 3 app.
-- Zip for download; MSIX optional later.
-- The app talks to the hosted API; it does not bundle Python or the 357 MB models.
-- Build on `windows-latest`, test on the i5-4310U Windows 10 laptop.
+- WinUI 3 + C#/.NET 8, unpackaged, self-contained `win-x64` build.
+- `dotnet publish -c Release -r win-x64 --self-contained true -p:Platform=x64`
+  with `WindowsPackageType=None` and `WindowsAppSDKSelfContained=true`.
+- Zip the publish folder as `Fashyy-Windows-x64.zip`; it contains
+  `Fashyy.Desktop.exe` and its dependencies.
+- A single-file `.exe` is optional only after the launch test passes; WinUI 3
+  single-file publishing extracts dependencies at first launch.
+- The app talks to the hosted API; it does not bundle Python or the model files.
+- Run a `--smoke-test` on `windows-latest` before publishing.
+- Test on the i5-4310U Windows 10 laptop.
 
 ### Permissions and hygiene
 
-- `permissions: contents: write` only on release jobs.
+- `permissions: contents: write` only on the publish job; build jobs use read
+  access.
 - Pin actions to a major version or SHA.
-- Upload artifacts, then attach to the GitHub Release.
-- Fail the release if tests fail or the APK is unsigned.
+- Upload workflow artifacts, then attach both clients to one GitHub Release.
+- Fail the release if tests fail, either client is missing, or the APK is
+  unsigned.
 
 ## 5.13 Observability
 
@@ -649,9 +659,9 @@ The contract below is the **target** state after T8. The current service differs
 | Risk | Mitigation |
 |---|---|
 | Vivo Y30 cannot sustain the mirror | Device-gated mirror; degradation ladder; Y30 keeps Wardrobe + Runway |
-| Vivo Y50 misses 24 fps | M0 gate; mirror moves to v1.1; v1 = Wardrobe + Runway |
+| Vivo Y50 misses 24 fps | Step 7 gate; mirror moves to a later Android experiment; Android ships Wardrobe + Runway |
 | MediaPipe segmentation is the bottleneck | Separate mask rate; reduce analysis size; fade when stale |
-| Windows runtime parity | WinUI native first; WebView2 fallback; measure before promising |
+| Windows runtime parity | WinUI 3 C# companion; no Windows mirror; measure before promising |
 | Delete orphans files | Tombstone + cleanup queue |
 | Runway events disagree with reviewers | Descriptive output; **Unseen**; validation study |
 | SQLite contention | Single worker; WAL; short transactions |
@@ -668,9 +678,9 @@ The contract below is the **target** state after T8. The current service differs
 | ADR-004 | One-blend compositor; no second restoration pass | Accepted |
 | ADR-005 | No score or numeric confidence in the runway UI | Accepted |
 | ADR-006 | The API contract is generated from the code | Accepted |
-| ADR-007 | Android first; Windows v1.1 | Accepted |
+| ADR-007 | Android reference client; Windows companion; both are release artifacts | Accepted |
 | ADR-008 | Hosted single-user service; no sync in v1 | Accepted |
-| ADR-009 | GitHub Actions builds and publishes release assets | Accepted |
+| ADR-009 | One GitHub Actions release workflow publishes both clients | Accepted |
 | ADR-010 | Minimal Looks, not a planner | Accepted |
 
 ---
@@ -705,13 +715,15 @@ docker compose up --build
 ./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
 
-# Windows (after the project exists)
-dotnet build -c Release -r win-x64 --self-contained
+# Windows (after Step 2)
+dotnet publish apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj \
+  -c Release -r win-x64 --self-contained true \
+  -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
 ```
 
 # Appendix C — Glossary
 
-- **M0** — mirror feasibility gate.
+- **Step 7** — Android mirror feasibility gate (legacy label M0).
 - **TPS** — thin-plate spline.
 - **R8UI** — an 8-bit unsigned integer texture used for class labels.
 - **Keep-only-latest** — CameraX backpressure strategy that drops queued frames.

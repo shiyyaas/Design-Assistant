@@ -2,11 +2,11 @@
 
 ## What actually needs a server
 
-One service, two clients in sequence.
+One service, two clients, one release.
 
-The **Android app** is the v1 product; the **Windows app** follows as v1.1. Both talk to the same HTTP API over JSON and multipart uploads. The mirror runs on the device and needs no server at all; the wardrobe and the runway analyzer do, because they run models in Python and keep a SQLite database.
+The **Android app** is the reference client; the **Windows companion** is built in the same release plan. Both talk to the same HTTP API over JSON and multipart uploads. The mirror runs on the device and needs no server at all; the wardrobe and the runway analyzer do, because they run models in Python and keep a SQLite database.
 
-The Windows app talks to the hosted service in v1.1. Bundling the Python service is a later option, not the v1 plan. The Android app cannot carry a Python runtime, so it needs the service hosted somewhere reachable.
+The Windows companion talks to the hosted service; it does not bundle Python or the model files. Bundling the Python service is a later option, not part of this plan. The Android app cannot carry a Python runtime, so it needs the service hosted somewhere reachable.
 
 ## Local
 
@@ -134,15 +134,21 @@ evidence that a deployment works, which is worth keeping for the report.
 
 ## Releases
 
-Tagging a commit with `v*` runs the release workflows and attaches the built
-artifacts to the GitHub Release:
+The target is one `release.yml` that builds both clients and publishes one
+release containing:
 
-| Workflow | Artifact |
+| Asset | Built from |
 | --- | --- |
-| `android-release.yml` | `Fashyy-<version>.apk` + `Fashyy-<version>.apk.sha256` |
-| `windows-release.yml` | `Fashyy-Windows-x64.zip` + `Fashyy-Windows-x64.zip.sha256` |
+| `Fashyy-<version>.apk` | Android app (`android-m0-spike` until Step 5, then `apps/android/`) |
+| `Fashyy-Windows-x64.zip` | Windows companion |
+| `SHA256SUMS.txt` | Both assets |
 
-The Android job builds `apps/android-m0-spike` with the tag version, requires a
+Build jobs upload workflow artifacts; one publish job creates the release after
+both builds pass. A release with only one client is incomplete. This replaces
+the two transitional workflows currently in the repository; the change is
+Step 3 of [PLAN.md](blueprint/PLAN.md).
+
+The Android job builds the production app with the tag version, requires a
 signed APK, and fails if the APK is unsigned. Configure these repository
 secrets before tagging:
 
@@ -151,11 +157,12 @@ secrets before tagging:
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-The Windows job expects the v1.1 project at
-`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. That project has not been
-created yet, so the job fails fast with a clear message rather than publishing a
-placeholder executable. It publishes an unpackaged, self-contained `win-x64`
-build and zips it as `Fashyy-Windows-x64.zip`.
+The Windows job expects the project at
+`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. That project is created in
+Step 2; until then the Windows job fails fast with a clear message rather than
+publishing a placeholder executable. It publishes an unpackaged,
+self-contained `win-x64` build, runs `Fashyy.Desktop.exe --smoke-test`, and zips
+the publish folder as `Fashyy-Windows-x64.zip`.
 
 The Android release version comes from the tag (`v1.2.3` becomes `1.2.3`);
 `versionCode` comes from the GitHub run number.

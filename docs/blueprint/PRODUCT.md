@@ -9,8 +9,8 @@ Fashyy is a private wardrobe, a live placement preview, and a timestamped walk r
 
 | Area | Decision |
 |---|---|
-| Platform order | Android v1; Windows v1.1 |
-| Mirror | Included, gated by Milestone 0 |
+| Platform order | Android reference client; Windows companion. Both are required release artifacts. |
+| Mirror | Android only; included and gated by the Step 7 device measurement. |
 | Looks | Minimal Looks in v1 (name, garment IDs, pins; no planner) |
 | Wardrobe home | Closet-first grid |
 | Look building | Pin-and-tray |
@@ -65,7 +65,7 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 
 | Area | In v1 | Out of v1 |
 |---|---|---|
-| Platform | Android app + hosted FastAPI service | Windows app (v1.1) |
+| Platform | Android app + Windows companion + hosted FastAPI service | Windows live mirror; Windows-only features outside this plan |
 | Wardrobe | One garment per photo; flat-lay or worn; extraction; category suggestion with confirmation; six anchors; browse, search, filter; delete | Outfit-photo import with many candidates; colour extraction; embedding-based duplicate detection; bags and accessories taxonomy |
 | Looks | Minimal Looks: name, garment IDs, pins, reopen | Planner, calendar, availability, loans, wear history, cost per wear, recommendations |
 | Mirror | Tops and fitted outerwear; verified anchors; ghost outline; live composite; switch; stop; degradation | Dresses, lower body, loose coats, side views, multiple people, depth occlusion, generative preview |
@@ -90,17 +90,17 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 
 | Metric | Target | How measured | Gate |
 |---|---|---|---|
-| Garment import success | ≥80% of 24 consented photos | Pilot, per-photo pass/fail | M1 |
-| Category coverage / precision | ≥60% answered; ≥90% correct when answered | 35 labelled garments | M1 |
-| Anchor acceptance | ≥70% saved without moving a handle | Pilot, edit distance | M1 |
-| Time to a saved look | ≤3 min for 8/10 participants | Task timing | M4 |
-| Mirror frame rate | ≥24 fps median on the Vivo Y50; the Vivo Y30 must reach ≥15 fps on the degradation ladder or the mirror is disabled on that device | Macrobenchmark + external 240 fps | M0 |
-| Mirror overlay age | p95 ≤100 ms; no hold >150 ms | Frame-ID trace | M0 |
-| Mirror hand coverage | Correct layer order in 8/10 hand-over-logo trials | Blind review | M0 |
-| Runway event timing | Within 0.5 s of a reviewer's mark | 2 reviewers, 12 walkers | M3 |
-| Runway abstention | Refuses waist-up and feet-out clips | 6 degraded clips | M3 |
-| Usability | 8/10 complete the casting task unaided; SEQ ≥5.5/7 | Moderated sessions | M4 |
-| Privacy | 0 camera frames leave the device; delete verified | Network trace + API check | M2 |
+| Garment import success | ≥80% of 24 consented photos | Pilot, per-photo pass/fail | Step 5 |
+| Category coverage / precision | ≥60% answered; ≥90% correct when answered | 35 labelled garments | Step 5 |
+| Anchor acceptance | ≥70% saved without moving a handle | Pilot, edit distance | Step 5 |
+| Time to a saved look | ≤3 min for 8/10 participants | Task timing | Step 11 |
+| Mirror frame rate | ≥24 fps median on the Vivo Y50; the Vivo Y30 must reach ≥15 fps on the degradation ladder or the mirror is disabled on that device | Macrobenchmark + external 240 fps | Step 7 |
+| Mirror overlay age | p95 ≤100 ms; no hold >150 ms | Frame-ID trace | Step 7 |
+| Mirror hand coverage | Correct layer order in 8/10 hand-over-logo trials | Blind review | Step 7 |
+| Runway event timing | Within 0.5 s of a reviewer's mark | 2 reviewers, 12 walkers | Step 9 |
+| Runway abstention | Refuses waist-up and feet-out clips | 6 degraded clips | Step 9 |
+| Usability | 8/10 complete the casting task unaided; SEQ ≥5.5/7 | Moderated sessions | Step 11 |
+| Privacy | 0 camera frames leave the device; delete verified | Network trace + API check | Step 8 |
 
 ## 1.8 Positioning
 
@@ -540,157 +540,55 @@ Client ◄── result (ok/abstained) ──┘
 
 ---
 
-# 6. Development Roadmap
+# 6. Development Plan
 
-## 6.1 Milestone 0 — Mirror spike (2 weeks)
+The step-based plan is [PLAN.md](PLAN.md). It replaces the earlier roadmap.
+Progress is measured by completed steps and evidence, not by calendar time.
 
-**Why first.** The mirror is the only feature whose feasibility is unproven, and the two Android phones span two hardware tiers. The gate is a measurement, not an opinion.
+## 6.1 Non-negotiable release requirement
 
-**Goal.** A throwaway Android build that measures the mirror on both phones and decides the v1 mirror policy per device.
+Every `v*` tag must build and publish both clients:
 
-**Devices.**
+- `Fashyy-<version>.apk` — signed Android APK.
+- `Fashyy-Windows-x64.zip` — Windows x64 app containing `Fashyy.Desktop.exe`.
+- `SHA256SUMS.txt` — checksums covering both assets.
 
-| Role | Device | Spec | Why |
-|---|---|---|---|
-| **Primary target** | **Vivo Y50** | Snapdragon 665, Adreno 610, 8 GB RAM | The phone the product is designed for |
-| **Minimum floor** | **Vivo Y30** | Helio P35, PowerVR GE8320, 4–6 GB RAM, Android 10 | The stress-test floor; below the research's budget row |
+A release with only one client is incomplete. The Windows build may not be
+deferred to a later milestone; it is part of the same release plan as Android.
 
-**Scope.**
+## 6.2 Step summary
 
-- CameraX preview + analysis, keep-only-latest.
-- Pose Landmarker Lite + Selfie Multiclass at 500 px.
-- Six anchors from landmarks; TPS 20 × 28; GLES 3 draw; one blend.
-- One cached garment; switch between two.
-- Frame-ID trace: capture, pose, mask, draw, present.
-- Device banner: model, Android build, delegate actually used.
+| Step | Outcome |
+| --- | --- |
+| 1 | Baseline recorded; API contract drift listed |
+| 2 | Windows WinUI 3 walking skeleton builds and smoke-tests in CI |
+| 3 | One release workflow builds Android and Windows and publishes both |
+| 4 | Backend contract hardened; tests green |
+| 5 | Android production shell and wardrobe work on both target phones |
+| 6 | Windows wardrobe performs CRUD against the same API |
+| 7 | Android mirror measured on both phones; per-device decision recorded |
+| 8 | Android mirror alpha ships only where measurement passes |
+| 9 | Android runway works end to end |
+| 10 | Windows runway works end to end |
+| 11 | Android Looks plus polish and accessibility on both clients |
+| 12 | Release candidate passes on named hardware |
+| 13 | Final release contains both clients and checksums |
 
-**Pass criteria.**
+The full step details, dependencies, gates, verification matrix, risks, and
+Definition of Done live in [PLAN.md](PLAN.md).
 
-| Criterion | Vivo Y50 (primary) | Vivo Y30 (floor) |
-|---|---|---|
-| Median frame rate | ≥24 fps | ≥15 fps on the degradation ladder |
-| p95 overlay age | ≤100 ms | ≤150 ms |
-| Longest hold | ≤150 ms | ≤250 ms |
-| Hand over logo | 8/10 correct | 6/10 correct |
-| Collar drift | <5% shoulder width | <8% shoulder width |
-| Thermal | No recurring stall in 10 min | No crash; degradation allowed |
-| Crash-free | Rotation, background, camera switch | Rotation, background, camera switch |
+## 6.3 Legacy milestone mapping
 
-**Decision logic.**
+The rest of this document still uses the old milestone labels:
 
-1. **Both pass** → ship the mirror on both phones, with the Y30 starting on the reduced ladder.
-2. **Y50 passes, Y30 falls short** → ship the mirror **gated by device capability**. The Y50 gets full quality. The Y30 gets the degradation ladder; if it still cannot reach 15 fps, the Mirror tab shows "This phone can't run the live mirror" and the user keeps Wardrobe + Runway. Do not drop the mirror from the product.
-3. **Y50 fails** → move the mirror to v1.1; v1 ships Wardrobe + Runway on both phones.
-4. **Never** ship a mirror that freezes, paints the old shirt over the new one, or claims a frame rate the device cannot hold.
-
-**Device capability gate.** On first mirror open, run a 2-second warm-up (30 pose + segmentation frames) and cache the median frame time. Start at Full below 40 ms, Reduced at 40–66 ms, Low at 66–100 ms, and disable the live mirror above 100 ms. The gate is measurement-based, not an allowlist. The result is shown once: "This phone runs the preview at reduced quality." The gate is specified in [ARCHITECTURE.md](ARCHITECTURE.md) §5.4.8.
-
-**Fail response.** Publish the measured result as the reason. A phone that cannot hold the budget keeps the wardrobe and runway; the mirror is not pretended.
-
-**Deliverables.** A one-page measurement report per phone, a trace CSV per phone, and a go/no-go decision for each tier.
-
-## 6.2 M1 — Contract, backend hardening, Android wardrobe (3 weeks)
-
-- Correct the API contract to the code; add pagination, runway status/delete, and retention.
-- Fix delete atomicity (tombstone + cleanup queue).
-- Add `looks` / `look_items` schema and endpoints.
-- Android: project skeleton, API client, wardrobe grid, add, review, detail, anchor editor.
-- GitHub Actions: backend tests on PR; signed APK on tag.
-
-**DoD.** 24+ tests pass; a garment can be added, corrected, searched, and deleted on both the Vivo Y50 and Vivo Y30; the contract document matches the running service.
-
-## 6.3 M2 — Mirror alpha (3 weeks)
-
-- Integrate the M0 pipeline into the app.
-- Ghost outline, alignment pill, garment strip, switch, stop.
-- Degradation ladder and thermal handling.
-- Offline cache for textures and models.
-- Privacy trace: no camera frames leave the device.
-
-**DoD.** M0 criteria still pass in the app; unsupported garments blocked; camera released on exit; no regression in wardrobe.
-
-## 6.4 M3 — Runway (2 weeks)
-
-- Upload, guidance, progress, result, timeline, chips, **Unseen**, notes.
-- Self-comparison against an earlier take.
-- Retention banner and delete.
-- Abstention card.
-
-**DoD.** A full-body clip produces events that seek correctly; a waist-up clip abstains; delete removes the clip and the URL 404s.
-
-## 6.5 M4 — Looks and polish (2 weeks)
-
-- Look builder, pins, tray, save/reopen/delete.
-- Empty/error/loading states; accessibility; large text.
-- Usability pilot (8–10 participants).
-
-**DoD.** 8/10 complete the casting task; SEQ ≥5.5; no P1 usability defect.
-
-## 6.6 M5 — Windows v1.1 (4 weeks, after submission)
-
-- WinUI 3 + C++/WinRT + native MediaPipe, or WebView2 fallback.
-- Wardrobe + Runway first; mirror only if the i5-4310U can sustain a usable preview.
-- GitHub Actions `windows-latest` build; zip or MSIX to release assets.
-
-**Hardware note.** The i5-4310U (2C/4T, HD 4400, 12 GB) is a 2014 ultrabook CPU. Native CPU inference may be too slow for a live mirror. Windows v1.1 is a companion for wardrobe and runway review; the mirror is optional and measured separately.
-
-## 6.7 Dependencies
-
-- Vivo Y50 (primary) and Vivo Y30 (floor) with USB debugging; record the exact Android build on each.
-- Windows 10 laptop for v1.1.
-- Model files: pose lite, selfie multiclass, u2net, u2net_cloth_seg, MobileNetV2.
-- 24 consented garment photos; 12 consented walkers; 2 reviewers.
-- GitHub repository with Actions enabled and release permissions.
-
-## 6.8 Definition of Done
-
-A slice is done when:
-
-1. The behaviour matches this document.
-2. Empty, loading, error, and success states exist.
-3. Tests cover the new logic and pass in CI.
-4. The API contract is updated.
-5. It runs on the target device without a crash.
-6. Accessibility checks pass at 200% text.
-7. A measured result or a labelled limitation is recorded.
-8. No regression in the previous slices.
-
-## 6.9 Risk register
-
-| Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|
-| Vivo Y30 cannot sustain the mirror | High | Medium | Device-gated mirror; degradation ladder; Y30 keeps Wardrobe + Runway |
-| Vivo Y50 misses 24 fps | Medium | High | M0 gate; mirror moves to v1.1; v1 = Wardrobe + Runway |
-| Windows runtime parity | Medium | Medium | WinUI native first; WebView2 fallback |
-| Extraction quality on real photos | Medium | High | Review step; erase; manual category |
-| Runway events disagree with reviewers | High | Medium | Descriptive output; **Unseen**; validation study |
-| Scope creep into planner/social | High | Medium | Hard non-goals; v1.1 list |
-| Privacy incident | Low | High | No frame upload; retention; delete; bearer token |
-| Model licence constraints | Medium | Medium | Attribute; no commercial distribution without review |
-| GitHub Actions secrets misconfigured | Medium | Medium | Documented secrets; signed APK check |
-
-## 6.10 Timeline
-
-| Week | Milestone |
-|---|---|
-| 1–2 | M0 mirror spike; go/no-go |
-| 3–5 | M1 contract, backend, Android wardrobe |
-| 6–8 | M2 mirror alpha |
-| 9–10 | M3 runway |
-| 11–12 | M4 looks, polish, usability pilot |
-| 13–16 | M5 Windows v1.1 (post-submission) |
-
-Two weeks of buffer are assumed. If the deadline is tighter, M5 is the first cut, then Looks.
-
-## 6.11 Release pipeline
-
-- **`backend-ci.yml`** on every PR: Python 3.13, install, `pytest`.
-- **`android-release.yml`** on tag `v*`: JDK 17, Gradle, decode keystore from secrets, `assembleRelease`, upload `Fashyy-<version>.apk` and SHA-256 to the GitHub Release.
-- **`windows-release.yml`** on tag `v*`: `windows-latest`, .NET 8, build unpackaged self-contained x64, zip `Fashyy-Windows-x64.zip`, upload to the release.
-- **`backend-image.yml`** on tag: build and push the Docker image (optional for the demo).
-- **Permissions:** `contents: write` for release uploads.
-- **Secrets:** `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-- **Rule:** no keystore or token in the repository; no unsigned release APK.
+| Old label | Step plan |
+| --- | --- |
+| M0 | Step 7 — Android mirror measurement gate |
+| M1 | Steps 4–5 — contract, backend, Android wardrobe |
+| M2 | Step 8 — Android mirror alpha |
+| M3 | Step 9 — Android runway |
+| M4 | Step 11 — looks, polish, accessibility |
+| M5 | Steps 2, 6, and 10 — Windows skeleton, wardrobe, runway |
 
 ---
 
@@ -746,11 +644,11 @@ Two weeks of buffer are assumed. If the deadline is tighter, M5 is the first cut
 - Report cold start, first aligned garment, p50/p95 frame age, fps, dropped captures, memory, battery, thermal status over 10 minutes.
 - Devices: Vivo Y50 (primary) and Vivo Y30 (floor). Record exact variant, Android build, and delegate actually used on each.
 
-### Windows v1.1
+### Windows companion
 
-- PresentMon + external 240 fps camera.
-- Report capture-to-display delay, dropped presents, GPU/CPU usage, thermal.
-- Device: i5-4310U, 12 GB, Windows 10. Do not claim a frame rate before measuring.
+- Measure cold start, API request latency, memory, and UI frame rate on the target laptop.
+- Report the hosted API and the network path; the Windows client does not run the mirror.
+- Device: i5-4310U, 12 GB, Windows 10. Do not claim a camera frame rate.
 
 ### Backend
 
@@ -809,8 +707,8 @@ Two weeks of buffer are assumed. If the deadline is tighter, M5 is the first cut
 
 | # | Decision | Choice | Rationale |
 |---|---|---|---|
-| P1 | Platform order | Android first | Camera product; target device owned |
-| P2 | Mirror | Gated by M0 on both phones | Unproven on Y50 and Y30; device-gated if only Y50 passes |
+| P1 | Platform order | Android reference client; Windows companion | Both are required release artifacts; Android defines the mirror |
+| P2 | Mirror | Gated by Step 7 on both phones | Unproven on Y50 and Y30; device-gated if only Y50 passes |
 | P3 | Looks | Minimal | Casting journey needs a saved set |
 | P4 | Wardrobe home | Closet-first | User knows the piece she needs |
 | P5 | Look building | Pin-and-tray | Matches the "keep trousers, change shoes" task |
@@ -830,4 +728,4 @@ Two weeks of buffer are assumed. If the deadline is tighter, M5 is the first cut
 - **Unseen** — evidence the camera cannot supply; not a low score.
 - **Look** — a named set of garment IDs with optional pins.
 - **Run** — one uploaded runway clip and its analysis.
-- **M0** — the mirror feasibility gate.
+- **Step 7** — the Android mirror feasibility gate (legacy label M0).
