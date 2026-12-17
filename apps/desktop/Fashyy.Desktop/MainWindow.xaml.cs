@@ -9,9 +9,17 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
 
-        var settings = AppSettings.FromEnvironment();
-        ApiUrlBox.Text = settings.ApiBaseUrl.ToString();
-        TokenBox.Password = settings.ApiToken ?? string.Empty;
+        try
+        {
+            var settings = AppSettings.FromEnvironment();
+            ApiUrlBox.Text = settings.ApiBaseUrl.ToString();
+            TokenBox.Password = settings.ApiToken ?? string.Empty;
+        }
+        catch (Exception error)
+        {
+            ApiUrlBox.Text = AppSettings.DefaultApiUrl;
+            StatusText.Text = error.Message;
+        }
     }
 
     private async void CheckConnection_Click(object sender, RoutedEventArgs e)
