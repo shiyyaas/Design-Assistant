@@ -6,16 +6,17 @@ This folder is the single source of truth for what Fashyy v1 is, how it looks, a
 
 | Document | Covers | Read it for |
 |---|---|---|
-| [PRODUCT.md](PRODUCT.md) | 1 Product Vision · 2 Feature Specification · 3 User Journeys · 6 Roadmap · 7 Validation | What we are building, for whom, in what order, and how we will know it works |
+| [PRODUCT.md](PRODUCT.md) | 1 Product Vision · 2 Feature Specification · 3 User Journeys · 6 Development Plan · 7 Validation | What we are building, for whom, and how we will know it works |
+| [PLAN.md](PLAN.md) | Step plan, dependencies, gates, verification, risks | The order of work and the evidence required for each step |
 | [DESIGN.md](DESIGN.md) | 4 UI/UX Planning | Screens, states, navigation, interaction rules, accessibility |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 5 Technical Architecture | Platforms, models, mirror and runway pipelines, data, API, performance, privacy, CI/CD |
 
 ## Reading order
 
 1. **PRODUCT.md §1** for the scope and non-goals.
-2. **DESIGN.md §4.3–4.5** for the screens.
-3. **ARCHITECTURE.md §5.0** for the technical decisions, then §5.4–5.8 for the pipelines and contract.
-4. **PRODUCT.md §6** for the milestone order.
+2. **PLAN.md** for the step order and release gates.
+3. **DESIGN.md §4.3–4.5** for the screens.
+4. **ARCHITECTURE.md §5.0** for the technical decisions, then §5.4–5.8 for the pipelines and contract.
 
 ## How to change a decision
 

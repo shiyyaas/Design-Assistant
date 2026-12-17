@@ -38,11 +38,13 @@ force a fresh download.
 
 ## Release build
 
-Tagging `v*` runs `.github/workflows/android-release.yml`, which builds
-`assembleRelease`, verifies the signature with `apksigner`, and attaches
-`Fashyy-<version>.apk` plus its SHA-256 to the GitHub Release. The workflow
-requires `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`; it fails if the APK is unsigned.
+Tagging `v*` runs the release workflow, which builds `assembleRelease`, verifies
+the signature with `apksigner`, and publishes `Fashyy-<version>.apk` alongside
+the Windows build and `SHA256SUMS.txt`. The target workflow is
+`.github/workflows/release.yml` (Step 3 of the plan); the current
+`android-release.yml` is transitional. The workflow requires
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and
+`ANDROID_KEY_PASSWORD`; it fails if the APK is unsigned.
 
 For a local signed build, set the same values as environment variables
 (`ANDROID_KEYSTORE_PATH` instead of the base64 secret):

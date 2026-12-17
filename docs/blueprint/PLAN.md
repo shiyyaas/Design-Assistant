@@ -1,0 +1,490 @@
+# Fashyy — Step Plan
+
+**Status:** proposed
+**Supersedes:** the earlier roadmap in `PRODUCT.md` §6.
+**Companions:** [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [API contract](../API-CONTRACT.md)
+
+This plan is ordered by dependency, not by calendar time. Progress is measured
+by completed steps and the evidence each step leaves behind. There are no time
+estimates, dates, or percentage-complete fields.
+
+## 1. Outcome
+
+Fashyy ships two native clients against one FastAPI service:
+
+| Client | Scope | Release artifact |
+| --- | --- | --- |
+| **Android** | Wardrobe, device-gated live mirror, runway review | Signed `Fashyy-<version>.apk` |
+| **Windows** | Wardrobe and runway review; no live mirror in this scope | `Fashyy-Windows-x64.zip` containing `Fashyy.Desktop.exe` |
+
+Every `v*` tag must produce one GitHub Release containing both artifacts and a
+single `SHA256SUMS.txt`. A release with only one client is an incomplete
+release.
+
+The Android app remains the reference client for the mirror because the mirror
+is a camera product measured on the two target phones. The Windows client is a
+companion for wardrobe and runway work. Windows mirror work is a separate
+decision, not a hidden requirement of this plan.
+
+## 2. Scope
+
+### In scope
+
+- One hosted FastAPI service with a stable contract, bearer auth, retention, and
+  delete semantics.
+- A production Android app built with Kotlin and Jetpack Compose.
+- A Windows desktop app built with WinUI 3 and C#/.NET 8.
+- A single GitHub Actions release pipeline that builds both clients.
+- Wardrobe and runway features on both clients.
+- The Android mirror only after the device measurement gate passes.
+- Accessibility, empty/loading/error states, privacy checks, and release
+  evidence.
+
+### Out of scope
+
+- A Windows live mirror in the first Windows release.
+- Play Store and Microsoft Store listings.
+- MSIX packaging. A zip is the baseline Windows download; MSIX is later.
+- Accounts, multi-user tenancy, and cross-device sync.
+- Generative try-on, size/fit estimation, and three-dimensional measurement.
+- Bundling Python, FFmpeg, or the model files inside the Windows app.
+- Time estimates and calendar-based progress reporting.
+
+## 3. Planning rules
+
+1. **Outcome before tasks.** Each step names the state it produces, not the
+   activity it performs.
+2. **Vertical slices.** Prefer a thin end-to-end path over layer-by-layer work.
+   The first release pipeline is a walking skeleton: a real APK and a real
+   Windows executable, built and published together.
+3. **Dependency order.** A step starts only when its prerequisites are merged and
+   verified.
+4. **Binary acceptance.** Every step has an observable check that can pass or
+   fail. “Looks good” is not evidence.
+5. **Evidence gate.** A step is done only when its output is merged, built,
+   tested, documented, and attached as evidence.
+6. **Blocked is not done.** A blocked step stays open. The plan never converts an
+   unmeasured device result, a missing secret, or an absent Windows project into
+   a pass.
+7. **One release point.** Build jobs upload workflow artifacts. One publish job
+   creates the GitHub Release. No build job writes directly to the release.
+8. **Scope changes are explicit.** A new requirement updates this plan before it
+   updates the code.
+
+## 4. Decisions
+
+| ID | Decision | Reason |
+| --- | --- | --- |
+| D1 | Android production app is Kotlin + Compose under `apps/android/`. The M0 spike stays as measurement evidence until the production app replaces it. | The spike is a measurement tool, not the v1 app. |
+| D2 | Windows client is **WinUI 3 + C#/.NET 8**, unpackaged and self-contained for `win-x64`. | The Windows client is a wardrobe/runway companion, not a native camera pipeline. Microsoft recommends C# WinUI 3 unless C++ performance or no-GC requirements apply. |
+| D3 | Windows mirror work is deferred. If it is pursued later, evaluate C++/WinRT and native MediaPipe in a separate step. | The i5-4310U is a 2-core Haswell CPU; a live mirror is not a safe promise. |
+| D4 | One `release.yml` builds Android and Windows and publishes once. | Multiple jobs creating the same release can race. One publish point makes the asset set atomic. |
+| D5 | Windows baseline is a zip containing the executable and its dependencies. A single-file `.exe` is optional only after a launch test passes. | WinUI 3 single-file publishing has extra requirements and extracts dependencies at first launch. |
+| D6 | Version comes from the `v*` tag; both clients use the same version string. | One release must not contain files with different versions. |
+| D7 | Android release must be signed; missing signing secrets fail the release. | An unsigned APK is not a release artifact. |
+| D8 | Android mirror policy is decided by measurement per device, not by an allowlist. | The two target phones span two hardware tiers. |
+
+## 5. Current baseline
+
+| Area | State | Consequence for the plan |
+| --- | --- | --- |
+| Backend auth + CI | Bearer middleware, health endpoints, 32 tests, `backend-ci.yml` green. | Step 1 can start from a working backend baseline. |
+| Android M0 spike | Builds; APK exists; not measured on either phone. | Step 3 can publish a real APK; Step 7 remains blocked until hardware is available. |
+| Windows client | No project exists under `apps/desktop/`. | Step 2 creates the walking skeleton before any Windows feature work. |
+| Release workflows | Two transitional workflows upload separately. | Step 3 replaces them with one build-and-publish workflow. |
+| API contract | Known drift from the backend. | Step 4 hardens it before both clients depend on it. |
+
+## 6. Step plan
+
+### Step 1 — Baseline and contract freeze
+
+**Depends on:** none.
+
+**Work.**
+
+- Record the current backend test result and the current Android spike build.
+- Compare `docs/API-CONTRACT.md` with the running routes and note every drift.
+- Confirm the scope, out-of-scope list, and decisions in this plan.
+- Record the two target Android devices and the Windows target machine.
+- Identify the signing secrets and the hosted API URL as external dependencies.
+
+**Output.** A baseline note and a contract-gap list, both linked from this plan
+or `docs/RESULTS.md`.
+
+**Done when.** Backend tests pass; the contract gaps have named fixes; the
+working tree is clean.
+
+**Gate.** No client feature work starts until the baseline is recorded.
+
+### Step 2 — Windows walking skeleton
+
+**Depends on:** Step 1.
+
+**Work.**
+
+- Create `apps/desktop/Fashyy.Desktop.sln` and
+  `apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`.
+- Use WinUI 3, C#/.NET 8, `Platforms=x64`,
+  `RuntimeIdentifier=win-x64`, `WindowsPackageType=None`, and
+  `WindowsAppSDKSelfContained=true`.
+- Build a shell with API URL and bearer-token settings and a health check.
+- Add a `--smoke-test` path that initializes the app, validates configuration,
+  and exits with code 0 without requiring a user to click.
+- Add `apps/desktop/README.md` with build, run, and packaging commands.
+- Add a Windows CI job that publishes and runs the smoke test on
+  `windows-latest`.
+
+**Output.** `Fashyy.Desktop.exe`, its dependencies, and
+`Fashyy-Windows-x64.zip` produced by CI.
+
+**Done when.** `dotnet publish` succeeds; the smoke test exits 0; the zip
+contains the executable and dependencies. If the hosted runner cannot host a UI
+process, run a console smoke harness against the shared core library and still
+verify that the executable and dependencies are present.
+
+**Gate.** No Windows wardrobe or runway work until the skeleton builds in CI
+and passes the smoke check.
+
+### Step 3 — Dual-platform release walking skeleton
+
+**Depends on:** Step 2; the Android M0 APK exists.
+
+**Work.**
+
+- Replace the transitional `android-release.yml` and `windows-release.yml`
+  with one `.github/workflows/release.yml`.
+- Build jobs:
+  - `android`: JDK 17, Android SDK 34, signed `assembleRelease`, `apksigner`
+    verification. Build `apps/android-m0-spike` at this step; switch the path
+    to `apps/android/` in Step 5.
+  - `windows`: .NET 8, self-contained `win-x64` publish, smoke test, zip.
+- Each build job uploads a workflow artifact only.
+- `publish` job: needs both build jobs, downloads both artifacts, writes
+  `SHA256SUMS.txt`, and creates one GitHub Release.
+- Give only the publish job `contents: write`; build jobs stay read-only.
+- Add `workflow_dispatch` with a `publish` boolean for artifact-only test runs.
+- Validate the tag shape and use the tag version for both clients: Gradle
+  `-PversionName` / `-PversionCode` and MSBuild `/p:Version`.
+- Fail the release if either artifact is missing or the APK is unsigned.
+
+**Output.** One release containing:
+
+- `Fashyy-<version>.apk`
+- `Fashyy-Windows-x64.zip`
+- `SHA256SUMS.txt`
+
+**Done when.** A manual run produces both workflow artifacts; a `v*` tag
+produces one release with both assets; `sha256sum -c SHA256SUMS.txt` passes.
+
+**Gate.** Both artifacts are mandatory. A missing Windows build blocks the
+release rather than publishing an Android-only release.
+
+### Step 4 — Backend contract hardening
+
+**Depends on:** Step 1.
+
+**Work.**
+
+- Correct the API contract to match the code.
+- Add garment pagination and stable list responses.
+- Add runway status and delete endpoints.
+- Fix delete atomicity with a tombstone and cleanup queue.
+- Implement seven-day runway retention.
+- Add `looks` and `look_items` schema and endpoints.
+- Extend tests for errors, deletion, retention, and pagination.
+
+**Output.** Updated `docs/API-CONTRACT.md`, schema changes, and green backend
+tests.
+
+**Done when.** Contract examples match the running service; delete and
+retention checks pass; no known drift remains.
+
+**Gate.** Both clients build against the frozen contract.
+
+### Step 5 — Android production shell and wardrobe
+
+**Depends on:** Steps 3 and 4.
+
+**Work.**
+
+- Create `apps/android/` as the production Kotlin/Compose app.
+- Reuse the M0 measurement code only in a debug benchmark path.
+- Add the API client, HTTPS enforcement, and encrypted bearer-token storage.
+- Implement wardrobe grid, add/review flow, category confirmation, six-anchor
+  editor, search/filter, detail, and delete.
+- Add loading, empty, error, and success states.
+- Add tests and an Android CI build.
+
+**Output.** A debug APK and a signed release APK built from the production app.
+
+**Done when.** A garment can be added, corrected, searched, and deleted on both
+Vivo phones; CI is green.
+
+**Gate.** No mirror integration until Step 7 passes.
+
+### Step 6 — Windows wardrobe
+
+**Depends on:** Steps 3 and 4. Runs in parallel with Step 5.
+
+**Work.**
+
+- Add `System.Net.Http.HttpClient`-based API access.
+- Store the bearer token with Windows Credential Locker or DPAPI.
+- Implement wardrobe grid, detail, add/upload, category confirmation, anchors,
+  search, and delete.
+- Add loading, empty, error, and success states.
+- Keep the app HTTPS-only except for `127.0.0.1` during development.
+- Add screenshots and a manual verification note.
+
+**Output.** A Windows build that performs wardrobe CRUD against the hosted API.
+
+**Done when.** The Windows app can add, view, search, and delete garments; the
+smoke test still passes; the app does not bundle Python or model files.
+
+**Gate.** No Windows runway work until wardrobe CRUD is verified.
+
+### Step 7 — Android mirror measurement gate
+
+**Depends on:** Step 1; the M0 spike; physical devices.
+
+**Work.**
+
+- Run the M0 spike on the Vivo Y50 and Vivo Y30.
+- Record median FPS, p95 overlay age, longest hold, collar drift, hand-over-logo
+  result, thermal behavior, rotation, background, and camera-switch stability.
+- Write a one-page report per phone and attach the trace CSV.
+- Decide per device: full mirror, reduced ladder, device-gated, or deferred.
+
+**Output.** Measurement report and trace files in `apps/android-m0-spike/` and
+`docs/RESULTS.md`.
+
+**Done when.** Both devices are measured, or the step is explicitly recorded as
+blocked by missing hardware.
+
+**Gate.** A pass is measured evidence, not an opinion. If the Y50 fails, the
+mirror is deferred. If the Y50 passes and the Y30 falls short, the mirror is
+device-gated.
+
+### Step 8 — Android mirror alpha
+
+**Depends on:** Steps 5 and 7 passing for the target device.
+
+**Work.**
+
+- Integrate the measured pipeline into the production Android app.
+- Add ghost outline, alignment pill, garment strip, switch, stop, and the
+  degradation ladder.
+- Cache textures and model metadata for offline use.
+- Add a privacy trace proving no camera frames leave the device.
+- Release the camera on exit and after tracking loss.
+
+**Output.** A mirror build that preserves the Step 7 criteria.
+
+**Done when.** The target device still meets the measured gate; unsupported
+garments are blocked; no camera upload is observed.
+
+**Gate.** The mirror ships only where the measurement supports it.
+
+### Step 9 — Android runway
+
+**Depends on:** Steps 4 and 5.
+
+**Work.**
+
+- Add upload, guidance, progress, result, timeline, event chips, **Unseen**, and
+  notes.
+- Add self-comparison against an earlier take.
+- Add the seven-day retention banner and delete action.
+- Add abstention for waist-up and feet-out clips.
+
+**Output.** Runway review in the production Android app.
+
+**Done when.** A full-body clip produces events that seek correctly; a waist-up
+clip abstains; delete returns 404 on a second request; retention is visible.
+
+**Gate.** Event timing and abstention are checked against the validation plan.
+
+### Step 10 — Windows runway
+
+**Depends on:** Steps 4 and 6. Runs in parallel with Step 9.
+
+**Work.**
+
+- Add upload, progress, result, timeline, event chips, **Unseen**, playback, and
+  delete.
+- Reuse the same contract and error envelope as Android.
+- Add loading, empty, error, and abstention states.
+- Add screenshots and a manual verification note.
+
+**Output.** Runway review in the Windows app.
+
+**Done when.** A full-body clip produces a result; a waist-up clip abstains;
+delete works; the Windows build still passes its smoke test.
+
+**Gate.** Contract parity is required; visual parity is not.
+
+### Step 11 — Android Looks, polish, and accessibility
+
+**Depends on:** Steps 5, 6, 8 where applicable, 9, and 10.
+
+**Work.**
+
+- Android Looks: name, garment IDs, pins, save, reopen, and delete.
+- Empty, loading, error, and success states across both clients.
+- Accessibility at 200% text, focus order, labels, and contrast.
+- Large-text and narrow-window checks on Windows.
+- Usability pilot with the casting task.
+
+**Output.** Release-candidate builds for both clients.
+
+**Done when.** 8 of 10 participants complete the casting task; no P1 usability
+defect remains; accessibility checks pass.
+
+**Gate.** No release candidate until both clients pass their checks.
+
+### Step 12 — Release-candidate validation
+
+**Depends on:** Step 11.
+
+**Work.**
+
+- Tag a release candidate and run the release workflow.
+- Download both assets and verify `SHA256SUMS.txt`.
+- Install the APK on the Vivo Y50 and Y30.
+- Launch the Windows executable on the Windows 10 target machine.
+- Run the backend verification script against the hosted API.
+- Confirm no camera frames leave the device during mirror use.
+- Write release notes with known limitations and evidence links.
+- Record the rollback path: previous release tag and previous assets.
+
+**Output.** A release-candidate evidence bundle.
+
+**Done when.** Both clients install or launch; both artifacts are present;
+checksums pass; known limitations are documented.
+
+**Gate.** No final release until the candidate passes on the named hardware.
+
+### Step 13 — Final release
+
+**Depends on:** Step 12.
+
+**Work.**
+
+- Tag the final `v<version>`.
+- Let `release.yml` build both clients and publish one release.
+- Download the published assets from GitHub and verify them independently.
+- Record the release URL and checksums in `docs/RESULTS.md`.
+
+**Output.** A GitHub Release with both clients and checksums.
+
+**Done when.** The release contains the APK, the Windows zip, and
+`SHA256SUMS.txt`; independent verification passes.
+
+**Gate.** The release is complete only when both clients are present.
+
+## 7. Dependency graph
+
+```text
+Step 1  Baseline
+  ├─► Step 2  Windows skeleton
+  │     └─► Step 3  Release skeleton (Android + Windows)
+  ├─► Step 4  Backend contract
+  │     ├─► Step 5  Android wardrobe ──► Step 8  Android mirror
+  │     └─► Step 6  Windows wardrobe
+  ├─► Step 7  Android mirror measurement gate ──► Step 8
+  ├─► Step 9  Android runway
+  └─► Step 10 Windows runway
+        │
+        └─► Step 11 Looks and polish ──► Step 12 RC ──► Step 13 Release
+```
+
+Steps 5 and 6 can run in parallel after Step 4. Steps 9 and 10 can run in
+parallel after their client’s wardrobe step. Step 8 is conditional on Step 7.
+
+## 8. Verification matrix
+
+| Claim | Cheapest reliable evidence | Command or check |
+| --- | --- | --- |
+| Backend contract | Backend tests and contract examples | `pytest`; compare examples with responses |
+| Android build | Release build plus signature check | `./gradlew :app:assembleRelease`; `apksigner verify` |
+| Android wardrobe | Device test on both phones | Add, search, correct, delete |
+| Android mirror | M0 trace and report | CSV plus report per phone |
+| Android runway | API and device test | Full clip, abstention, delete, retention |
+| Windows build | Publish plus smoke test | `dotnet publish`; `Fashyy.Desktop.exe --smoke-test` |
+| Windows wardrobe | Manual CRUD and screenshot | Add, view, search, delete |
+| Windows runway | Manual upload and result | Full clip, abstention, delete |
+| Release completeness | Downloaded asset check | Both assets present; `sha256sum -c SHA256SUMS.txt` |
+| Privacy | Network trace | No camera frames during mirror |
+| Accessibility | Manual inspection | 200% text, focus order, labels |
+
+## 9. Definition of Done
+
+A step is done only when all of the following are true:
+
+1. The change is merged.
+2. The relevant build and tests pass in CI.
+3. The step’s acceptance evidence exists and is linked.
+4. The API contract and user-facing documentation are updated.
+5. No secret, keystore, token, or model weight is committed.
+6. The change does not regress an earlier step.
+7. The release artifacts are reproducible from a clean checkout.
+8. The step’s gate is explicitly marked passed, failed, or blocked.
+
+## 10. Risks and mitigations
+
+| Risk | Effect | Mitigation |
+| --- | --- | --- |
+| Windows project is missing | No Windows artifact | Step 2 creates the skeleton before release work. |
+| WinUI packaging breaks in CI | No executable | Start with a self-contained folder zip; add single-file only after a launch test. |
+| Android signing secrets are missing | Release fails | Fail fast with the missing secret names; never publish unsigned. |
+| Device measurement is blocked | Mirror gate cannot pass | Keep the gate open; do not claim mirror support; continue wardrobe and runway. |
+| Two jobs create the same release | Race or partial release | One publish job after both builds; build jobs only upload artifacts. |
+| API drift breaks a client | Runtime failures | Step 4 freezes the contract before client feature work. |
+| Windows hardware is slow | Poor mirror performance | Do not ship a Windows mirror; measure before promising. |
+| Scope creep into planner or social features | Release scope grows | Keep the out-of-scope list; update the plan before adding work. |
+
+## 11. Change control
+
+A change to scope, platform, contract, or release assets requires:
+
+1. An update to this plan.
+2. A note in `PRODUCT.md` or `ARCHITECTURE.md` where the decision lives.
+3. A check that the change does not remove the Android or Windows release
+   artifact requirement.
+
+## 12. Legacy milestone mapping
+
+The rest of the documentation still refers to the old milestone labels. They map
+as follows:
+
+| Old label | Step plan |
+| --- | --- |
+| M0 | Step 7 — Android mirror measurement gate |
+| M1 | Steps 4–5 — contract, backend, Android wardrobe |
+| M2 | Step 8 — Android mirror alpha |
+| M3 | Step 9 — Android runway |
+| M4 | Step 11 — looks, polish, accessibility |
+| M5 | Steps 2, 6, and 10 — Windows skeleton, wardrobe, runway |
+
+## 13. Research basis
+
+This plan follows these planning and platform constraints:
+
+- Start with outcome, scope, and constraints; decompose into deliverables with
+  clear finish lines; make dependencies and risks explicit.
+  [Project implementation plan guide](https://mymanagementguide.com/project-implementation-schedule-the-key-components/)
+- Prefer vertical slices and a walking skeleton; order work by dependency and
+  risk; give every task binary acceptance criteria.
+  [Planning before you build](https://softwarefabrik.io/en/academy/kapitel-05-planen.html)
+- Define done once for the project, not differently for every task.
+  [Definition of Done](https://techleadhandbook.org/ways-of-working/definition-of-done/)
+- Use a single publish job for a multi-platform release so assets do not race.
+  [Example release workflow](https://github.com/huhamhire/code-meeseeks/blob/master/.github/workflows/release.yml)
+- WinUI 3 CI on GitHub Actions and unpackaged, self-contained publishing are
+  supported paths.
+  [Microsoft: CI for WinUI](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/ci-for-winui3) ·
+  [Microsoft: unpackaged WinUI 3](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/unpackage-winui-app) ·
+  [Microsoft: self-contained deployment](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)
+- C# WinUI 3 is the recommended default unless C++ performance or no-GC
+  requirements apply.
+  [Microsoft: Introduction to C++/WinRT](https://learn.microsoft.com/en-us/windows/apps/develop/cpp-winrt/intro-to-using-cpp-with-winrt)

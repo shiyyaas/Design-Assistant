@@ -3,7 +3,7 @@
 **Status:** v1.0 for approval · **Date:** 16 December 2026
 **Companion documents:** [PRODUCT.md](PRODUCT.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [Design system](../../Design.md)
 
-This document covers the screen-by-screen experience, navigation, component states, and interaction rules for Fashyy v1 on Android. Windows v1.1 reuses the same information architecture with a sidebar and detail pane.
+This document covers the screen-by-screen experience, navigation, component states, and interaction rules for Fashyy on Android. The Windows companion reuses the same information architecture with a sidebar and detail pane; it has no live mirror.
 
 The visual direction is a **solid native baseline**: a quiet neutral canvas, opaque sheets, and platform controls. Glass is optional and only on floating control groups where the OS supports it. The garment photography carries the colour.
 
@@ -504,14 +504,14 @@ Use the platform system font. Android: `sp` for type, `dp` for layout. Desktop: 
 - **Colour.** Never the only signal; pair with text or icon.
 - **Camera.** A text cue accompanies every alignment state.
 
-## 4.10 Desktop adaptation (Windows v1.1)
+## 4.10 Desktop adaptation (Windows companion)
 
-- **Sidebar** with Wardrobe, Mirror, Runway; selected item in a neighbouring pane.
+- **Sidebar** with Wardrobe and Runway; selected item in a neighbouring pane.
 - **Wardrobe** grid expands; detail pane opens beside it.
-- **Look builder** places the tray beside the board.
+- **Look builder** remains Android-only in this scope.
 - **Runway review** places the event list beside the player.
-- **Keyboard.** Arrow keys switch garments; Space plays/pauses; `[` and `]` step frames; `Esc` stops the mirror.
-- **Window resize** must not change the garment's apparent size or the overlay alignment.
+- **Keyboard.** Arrow keys switch garments; Space plays/pauses; `[` and `]` step frames; `Esc` closes the active dialog.
+- **Window resize** must preserve text wrapping and image aspect ratio.
 - **No hover-only actions.**
 
 ## 4.11 Content and tone
