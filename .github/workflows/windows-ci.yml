@@ -64,14 +64,22 @@ jobs:
           Write-Host "Found $($exe.FullName)"
 
       - name: Run app smoke test
-        continue-on-error: true
         shell: pwsh
         run: |
           $exe = Get-ChildItem -Path publish -Filter "Fashyy.Desktop.exe" -File -Recurse |
             Select-Object -First 1
-          & $exe.FullName --smoke-test
-          if ($LASTEXITCODE -ne 0) {
-            throw "Fashyy.Desktop.exe --smoke-test exited with $LASTEXITCODE."
+          $stdout = Join-Path $env:RUNNER_TEMP "fashyy-smoke.out"
+          $stderr = Join-Path $env:RUNNER_TEMP "fashyy-smoke.err"
+          $process = Start-Process -FilePath $exe.FullName `
+            -ArgumentList "--smoke-test" `
+            -Wait `
+            -PassThru `
+            -RedirectStandardOutput $stdout `
+            -RedirectStandardError $stderr
+          Get-Content $stdout -ErrorAction SilentlyContinue
+          Get-Content $stderr -ErrorAction SilentlyContinue
+          if ($process.ExitCode -ne 0) {
+            throw "Fashyy.Desktop.exe --smoke-test exited with $($process.ExitCode)."
           }
 
       - name: Package Windows zip
