@@ -210,6 +210,34 @@ public sealed class WardrobeApiTests
     }
 
     [Fact]
+    public async Task Downloads_a_runway_video()
+    {
+        var handler = new StubHandler(request =>
+        {
+            Assert.Equal("http://localhost:8000/runway/r1/video", request.RequestUri?.ToString());
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(new byte[] { 7, 6, 5 }),
+            };
+        });
+
+        using var http = new HttpClient(handler);
+        using var client = new ApiClient(
+            AppSettings.FromValues("http://localhost:8000", null),
+            http);
+        var path = Path.GetTempFileName();
+        try
+        {
+            await client.DownloadRunwayVideoAsync("r1", path);
+            Assert.Equal(new byte[] { 7, 6, 5 }, await File.ReadAllBytesAsync(path));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task Deletes_a_runway_analysis()
     {
         var handler = new StubHandler(request =>

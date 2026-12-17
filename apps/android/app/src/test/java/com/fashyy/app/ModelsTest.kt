@@ -75,6 +75,7 @@ class ModelsTest {
                   "frames":90,
                   "duration":3.0,
                   "valid_fraction":0.9,
+                  "video_url":"/runway/r1/video",
                   "summary":{"lean":{"mean":0.02,"spread":0.01}},
                   "events":[{"metric":"lean","start":1.2,"end":1.8,"direction":"above","magnitude":0.08,"confidence":0.7}]
                 }
@@ -85,6 +86,7 @@ class ModelsTest {
         assertEquals("r1", result.id)
         assertEquals("ok", result.status)
         assertEquals(0.9, result.validFraction, 0.0001)
+        assertEquals("/runway/r1/video", result.videoUrl)
         assertEquals(1, result.events.size)
         assertEquals("lean", result.events.first().metric)
         assertEquals(0.7, result.events.first().confidence, 0.0001)

@@ -200,6 +200,30 @@ public sealed class ApiClient : IDisposable
         }
     }
 
+    public async Task DownloadRunwayVideoAsync(
+        string runId,
+        string destinationPath,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await _http
+            .GetAsync(
+                $"runway/{Uri.EscapeDataString(runId)}/video",
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken)
+            .ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            throw new ApiException(response.StatusCode, body);
+        }
+
+        await using var source = await response.Content
+            .ReadAsStreamAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await using var destination = File.Create(destinationPath);
+        await source.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
+    }
+
     public void Dispose() => _http.Dispose();
 
     private static async Task<T> ReadAsync<T>(

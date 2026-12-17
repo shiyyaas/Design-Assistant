@@ -5,6 +5,9 @@ using Fashyy.Desktop.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Media.Core;
+using Windows.Media.Playback;
+using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.Storage.Streams;
 using WinRT.Interop;
@@ -223,6 +226,8 @@ public sealed partial class MainWindow : Window
 
         SetBusy(true);
         StatusText.Text = "Analysing the clip...";
+        MediaPlayer? player = null;
+        string? videoPath = null;
         try
         {
             using var client = CreateClient();
@@ -233,18 +238,68 @@ public sealed partial class MainWindow : Window
                 ? "Runway analysis ready."
                 : "The clip could not be assessed.";
 
-            var content = new ScrollViewer
+            var panel = new StackPanel { Spacing = 8 };
+            if (result.Id is not null)
             {
-                Content = new TextBlock
+                try
                 {
-                    Text = DescribeRunway(result),
-                    TextWrapping = TextWrapping.Wrap,
-                },
-            };
+                    videoPath = Path.Combine(Path.GetTempPath(), $"fashyy-runway-{result.Id}.mp4");
+                    await client.DownloadRunwayVideoAsync(result.Id, videoPath);
+                    var storageFile = await StorageFile.GetFileFromPathAsync(videoPath);
+                    player = new MediaPlayer();
+                    var playerElement = new MediaPlayerElement
+                    {
+                        AreTransportControlsEnabled = true,
+                        Height = 260,
+                        Source = MediaSource.CreateFromStorageFile(storageFile),
+                    };
+                    playerElement.SetMediaPlayer(player);
+                    panel.Children.Add(playerElement);
+                }
+                catch (Exception playbackError)
+                {
+                    panel.Children.Add(new TextBlock
+                    {
+                        Text = $"Playback unavailable: {playbackError.Message}",
+                        TextWrapping = TextWrapping.Wrap,
+                    });
+                }
+            }
+
+            panel.Children.Add(new TextBlock
+            {
+                Text = DescribeRunway(result),
+                TextWrapping = TextWrapping.Wrap,
+            });
+
+            if (result.Events is { Count: > 0 } events)
+            {
+                panel.Children.Add(new TextBlock { Text = "Jump to a flagged moment" });
+                foreach (var item in events)
+                {
+                    var button = new Button
+                    {
+                        Content = $"{item.Metric.Replace('_', ' ')} · {item.Start:0.00}–{item.End:0.00} s · " +
+                            $"{item.Direction}",
+                        HorizontalAlignment = HorizontalAlignment.Stretch,
+                        HorizontalContentAlignment = HorizontalAlignment.Left,
+                    };
+                    button.Click += (_, _) =>
+                    {
+                        if (player is not null)
+                        {
+                            player.PlaybackSession.Position = TimeSpan.FromSeconds(item.Start);
+                            player.Play();
+                        }
+                    };
+                    panel.Children.Add(button);
+                }
+            }
+
             var dialog = new ContentDialog
             {
                 Title = "Runway",
-                Content = content,
+                Content = new ScrollViewer { Content = panel, MaxHeight = 640 },
                 CloseButtonText = "Close",
                 DefaultButton = ContentDialogButton.Close,
                 XamlRoot = Content.XamlRoot,
@@ -268,6 +323,18 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
+            player?.Dispose();
+            if (videoPath is not null)
+            {
+                try
+                {
+                    File.Delete(videoPath);
+                }
+                catch
+                {
+                    // The temporary clip can be cleaned up later.
+                }
+            }
             SetBusy(false);
         }
     }

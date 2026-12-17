@@ -2,6 +2,7 @@
 
 package com.fashyy.app
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -50,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -67,6 +69,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -143,6 +151,15 @@ private fun RunwayScreen(apiUrl: String, token: String, onSettings: () -> Unit) 
     var analysis by remember { mutableStateOf<RunwayAnalysis?>(null) }
     var referenceUri by remember { mutableStateOf<Uri?>(null) }
     var status by remember { mutableStateOf<String?>(null) }
+    val videoUrl = analysis?.videoUrl?.let { url ->
+        if (url.startsWith("http")) url else apiUrl.trimEnd('/') + "/" + url.trimStart('/')
+    }
+    val player = remember(videoUrl, token) {
+        videoUrl?.let { createRunwayPlayer(context, it, token) }
+    }
+    DisposableEffect(player) {
+        onDispose { player?.release() }
+    }
 
     val referencePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         referenceUri = uri
@@ -242,26 +259,35 @@ private fun RunwayScreen(apiUrl: String, token: String, onSettings: () -> Unit) 
                     Text("No analysis yet.", style = MaterialTheme.typography.bodyMedium)
                 }
             } else {
-                RunwayResult(result, modifier = Modifier.weight(1f), onDelete = {
-                    val api = client
-                    val id = result.id
-                    if (api == null || id == null) {
-                        error = "This analysis cannot be deleted."
-                    } else {
-                        scope.launch {
-                            loading = true
-                            try {
-                                withContext(Dispatchers.IO) { api.deleteRunway(id) }
-                                analysis = null
-                                status = "Analysis deleted."
-                            } catch (failure: Exception) {
-                                error = failure.message ?: "Could not delete the analysis."
-                            } finally {
-                                loading = false
+                RunwayResult(
+                    result = result,
+                    player = player,
+                    modifier = Modifier.weight(1f),
+                    onSeek = { seconds ->
+                        player?.seekTo((seconds * 1000).toLong())
+                        player?.play()
+                    },
+                    onDelete = {
+                        val api = client
+                        val id = result.id
+                        if (api == null || id == null) {
+                            error = "This analysis cannot be deleted."
+                        } else {
+                            scope.launch {
+                                loading = true
+                                try {
+                                    withContext(Dispatchers.IO) { api.deleteRunway(id) }
+                                    analysis = null
+                                    status = "Analysis deleted."
+                                } catch (failure: Exception) {
+                                    error = failure.message ?: "Could not delete the analysis."
+                                } finally {
+                                    loading = false
+                                }
                             }
                         }
-                    }
-                })
+                    },
+                )
             }
         }
     }
@@ -270,7 +296,9 @@ private fun RunwayScreen(apiUrl: String, token: String, onSettings: () -> Unit) 
 @Composable
 private fun RunwayResult(
     result: RunwayAnalysis,
+    player: ExoPlayer?,
     modifier: Modifier = Modifier,
+    onSeek: (Double) -> Unit,
     onDelete: () -> Unit,
 ) {
     LazyColumn(
@@ -298,6 +326,22 @@ private fun RunwayResult(
                 }
             }
         }
+        if (player != null) {
+            item {
+                AndroidView(
+                    factory = { context ->
+                        PlayerView(context).apply {
+                            this.player = player
+                            useController = true
+                        }
+                    },
+                    update = { it.player = player },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f),
+                )
+            }
+        }
         item {
             Text("Summary", style = MaterialTheme.typography.titleSmall)
             result.summary.entries.take(7).forEach { (name, summary) ->
@@ -316,7 +360,11 @@ private fun RunwayResult(
             )
         }
         items(result.events) { event ->
-            Card(Modifier.fillMaxWidth()) {
+            Card(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { onSeek(event.start) },
+            ) {
                 Column(Modifier.padding(10.dp)) {
                     Text(
                         event.metric.replace('_', ' '),
@@ -335,6 +383,25 @@ private fun RunwayResult(
             OutlinedButton(onClick = onDelete) { Text("Delete analysis") }
         }
     }
+}
+
+private fun createRunwayPlayer(context: Context, videoUrl: String, token: String): ExoPlayer {
+    val headers: Map<String, String> = if (token.isBlank()) {
+        emptyMap()
+    } else {
+        mapOf("Authorization" to "Bearer ${token.trim()}")
+    }
+    val dataSource = DefaultHttpDataSource.Factory()
+        .setDefaultRequestProperties(headers)
+        .setAllowCrossProtocolRedirects(true)
+    return ExoPlayer.Builder(context)
+        .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource))
+        .build()
+        .apply {
+            setMediaItem(MediaItem.fromUri(videoUrl))
+            prepare()
+            playWhenReady = false
+        }
 }
 
 @Composable

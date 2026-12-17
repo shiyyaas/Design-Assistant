@@ -56,6 +56,7 @@ data class RunwayAnalysis(
     val validFraction: Double,
     val summary: Map<String, RunwaySummary>,
     val events: List<RunwayEvent>,
+    val videoUrl: String?,
 )
 
 object GarmentJson {
@@ -122,6 +123,7 @@ object RunwayJson {
             validFraction = value.optDouble("valid_fraction", 0.0),
             summary = parseSummary(value.optJSONObject("summary")),
             events = parseEvents(value.optJSONArray("events")),
+            videoUrl = value.optString("video_url").takeIf { it.isNotBlank() },
         )
 
     private fun parseSummary(value: JSONObject?): Map<String, RunwaySummary> {
