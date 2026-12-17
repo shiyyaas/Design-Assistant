@@ -4,6 +4,7 @@ package com.fashyy.app
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -111,7 +113,7 @@ fun WardrobeApp() {
             if (tab == 0) {
                 WardrobeScreen(apiUrl, token, onSettings = { settingsOpen = true })
             } else {
-                RunwayPlaceholder()
+                RunwayScreen(apiUrl, token, onSettings = { settingsOpen = true })
             }
         }
     }
@@ -132,18 +134,206 @@ fun WardrobeApp() {
 }
 
 @Composable
-private fun RunwayPlaceholder() {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text("Runway", style = MaterialTheme.typography.headlineMedium)
+private fun RunwayScreen(apiUrl: String, token: String, onSettings: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var client by remember { mutableStateOf<WardrobeApi?>(null) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var analysis by remember { mutableStateOf<RunwayAnalysis?>(null) }
+    var referenceUri by remember { mutableStateOf<Uri?>(null) }
+    var status by remember { mutableStateOf<String?>(null) }
+
+    val referencePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        referenceUri = uri
+        status = if (uri == null) "Reference cleared." else "Reference selected."
+    }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) {
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            loading = true
+            error = null
+            status = "Uploading and analysing the clip..."
+            try {
+                val api = WardrobeApi(apiUrl, token.ifBlank { null })
+                client = api
+                val result = withContext(Dispatchers.IO) {
+                    val video = context.contentResolver.openInputStream(uri)
+                        ?: throw IllegalStateException("Could not read the selected clip.")
+                    val reference = referenceUri?.let { context.contentResolver.openInputStream(it) }
+                    try {
+                        api.analyzeRunway(
+                            video = video,
+                            fileName = uri.lastPathSegment?.substringAfterLast('/') ?: "walk.mp4",
+                            contentType = context.contentResolver.getType(uri) ?: "video/mp4",
+                            reference = reference,
+                            referenceName = referenceUri?.lastPathSegment?.substringAfterLast('/'),
+                        )
+                    } finally {
+                        video.close()
+                        reference?.close()
+                    }
+                }
+                analysis = result
+                status = if (result.status == "ok") "Analysis ready." else "The clip could not be assessed."
+            } catch (failure: Exception) {
+                error = failure.message ?: "Runway analysis failed."
+                status = null
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Runway", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Clips are kept for seven days, then deleted.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            TextButton(onClick = onSettings) { Text("Service") }
+        }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Runway analysis arrives in Step 10. Wardrobe works now.",
-            style = MaterialTheme.typography.bodyMedium,
+            "Use a full-body walking clip. A waist-up or feet-out clip is reported as abstained, not as a score.",
+            style = MaterialTheme.typography.bodySmall,
         )
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { picker.launch("video/*") }, enabled = !loading) {
+                Text("Choose walk clip")
+            }
+            OutlinedButton(
+                onClick = { referencePicker.launch("video/*") },
+                enabled = !loading,
+            ) { Text(if (referenceUri == null) "Add reference" else "Change reference") }
+            if (referenceUri != null) {
+                TextButton(onClick = { referenceUri = null }) { Text("Clear") }
+            }
+        }
+        status?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(it, style = MaterialTheme.typography.bodySmall)
+        }
+        error?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(it, color = MaterialTheme.colorScheme.error)
+        }
+        Spacer(Modifier.height(12.dp))
+
+        if (loading) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(Modifier.height(8.dp))
+                    Text("This can take a minute.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        } else {
+            val result = analysis
+            if (result == null) {
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text("No analysis yet.", style = MaterialTheme.typography.bodyMedium)
+                }
+            } else {
+                RunwayResult(result, modifier = Modifier.weight(1f), onDelete = {
+                    val api = client
+                    val id = result.id
+                    if (api == null || id == null) {
+                        error = "This analysis cannot be deleted."
+                    } else {
+                        scope.launch {
+                            loading = true
+                            try {
+                                withContext(Dispatchers.IO) { api.deleteRunway(id) }
+                                analysis = null
+                                status = "Analysis deleted."
+                            } catch (failure: Exception) {
+                                error = failure.message ?: "Could not delete the analysis."
+                            } finally {
+                                loading = false
+                            }
+                        }
+                    }
+                })
+            }
+        }
+    }
+}
+
+@Composable
+private fun RunwayResult(
+    result: RunwayAnalysis,
+    modifier: Modifier = Modifier,
+    onDelete: () -> Unit,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            Text(
+                if (result.status == "ok") "Result" else "No assessment",
+                style = MaterialTheme.typography.titleMedium,
+            )
+            result.message?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (result.status == "ok") {
+                Text(
+                    "${result.mode ?: "self"} · ${String.format(Locale.US, "%.1f", result.duration)} s · " +
+                        "${String.format(Locale.US, "%.0f", result.validFraction * 100)}% visible",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            } else {
+                result.reason?.let {
+                    Text("Reason: ${it.replace('_', ' ')}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        item {
+            Text("Summary", style = MaterialTheme.typography.titleSmall)
+            result.summary.entries.take(7).forEach { (name, summary) ->
+                Text(
+                    "${name.replace('_', ' ')}: mean ${String.format(Locale.US, "%.3f", summary.mean)}, " +
+                        "spread ${String.format(Locale.US, "%.3f", summary.spread)}",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        item {
+            Text(
+                if (result.events.isEmpty()) "Unseen: no moments crossed a threshold."
+                else "Flagged moments",
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
+        items(result.events) { event ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(10.dp)) {
+                    Text(
+                        event.metric.replace('_', ' '),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        "${String.format(Locale.US, "%.2f", event.start)}–" +
+                            "${String.format(Locale.US, "%.2f", event.end)} s · " +
+                            "${event.direction} · ${String.format(Locale.US, "%.0f", event.confidence * 100)}% confidence",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
+        item {
+            OutlinedButton(onClick = onDelete) { Text("Delete analysis") }
+        }
     }
 }
 

@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -122,6 +123,65 @@ class WardrobeApi(
 
     fun deleteGarment(garmentId: String) {
         request("DELETE", "garments/${encode(garmentId)}")
+    }
+
+    fun analyzeRunway(
+        video: InputStream,
+        fileName: String,
+        contentType: String,
+        reference: InputStream? = null,
+        referenceName: String? = null,
+    ): RunwayAnalysis {
+        val boundary = "----FashyyRunway${System.currentTimeMillis()}"
+        val connection = open("POST", "runway/analyze")
+        try {
+            connection.doOutput = true
+            connection.setChunkedStreamingMode(0)
+            connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+            connection.outputStream.use { raw ->
+                val output = BufferedOutputStream(raw)
+                writeFile(output, boundary, "file", fileName, contentType, video)
+                if (reference != null && referenceName != null) {
+                    writeFile(output, boundary, "reference", referenceName, contentType, reference)
+                }
+                output.write("--$boundary--\r\n".toByteArray())
+                output.flush()
+            }
+            val status = connection.responseCode
+            val text = responseText(connection, status)
+            if (status !in 200..299) {
+                throw error(status, text)
+            }
+            return RunwayJson.parse(JSONObject(text))
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    fun deleteRunway(runId: String) {
+        request("DELETE", "runway/${encode(runId)}")
+    }
+
+    private fun writeFile(
+        output: BufferedOutputStream,
+        boundary: String,
+        field: String,
+        fileName: String,
+        contentType: String,
+        input: InputStream,
+    ) {
+        output.write("--$boundary\r\n".toByteArray())
+        output.write(
+            "Content-Disposition: form-data; name=\"$field\"; filename=\"$fileName\"\r\n".toByteArray(),
+        )
+        output.write("Content-Type: $contentType\r\n\r\n".toByteArray())
+        input.copyTo(output)
+        output.write("\r\n".toByteArray())
+    }
+
+    private fun responseText(connection: HttpURLConnection, status: Int): String {
+        val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+        return stream?.bufferedReader()?.use { it.readText() } ?: ""
     }
 
     private fun request(

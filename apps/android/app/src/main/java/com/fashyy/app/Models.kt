@@ -30,6 +30,34 @@ data class UploadResult(
     val suggestedConfidence: Double?,
 )
 
+data class RunwayEvent(
+    val metric: String,
+    val start: Double,
+    val end: Double,
+    val direction: String,
+    val magnitude: Double,
+    val confidence: Double,
+)
+
+data class RunwaySummary(
+    val mean: Double,
+    val spread: Double,
+    val tightest: Double?,
+)
+
+data class RunwayAnalysis(
+    val id: String?,
+    val status: String,
+    val mode: String?,
+    val reason: String?,
+    val message: String?,
+    val frames: Int,
+    val duration: Double,
+    val validFraction: Double,
+    val summary: Map<String, RunwaySummary>,
+    val events: List<RunwayEvent>,
+)
+
 object GarmentJson {
     fun parseGarment(value: JSONObject): Garment =
         Garment(
@@ -80,3 +108,50 @@ class ApiException(
     val code: String?,
     message: String,
 ) : Exception(message)
+
+object RunwayJson {
+    fun parse(value: JSONObject): RunwayAnalysis =
+        RunwayAnalysis(
+            id = value.optString("id").takeIf { it.isNotBlank() },
+            status = value.optString("status", "unknown"),
+            mode = value.optString("mode").takeIf { it.isNotBlank() },
+            reason = value.optString("reason").takeIf { it.isNotBlank() },
+            message = value.optString("message").takeIf { it.isNotBlank() },
+            frames = value.optInt("frames", 0),
+            duration = value.optDouble("duration", 0.0),
+            validFraction = value.optDouble("valid_fraction", 0.0),
+            summary = parseSummary(value.optJSONObject("summary")),
+            events = parseEvents(value.optJSONArray("events")),
+        )
+
+    private fun parseSummary(value: JSONObject?): Map<String, RunwaySummary> {
+        if (value == null) {
+            return emptyMap()
+        }
+        return value.keys().asSequence().mapNotNull { name ->
+            val item = value.optJSONObject(name) ?: return@mapNotNull null
+            name to RunwaySummary(
+                mean = item.optDouble("mean", 0.0),
+                spread = item.optDouble("spread", 0.0),
+                tightest = if (item.has("tightest")) item.optDouble("tightest") else null,
+            )
+        }.toMap()
+    }
+
+    private fun parseEvents(value: JSONArray?): List<RunwayEvent> {
+        if (value == null) {
+            return emptyList()
+        }
+        return (0 until value.length()).map { index ->
+            val item = value.getJSONObject(index)
+            RunwayEvent(
+                metric = item.optString("metric"),
+                start = item.optDouble("start", 0.0),
+                end = item.optDouble("end", 0.0),
+                direction = item.optString("direction"),
+                magnitude = item.optDouble("magnitude", 0.0),
+                confidence = item.optDouble("confidence", 0.0),
+            )
+        }
+    }
+}

@@ -62,4 +62,55 @@ class ModelsTest {
 
         assertEquals(listOf("a", "b"), list.map { it.id })
     }
+
+    @Test
+    fun parsesRunwayEventsAndSummary() {
+        val result = RunwayJson.parse(
+            JSONObject(
+                """
+                {
+                  "id":"r1",
+                  "status":"ok",
+                  "mode":"self",
+                  "frames":90,
+                  "duration":3.0,
+                  "valid_fraction":0.9,
+                  "summary":{"lean":{"mean":0.02,"spread":0.01}},
+                  "events":[{"metric":"lean","start":1.2,"end":1.8,"direction":"above","magnitude":0.08,"confidence":0.7}]
+                }
+                """.trimIndent(),
+            ),
+        )
+
+        assertEquals("r1", result.id)
+        assertEquals("ok", result.status)
+        assertEquals(0.9, result.validFraction, 0.0001)
+        assertEquals(1, result.events.size)
+        assertEquals("lean", result.events.first().metric)
+        assertEquals(0.7, result.events.first().confidence, 0.0001)
+        assertEquals(0.02, result.summary["lean"]?.mean ?: 0.0, 0.0001)
+    }
+
+    @Test
+    fun parsesRunwayAbstention() {
+        val result = RunwayJson.parse(
+            JSONObject(
+                """
+                {
+                  "status":"abstained",
+                  "reason":"insufficient_visibility",
+                  "message":"Record the whole body.",
+                  "frames":60,
+                  "duration":2.0,
+                  "valid_fraction":0.2
+                }
+                """.trimIndent(),
+            ),
+        )
+
+        assertEquals("abstained", result.status)
+        assertEquals("insufficient_visibility", result.reason)
+        assertEquals("Record the whole body.", result.message)
+        assertTrue(result.events.isEmpty())
+    }
 }
