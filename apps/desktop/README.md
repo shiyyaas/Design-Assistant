@@ -40,9 +40,11 @@ The wardrobe lists garment textures, filters by category or id, and lets you:
 ## Runway
 
 The **Runway** button uploads a walking clip to `/runway/analyze` and shows the
-result, abstention reason, summary, flagged moments, and delete action. Timeline
-seeking and playback are not implemented yet. The client never receives live
-camera frames. Runway clips expire after seven days.
+result, abstention reason, summary, flagged moments, and delete action. The
+result downloads the authenticated clip, plays it in `MediaPlayerElement`, and
+seeks when a timeline button is clicked. Replay and **Mark unseen** are not
+implemented yet. The client never receives live camera frames. Runway clips
+expire after seven days.
 
 ## Build
 
@@ -95,6 +97,6 @@ release workflow packages them as `Fashyy-Windows-x64.zip`.
 
 ## Scope
 
-Wardrobe and runway upload/review are implemented. Playback and timeline
-seeking are pending. See
+Wardrobe and runway upload/review are implemented, including playback and
+timeline seeking. See
 [PLAN.md](../../docs/blueprint/PLAN.md).

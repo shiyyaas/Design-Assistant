@@ -4,7 +4,7 @@ Two clients, one service.
 
 | | Android | Desktop (Windows) |
 | --- | --- | --- |
-| Status | Production wardrobe and runway shell in [`android/`](android/README.md); device install in Step 5 | WinUI 3 wardrobe and runway in [`desktop/`](desktop/README.md); playback pending |
+| Status | Production wardrobe and runway shell in [`android/`](android/README.md); device install in Step 5 | WinUI 3 wardrobe and runway in [`desktop/`](desktop/README.md); playback and timeline seek implemented |
 | Language | Kotlin | C#/.NET 8 (WinUI 3) |
 | Camera | CameraX | Not in the first Windows release |
 | Pose | MediaPipe Tasks, GPU delegate | Not in the first Windows release |
