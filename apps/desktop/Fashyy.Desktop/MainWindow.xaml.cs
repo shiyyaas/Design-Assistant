@@ -200,6 +200,8 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
 
     private void FilterCategory_Changed(object sender, SelectionChangedEventArgs e) => ApplyFilter();
