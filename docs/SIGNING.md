@@ -54,5 +54,17 @@ The integration token available in this workspace cannot write repository
 secrets (`HTTP 403`). A release keystore and the four values were generated
 locally for the `v0.1.0` build, and that APK is in the release. The tag-triggered
 run `50103396809` failed with `Missing repository secrets` because GitHub did
-not receive the values. Paste them before the next `v*` tag. See the release
-checklist for the manual download test.
+not receive the values. The generated values are in `.signing/secrets.env`
+(gitignored, mode 600). Paste them before the next `v*` tag:
+
+```bash
+set -a
+. .signing/secrets.env
+set +a
+gh secret set ANDROID_KEYSTORE_BASE64 --body "$ANDROID_KEYSTORE_BASE64"
+gh secret set ANDROID_KEYSTORE_PASSWORD --body "$ANDROID_KEYSTORE_PASSWORD"
+gh secret set ANDROID_KEY_ALIAS --body "$ANDROID_KEY_ALIAS"
+gh secret set ANDROID_KEY_PASSWORD --body "$ANDROID_KEY_PASSWORD"
+```
+
+See the release checklist for the manual download test.
