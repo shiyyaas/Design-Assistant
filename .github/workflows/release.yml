@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 45
     defaults:
       run:
-        working-directory: apps/android-m0-spike
+        working-directory: apps/android
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -141,7 +141,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fashyy-android
-          path: apps/android-m0-spike/dist/*
+          path: apps/android/dist/*
           if-no-files-found: error
 
   windows:

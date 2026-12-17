@@ -139,7 +139,7 @@ release containing:
 
 | Asset | Built from |
 | --- | --- |
-| `Fashyy-<version>.apk` | Android app (`android-m0-spike` until Step 5, then `apps/android/`) |
+| `Fashyy-<version>.apk` | Production Android app in `apps/android/` |
 | `Fashyy-Windows-x64.zip` | Windows companion |
 | `SHA256SUMS.txt` | Both assets |
 

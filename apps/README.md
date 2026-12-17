@@ -4,7 +4,7 @@ Two clients, one service.
 
 | | Android | Desktop (Windows) |
 | --- | --- | --- |
-| Status | M0 spike in [`android-m0-spike/`](android-m0-spike/README.md); production app in Step 5 | WinUI 3 shell in [`desktop/`](desktop/README.md); wardrobe in Step 6, runway in Step 10 |
+| Status | Production wardrobe shell in [`android/`](android/README.md); device install in Step 5 | WinUI 3 wardrobe in [`desktop/`](desktop/README.md); runway in Step 10 |
 | Language | Kotlin | C#/.NET 8 (WinUI 3) |
 | Camera | CameraX | Not in the first Windows release |
 | Pose | MediaPipe Tasks, GPU delegate | Not in the first Windows release |

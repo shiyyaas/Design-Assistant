@@ -23,8 +23,21 @@ unpackaged and self-contained for `win-x64`.
 | `FASHYY_API_BASE_URL` | Absolute HTTP or HTTPS base URL; defaults to `http://127.0.0.1:8000` |
 | `FASHYY_API_TOKEN` | Optional bearer token sent as `Authorization: Bearer <token>` |
 
-The shell prefills these values from the environment. The token is not written
-to disk.
+The shell prefills these values from the environment. The token is stored in
+the Windows Credential Locker when you connect, so it survives a restart
+without being written to a plain-text file. `FASHYY_API_BASE_URL` must use
+HTTPS unless it points at this machine.
+
+## Wardrobe
+
+The wardrobe lists garment textures, filters by category or id, and lets you:
+
+- add a garment from a photo and see the suggested category;
+- confirm the category;
+- edit and verify the six normalised anchors;
+- delete a garment.
+
+The client never receives live camera frames. Runway arrives in Step 10.
 
 ## Build
 
@@ -77,5 +90,5 @@ release workflow packages them as `Fashyy-Windows-x64.zip`.
 
 ## Scope
 
-Wardrobe and runway work arrive in Steps 6 and 10. The shell only checks the
-service connection in Step 2. See [PLAN.md](../../docs/blueprint/PLAN.md).
+Wardrobe is implemented. Runway arrives in Step 10. See
+[PLAN.md](../../docs/blueprint/PLAN.md).
