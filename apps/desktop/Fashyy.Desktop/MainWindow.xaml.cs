@@ -274,7 +274,7 @@ public sealed partial class MainWindow : Window
 
             if (result.Events is { Count: > 0 } events)
             {
-                panel.Children.Add(new TextBlock { Text = "Jump to a flagged moment" });
+                panel.Children.Add(new TextBlock { Text = "Timeline: click a moment to seek" });
                 foreach (var item in events)
                 {
                     var button = new Button

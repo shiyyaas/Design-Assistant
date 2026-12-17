@@ -17,3 +17,5 @@ data/
 uploads/
 *.mp4
 *.mov
+
+.signing/

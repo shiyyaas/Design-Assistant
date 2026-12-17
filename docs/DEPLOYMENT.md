@@ -156,7 +156,8 @@ secrets before tagging:
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-The Windows job uses the project at
+See [`SIGNING.md`](SIGNING.md) for generation and local verification. The
+Windows job uses the project at
 `apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. `release.yml` publishes an
 unpackaged, self-contained `win-x64` build, runs `Fashyy.Desktop.exe
 --smoke-test`, and zips the publish folder as `Fashyy-Windows-x64.zip`. Windows
@@ -166,7 +167,8 @@ work when the hosted runner cannot host the WinUI process.
 
 A manual `workflow_dispatch` run without a tag builds a debug APK and the
 Windows zip as workflow artifacts only. A tag run publishes both clients and
-`SHA256SUMS.txt` in one release.
+`SHA256SUMS.txt` in one release. After downloading a release, use
+[`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) for the device and laptop checks.
 
 The Android release version comes from the tag (`v1.2.3` becomes `1.2.3`);
 `versionCode` comes from the GitHub run number.

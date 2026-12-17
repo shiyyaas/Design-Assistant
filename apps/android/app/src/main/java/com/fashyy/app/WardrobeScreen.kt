@@ -342,6 +342,22 @@ private fun RunwayResult(
                 )
             }
         }
+        if (result.events.isNotEmpty()) {
+            item {
+                Text("Timeline", style = MaterialTheme.typography.titleSmall)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(result.events) { event ->
+                        FilterChip(
+                            selected = false,
+                            onClick = { onSeek(event.start) },
+                            label = {
+                                Text(String.format(Locale.US, "%.1f s", event.start))
+                            },
+                        )
+                    }
+                }
+            }
+        }
         item {
             Text("Summary", style = MaterialTheme.typography.titleSmall)
             result.summary.entries.take(7).forEach { (name, summary) ->
