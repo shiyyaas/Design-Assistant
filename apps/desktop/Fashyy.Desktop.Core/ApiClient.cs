@@ -19,7 +19,7 @@ public sealed class ApiClient : IDisposable
     public ApiClient(AppSettings settings, HttpClient? httpClient = null)
     {
         Settings = settings;
-        _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
         _http.BaseAddress = settings.ApiBaseUrl;
         if (settings.ApiToken is { } token)
         {
@@ -161,6 +161,45 @@ public sealed class ApiClient : IDisposable
         return await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<RunwayAnalysis> AnalyzeRunwayAsync(
+        Stream video,
+        string fileName,
+        Stream? reference = null,
+        string? referenceName = null,
+        CancellationToken cancellationToken = default)
+    {
+        using var content = new MultipartFormDataContent();
+        using var file = new StreamContent(video);
+        file.Headers.ContentType = new MediaTypeHeaderValue(VideoContentTypeFor(fileName));
+        content.Add(file, "file", fileName);
+        if (reference is not null)
+        {
+            var referenceContent = new StreamContent(reference);
+            referenceContent.Headers.ContentType =
+                new MediaTypeHeaderValue(VideoContentTypeFor(referenceName ?? "reference.mp4"));
+            content.Add(referenceContent, "reference", referenceName ?? "reference.mp4");
+        }
+
+        using var response = await _http
+            .PostAsync("runway/analyze", content, cancellationToken)
+            .ConfigureAwait(false);
+        return await ReadAsync<RunwayAnalysis>(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task DeleteRunwayAsync(
+        string runId,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await _http
+            .DeleteAsync($"runway/{Uri.EscapeDataString(runId)}", cancellationToken)
+            .ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            throw new ApiException(response.StatusCode, body);
+        }
+    }
+
     public void Dispose() => _http.Dispose();
 
     private static async Task<T> ReadAsync<T>(
@@ -192,6 +231,14 @@ public sealed class ApiClient : IDisposable
             ".png" => "image/png",
             ".webp" => "image/webp",
             _ => "image/jpeg",
+        };
+
+    private static string VideoContentTypeFor(string fileName) =>
+        Path.GetExtension(fileName).ToLowerInvariant() switch
+        {
+            ".mov" => "video/quicktime",
+            ".m4v" => "video/x-m4v",
+            _ => "video/mp4",
         };
 }
 

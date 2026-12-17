@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text;
 using Fashyy.Desktop.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -53,6 +54,7 @@ public sealed partial class MainWindow : Window
         CheckButton.IsEnabled = !busy;
         RefreshButton.IsEnabled = !busy;
         AddButton.IsEnabled = !busy;
+        RunwayButton.IsEnabled = !busy;
         SaveCategoryButton.IsEnabled = !busy;
         SaveAnchorsButton.IsEnabled = !busy;
         DeleteButton.IsEnabled = !busy;
@@ -201,6 +203,117 @@ public sealed partial class MainWindow : Window
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+
+    private async void Runway_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FileOpenPicker
+        {
+            SuggestedStartLocation = PickerLocationId.VideosLibrary,
+        };
+        picker.FileTypeFilter.Add(".mp4");
+        picker.FileTypeFilter.Add(".mov");
+        picker.FileTypeFilter.Add(".m4v");
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(this));
+
+        var file = await picker.PickSingleFileAsync();
+        if (file is null)
+        {
+            return;
+        }
+
+        SetBusy(true);
+        StatusText.Text = "Analysing the clip...";
+        try
+        {
+            using var client = CreateClient();
+            using var stream = await file.OpenStreamForReadAsync();
+            var result = await client.AnalyzeRunwayAsync(stream, file.Name);
+            TokenStore.Save(TokenBox.Password);
+            StatusText.Text = result.Status == "ok"
+                ? "Runway analysis ready."
+                : "The clip could not be assessed.";
+
+            var content = new ScrollViewer
+            {
+                Content = new TextBlock
+                {
+                    Text = DescribeRunway(result),
+                    TextWrapping = TextWrapping.Wrap,
+                },
+            };
+            var dialog = new ContentDialog
+            {
+                Title = "Runway",
+                Content = content,
+                CloseButtonText = "Close",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = Content.XamlRoot,
+            };
+            if (result.Id is not null)
+            {
+                dialog.PrimaryButtonText = "Delete analysis";
+            }
+
+            var choice = await dialog.ShowAsync();
+            if (choice == ContentDialogResult.Primary && result.Id is not null)
+            {
+                using var deleteClient = CreateClient();
+                await deleteClient.DeleteRunwayAsync(result.Id);
+                StatusText.Text = "Analysis deleted.";
+            }
+        }
+        catch (Exception error)
+        {
+            StatusText.Text = Describe(error);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    private static string DescribeRunway(RunwayAnalysis result)
+    {
+        var text = new StringBuilder();
+        text.AppendLine(result.Message ??
+            (result.Status == "ok" ? "The clip was assessed." : "The clip could not be assessed."));
+        if (result.Status == "ok")
+        {
+            text.AppendLine(
+                $"{result.Mode ?? "self"} · {result.Duration:0.0} s · {result.ValidFraction:P0} visible");
+        }
+        else if (result.Reason is { } reason)
+        {
+            text.AppendLine($"Reason: {reason.Replace('_', ' ')}");
+        }
+
+        if (result.Summary is { Count: > 0 } summary)
+        {
+            text.AppendLine();
+            text.AppendLine("Summary");
+            foreach (var (name, value) in summary)
+            {
+                text.AppendLine(
+                    $"{name.Replace('_', ' ')}: mean {value.Mean:0.###}, spread {value.Spread:0.###}");
+            }
+        }
+
+        text.AppendLine();
+        if (result.Events is not { Count: > 0 } events)
+        {
+            text.AppendLine("Unseen: no moments crossed a threshold.");
+            return text.ToString();
+        }
+
+        text.AppendLine("Flagged moments");
+        foreach (var item in events)
+        {
+            text.AppendLine(
+                $"- {item.Metric.Replace('_', ' ')} {item.Start:0.00}–{item.End:0.00} s · " +
+                $"{item.Direction} · {item.Confidence:P0} confidence");
+        }
+        return text.ToString();
+    }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter();
 

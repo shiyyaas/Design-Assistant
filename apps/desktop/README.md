@@ -37,7 +37,12 @@ The wardrobe lists garment textures, filters by category or id, and lets you:
 - edit and verify the six normalised anchors;
 - delete a garment.
 
-The client never receives live camera frames. Runway arrives in Step 10.
+## Runway
+
+The **Runway** button uploads a walking clip to `/runway/analyze` and shows the
+result, abstention reason, summary, flagged moments, and delete action. Timeline
+seeking and playback are not implemented yet. The client never receives live
+camera frames. Runway clips expire after seven days.
 
 ## Build
 

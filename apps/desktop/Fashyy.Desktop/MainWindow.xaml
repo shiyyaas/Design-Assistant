@@ -61,6 +61,7 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBox
                     x:Name="SearchBox"
@@ -90,9 +91,15 @@
                     Content="Add garment"
                     Style="{StaticResource AccentButtonStyle}"
                     Click="AddGarment_Click" />
+                <Button
+                    x:Name="RunwayButton"
+                    Grid.Column="5"
+                    Margin="8,0,0,0"
+                    Content="Runway"
+                    Click="Runway_Click" />
                 <ProgressRing
                     x:Name="BusyRing"
-                    Grid.Column="5"
+                    Grid.Column="6"
                     Width="28"
                     Height="28"
                     Margin="12,0,0,0"

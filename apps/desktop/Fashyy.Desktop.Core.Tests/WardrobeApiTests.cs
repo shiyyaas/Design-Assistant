@@ -165,6 +165,68 @@ public sealed class WardrobeApiTests
         await client.DeleteGarmentAsync("g1");
     }
 
+    [Fact]
+    public async Task Uploads_a_runway_clip_and_parses_events()
+    {
+        var handler = new StubHandler(request =>
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("http://localhost:8000/runway/analyze", request.RequestUri?.ToString());
+            var body = request.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+            Assert.Contains("name=file", body);
+            Assert.Contains("name=reference", body);
+            Assert.Contains("walk.mp4", body);
+            return Json(HttpStatusCode.OK, """
+                {
+                  "id":"r1",
+                  "status":"ok",
+                  "mode":"reference",
+                  "frames":90,
+                  "duration":3.0,
+                  "valid_fraction":0.9,
+                  "video_url":"/runway/r1/video",
+                  "summary":{"lean":{"mean":0.02,"spread":0.01}},
+                  "events":[{"metric":"lean","start":1.2,"end":1.8,"direction":"above","magnitude":0.08,"confidence":0.7}]
+                }
+                """);
+        });
+
+        using var http = new HttpClient(handler);
+        using var client = new ApiClient(
+            AppSettings.FromValues("http://localhost:8000", null),
+            http);
+        using var video = new MemoryStream(new byte[] { 1, 2, 3 });
+        using var reference = new MemoryStream(new byte[] { 4, 5, 6 });
+
+        var result = await client.AnalyzeRunwayAsync(video, "walk.mp4", reference, "reference.mp4");
+
+        Assert.Equal("r1", result.Id);
+        Assert.Equal("ok", result.Status);
+        Assert.Equal(0.9, result.ValidFraction);
+        Assert.Equal("/runway/r1/video", result.VideoUrl);
+        var runEvent = Assert.Single(result.Events!);
+        Assert.Equal("lean", runEvent.Metric);
+        Assert.Equal(0.02, result.Summary!["lean"].Mean);
+    }
+
+    [Fact]
+    public async Task Deletes_a_runway_analysis()
+    {
+        var handler = new StubHandler(request =>
+        {
+            Assert.Equal(HttpMethod.Delete, request.Method);
+            Assert.Equal("http://localhost:8000/runway/r1", request.RequestUri?.ToString());
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        });
+
+        using var http = new HttpClient(handler);
+        using var client = new ApiClient(
+            AppSettings.FromValues("http://localhost:8000", null),
+            http);
+
+        await client.DeleteRunwayAsync("r1");
+    }
+
     private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
         new(status)
         {

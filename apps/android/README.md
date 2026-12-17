@@ -1,13 +1,16 @@
 # Fashyy Android
 
 The production Android client for Wardrobe. It uses the shared FastAPI contract
-and keeps camera frames on the device; Runway arrives in Step 10.
+and keeps camera frames on the device. Runway review is in progress.
 
 ## Status
 
 - Wardrobe list, texture thumbnails, search, category filter, upload, category
   confirmation, six-anchor editing, detail, and delete are implemented.
-- Unit tests cover garment and anchor JSON.
+- Runway upload, optional reference take, abstention, summary, flagged moments,
+  retention banner, and delete are implemented. Timeline seeking and playback
+  are not implemented yet.
+- Unit tests cover garment, anchor, and runway JSON.
 - Android CI builds and tests a debug APK.
 - Physical installation and gesture checks on the Vivo Y50 and Vivo Y30 are
   still pending Step 5 verification.
