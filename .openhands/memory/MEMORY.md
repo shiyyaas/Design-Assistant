@@ -38,6 +38,9 @@ its old cwd. Use `cd X; cmd &` or absolute paths.
   StaticFiles mount registered **last** so it does not shadow API routes.
 - Garment contract (`models.Garment`) is shared with the mirror and deliberately
   has no `original_path`; the original is at `/garments/{id}/original`.
+- Runway clients in both apps upload to `/runway/analyze`, render abstention,
+  summary, events, and Unseen, and delete runs. Timeline seeking and playback
+  are still missing.
 - Thresholds that are provisional are named as such in code:
   `category.MIN_CONFIDENCE`, `runway.analyze.THRESHOLDS`.
 - M0 Android spike: `apps/android-m0-spike/`. Build with
