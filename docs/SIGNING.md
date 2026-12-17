@@ -52,6 +52,7 @@ apksigner verify --verbose app/build/outputs/apk/release/app-release.apk
 
 The integration token available in this workspace cannot write repository
 secrets (`HTTP 403`). A release keystore and the four values were generated
-locally for the `v0.1.0` build, but they still need to be pasted into GitHub
-before a tag-triggered release can sign its own APK. See the release checklist
-for the manual download test.
+locally for the `v0.1.0` build, and that APK is in the release. The tag-triggered
+run `50103396809` failed with `Missing repository secrets` because GitHub did
+not receive the values. Paste them before the next `v*` tag. See the release
+checklist for the manual download test.

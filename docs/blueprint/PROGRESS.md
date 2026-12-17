@@ -60,15 +60,17 @@ tested, and linked here.
 
 - `.github/workflows/release.yml` builds `apps/android` and `apps/desktop`, uploads
   both workflow artifacts, and has one publish job that requires both.
-- Manual artifact-only run `50095475403` succeeded with `fashyy-android` and
-  `fashyy-windows` artifacts. The publish job is skipped because the run is not
-  on a `v*` tag.
+- Manual artifact-only run `50104037101` succeeded with `fashyy-android` and
+  `fashyy-windows` artifacts after the playback change. The publish job is
+  skipped because the run is not on a `v*` tag.
 - `v0.1.0` was published with a signed Android APK, the Windows x64 zip, and
   `SHA256SUMS.txt`: <https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.0>.
   The APK was built locally with the generated release keystore because the
   integration token cannot write repository secrets; the Windows zip came from
   Windows CI run `50102328012`.
-- The tag-triggered `release.yml` publish path remains unverified until the four
+- The tag-triggered run `50103396809` reached `version` and `windows`, then the
+  Android job failed fast with `Missing repository secrets: ...` and `publish`
+  was skipped. The tag-triggered publish path remains unverified until the four
   signing secrets are pasted into GitHub. It must produce the same three assets
   from one tag run.
 
