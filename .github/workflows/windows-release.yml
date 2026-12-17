@@ -1,0 +1,103 @@
+name: windows-release
+
+# The Windows client is v1.1 and does not exist in this repository yet.
+# This workflow is ready for apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj
+# and deliberately fails fast while that project is missing, rather than
+# publishing a misleading placeholder executable.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fashyy-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Locate Windows project
+        shell: pwsh
+        run: |
+          $project = "apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj"
+          if (-not (Test-Path $project)) {
+            $found = Get-ChildItem -Path "apps/desktop" -Recurse -Filter "*.csproj" -File -ErrorAction SilentlyContinue |
+              Select-Object -First 1
+            if ($found) {
+              $project = $found.FullName
+            } else {
+              throw "No Windows project found. The Windows client is v1.1 and has not been created. Add apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj before running this workflow."
+            }
+          }
+          "PROJECT=$project" >> $env:GITHUB_ENV
+
+      - name: Derive version from tag
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -ne "tag" -or $env:GITHUB_REF_NAME -notmatch "^v") {
+            throw "This workflow must run from a v* tag."
+          }
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "Tag must look like v1.2.3."
+          }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Publish Windows x64 build
+        shell: pwsh
+        run: |
+          dotnet publish $env:PROJECT `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Platform=x64 `
+            -p:WindowsPackageType=None `
+            -p:WindowsAppSDKSelfContained=true `
+            -o publish
+          if (-not (Get-ChildItem -Path publish -Filter "*.exe" -File -Recurse -ErrorAction SilentlyContinue)) {
+            throw "dotnet publish produced no .exe under publish/."
+          }
+
+      - name: Package Windows release asset
+        shell: pwsh
+        run: |
+          $zip = "Fashyy-Windows-x64.zip"
+          Compress-Archive -Path "publish/*" -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zip" | Set-Content "$zip.sha256" -NoNewline
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fashyy-windows-${{ github.ref_name }}
+          path: |
+            Fashyy-Windows-x64.zip
+            Fashyy-Windows-x64.zip.sha256
+          if-no-files-found: error
+
+      - name: Publish Windows release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Fashyy ${{ github.ref_name }}
+          files: |
+            Fashyy-Windows-x64.zip
+            Fashyy-Windows-x64.zip.sha256
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

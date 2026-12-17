@@ -132,6 +132,34 @@ texture the mirror reads, deletion, and optionally the analyzer. It exits
 non-zero when something fails, so it can gate a release. Its output is also the
 evidence that a deployment works, which is worth keeping for the report.
 
+## Releases
+
+Tagging a commit with `v*` runs the release workflows and attaches the built
+artifacts to the GitHub Release:
+
+| Workflow | Artifact |
+| --- | --- |
+| `android-release.yml` | `Fashyy-<version>.apk` + `Fashyy-<version>.apk.sha256` |
+| `windows-release.yml` | `Fashyy-Windows-x64.zip` + `Fashyy-Windows-x64.zip.sha256` |
+
+The Android job builds `apps/android-m0-spike` with the tag version, requires a
+signed APK, and fails if the APK is unsigned. Configure these repository
+secrets before tagging:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+The Windows job expects the v1.1 project at
+`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. That project has not been
+created yet, so the job fails fast with a clear message rather than publishing a
+placeholder executable. It publishes an unpackaged, self-contained `win-x64`
+build and zips it as `Fashyy-Windows-x64.zip`.
+
+The Android release version comes from the tag (`v1.2.3` becomes `1.2.3`);
+`versionCode` comes from the GitHub run number.
+
 ## Known constraints
 
 - SQLite with one process. Multiple workers would each hold their own file and

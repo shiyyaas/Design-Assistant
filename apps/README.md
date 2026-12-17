@@ -50,6 +50,16 @@ The Android spike is a real Gradle project. It exists to answer the M0 gate, not
 to become the v1 app. Keep its measurement code and delete the rest when the
 gate is decided.
 
+### Release workflows
+
+Tagging `v*` publishes the Android APK and, once the v1.1 project exists, the
+Windows zip. See [Deployment](../docs/DEPLOYMENT.md#releases) for the required
+signing secrets and artifact names.
+
+The Windows workflow expects
+`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`; it fails fast until that
+project is created.
+
 ### Android M0 spike
 
 Open [`android-m0-spike/README.md`](android-m0-spike/README.md) for build,

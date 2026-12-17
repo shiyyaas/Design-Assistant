@@ -36,6 +36,28 @@ force a fresh download.
 
 `local.properties` is generated locally and is not committed.
 
+## Release build
+
+Tagging `v*` runs `.github/workflows/android-release.yml`, which builds
+`assembleRelease`, verifies the signature with `apksigner`, and attaches
+`Fashyy-<version>.apk` plus its SHA-256 to the GitHub Release. The workflow
+requires `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`; it fails if the APK is unsigned.
+
+For a local signed build, set the same values as environment variables
+(`ANDROID_KEYSTORE_PATH` instead of the base64 secret):
+
+```sh
+export ANDROID_KEYSTORE_PATH=/path/to/release.jks
+export ANDROID_KEYSTORE_PASSWORD=...
+export ANDROID_KEY_ALIAS=...
+export ANDROID_KEY_PASSWORD=...
+./gradlew :app:assembleRelease -PversionName=0.1.0 -PversionCode=1
+```
+
+Without the signing variables, `assembleRelease` produces an unsigned APK that
+is not suitable for release.
+
 ## Run
 
 1. Grant the camera permission.
