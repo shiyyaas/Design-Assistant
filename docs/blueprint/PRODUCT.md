@@ -351,6 +351,8 @@ Never silently freeze the last pose. The camera image must keep moving.
 
 **Layout.** Video at the top; timeline with event chips; observation panel below. Tapping a chip seeks and highlights the row. **Replay** loops the event. **Mark unseen** records that the evidence is insufficient.
 
+**Implemented in v0.1.0.** Both clients play the stored clip and seek to a flagged moment. The custom playhead, **Replay**, and **Mark unseen** are still design targets.
+
 **Rules.**
 
 - No score, no grade, no percentage confidence.

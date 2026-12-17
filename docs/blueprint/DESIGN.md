@@ -414,6 +414,11 @@ Modal flows
 - **Abstained** replaces the timeline with an inline card: reason, what was visible, and a tip. Valid upper-body observations remain below.
 - **Empty/error** states are explicit; no blank player.
 
+**Implementation note.** Android uses Media3 ExoPlayer and Windows uses
+`MediaPlayerElement` to play the stored clip. Event chips or buttons seek to the
+event start. A custom-drawn playhead, **Replay**, and **Mark unseen** remain
+design targets.
+
 ### 4.5.12 Settings
 
 - **Privacy.** "Camera frames stay on this device." "Wardrobe photos and runway clips are uploaded to your Fashyy service."

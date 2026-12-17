@@ -33,3 +33,5 @@ This folder is the single source of truth for what Fashyy v1 is, how it looks, a
 - [Current API contract](../API-CONTRACT.md)
 - [Existing design system](../../Design.md)
 - [Deployment](../DEPLOYMENT.md)
+- [Release signing](../SIGNING.md)
+- [Release checklist](../RELEASE-CHECKLIST.md)

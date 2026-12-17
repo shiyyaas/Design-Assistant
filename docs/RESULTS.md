@@ -146,12 +146,23 @@ fitting and should be said out loud.
 | DTW with ragged lengths | aligns, 90 steps |
 | DTW with all-missing features | refused, returns null |
 
+## Release v0.1.0
+
+| Asset | SHA-256 |
+| --- | --- |
+| `Fashyy-0.1.0.apk` | `f41d6675864e66db7406bfec112d93dc26ef5c7a60cfda5b87174edeffaae786` |
+| `Fashyy-Windows-x64.zip` | `dd023c3190f02cb1992076d945e7c9b2913624205fb06c2b83bef3783b032485` |
+
+The APK is signed and passes `apksigner verify`. The release is
+<https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.0>. Device and
+laptop checks are tracked in [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
+
 ## Test suite
 
-24 tests, all passing. They cover upload validation, anchor geometry, runway
-feature geometry, storage and filtering, deletion, erasure, the fixture contract,
-and the error envelope. The numerical checks above were run ad hoc and are not
-part of the suite.
+39 backend tests, 17 Windows core tests, and the Android unit tests all pass.
+They cover upload validation, anchor geometry, runway feature geometry, storage
+and filtering, deletion, erasure, the fixture contract, and the error envelope.
+The numerical checks above were run ad hoc and are not part of the suite.
 
 ## Not measured
 
