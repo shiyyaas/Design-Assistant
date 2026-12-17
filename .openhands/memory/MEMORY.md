@@ -39,8 +39,13 @@ its old cwd. Use `cd X; cmd &` or absolute paths.
 - Garment contract (`models.Garment`) is shared with the mirror and deliberately
   has no `original_path`; the original is at `/garments/{id}/original`.
 - Runway clients in both apps upload to `/runway/analyze`, render abstention,
-  summary, events, and Unseen, and delete runs. Timeline seeking and playback
-  are still missing.
+  summary, events, and Unseen, and delete runs. Both play the stored clip and
+  seek to event timestamps: Android uses Media3 ExoPlayer with a bearer header;
+  Windows downloads to a temp file and uses `MediaPlayerElement`.
+- `v0.1.0` release assets exist (signed APK, Windows zip, checksums). The
+  tag-triggered `release.yml` still fails on the four Android signing secrets;
+  the integration tokens cannot write repository secrets (HTTP 403). Locally
+  generated values are in gitignored `.signing/secrets.env`; alias `fashyy`.
 - Thresholds that are provisional are named as such in code:
   `category.MIN_CONFIDENCE`, `runway.analyze.THRESHOLDS`.
 - M0 Android spike: `apps/android-m0-spike/`. Build with
