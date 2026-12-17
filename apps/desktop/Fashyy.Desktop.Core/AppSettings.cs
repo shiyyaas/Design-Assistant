@@ -24,6 +24,13 @@ public sealed record AppSettings(Uri ApiBaseUrl, string? ApiToken)
                 nameof(apiUrl));
         }
 
+        if (uri.Scheme == Uri.UriSchemeHttp && !uri.IsLoopback)
+        {
+            throw new ArgumentException(
+                $"{ApiUrlVariable} must use HTTPS unless it points at this machine.",
+                nameof(apiUrl));
+        }
+
         var normalized = new Uri(uri.ToString().TrimEnd('/') + "/", UriKind.Absolute);
         var token = string.IsNullOrWhiteSpace(apiToken) ? null : apiToken.Trim();
         return new AppSettings(normalized, token);

@@ -37,6 +37,13 @@ public sealed class AppSettingsTests
     {
         Assert.Throws<ArgumentException>(() => AppSettings.FromValues(url, null));
     }
+
+    [Fact]
+    public void Rejects_plain_http_for_remote_hosts()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            AppSettings.FromValues("http://example.test", null));
+    }
 }
 
 public sealed class ApiClientTests

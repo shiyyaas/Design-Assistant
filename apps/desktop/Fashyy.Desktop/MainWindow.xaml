@@ -4,103 +4,246 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Fashyy">
     <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
-        <Grid Margin="32">
+        <Grid Margin="28">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <StackPanel Spacing="4">
-                <TextBlock Text="Fashyy" Style="{StaticResource TitleTextBlockStyle}" />
-                <TextBlock
-                    Text="Wardrobe and runway companion"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Opacity="0.7" />
-            </StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Fashyy" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock
+                        Text="Wardrobe"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Opacity="0.7" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        Text="Service"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBox
+                        x:Name="ApiUrlBox"
+                        Width="230"
+                        PlaceholderText="http://127.0.0.1:8000" />
+                    <PasswordBox
+                        x:Name="TokenBox"
+                        Width="170"
+                        PlaceholderText="Bearer token" />
+                    <Button
+                        x:Name="CheckButton"
+                        Content="Connect"
+                        Click="CheckConnection_Click" />
+                    <TextBlock
+                        x:Name="ConnectionText"
+                        VerticalAlignment="Center"
+                        Opacity="0.7"
+                        Text="Not connected" />
+                </StackPanel>
+            </Grid>
 
-            <Grid Grid.Row="1" Margin="0,28,0,0">
+            <Grid Grid.Row="1" Margin="0,24,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox
+                    x:Name="SearchBox"
+                    PlaceholderText="Search by category or id"
+                    TextChanged="SearchBox_TextChanged" />
+                <ComboBox
+                    x:Name="FilterCategoryBox"
+                    Grid.Column="1"
+                    Width="150"
+                    Margin="8,0,0,0"
+                    SelectionChanged="FilterCategory_Changed" />
+                <ComboBox
+                    x:Name="ModeBox"
+                    Grid.Column="2"
+                    Width="130"
+                    Margin="8,0,0,0" />
+                <Button
+                    x:Name="RefreshButton"
+                    Grid.Column="3"
+                    Margin="8,0,0,0"
+                    Content="Refresh"
+                    Click="Refresh_Click" />
+                <Button
+                    x:Name="AddButton"
+                    Grid.Column="4"
+                    Margin="8,0,0,0"
+                    Content="Add garment"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="AddGarment_Click" />
+                <ProgressRing
+                    x:Name="BusyRing"
+                    Grid.Column="5"
+                    Width="28"
+                    Height="28"
+                    Margin="12,0,0,0"
+                    IsActive="False" />
+            </Grid>
+
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="24" />
-                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="380" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Spacing="12">
-                    <TextBlock Text="Service" Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <TextBlock Text="API base URL" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    <TextBox
-                        x:Name="ApiUrlBox"
-                        PlaceholderText="http://127.0.0.1:8000" />
-                    <TextBlock Text="Bearer token (optional)" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                    <PasswordBox
-                        x:Name="TokenBox"
-                        PlaceholderText="Leave empty for a local service" />
-                    <Button
-                        x:Name="CheckButton"
-                        Content="Check connection"
-                        Click="CheckConnection_Click" />
+                <Grid>
+                    <GridView
+                        x:Name="GarmentGrid"
+                        IsItemClickEnabled="True"
+                        ItemClick="GarmentGrid_ItemClick"
+                        SelectionMode="Single">
+                        <GridView.ItemTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Width="176"
+                                    Height="214"
+                                    Margin="0,0,12,12"
+                                    Padding="8"
+                                    CornerRadius="10"
+                                    BorderThickness="1"
+                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                    <StackPanel Spacing="6">
+                                        <Image
+                                            Width="158"
+                                            Height="150"
+                                            Stretch="Uniform"
+                                            Source="{Binding Image}" />
+                                        <TextBlock
+                                            Text="{Binding Title}"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Text="{Binding Subtitle}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Opacity="0.7"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </GridView.ItemTemplate>
+                    </GridView>
                     <TextBlock
-                        Text="Set FASHYY_API_BASE_URL and FASHYY_API_TOKEN to prefill these fields."
+                        x:Name="EmptyText"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Text="No garments yet. Add one to start the wardrobe."
                         TextWrapping="Wrap"
-                        Opacity="0.7" />
-                </StackPanel>
+                        Opacity="0.7"
+                        Visibility="Collapsed" />
+                </Grid>
 
                 <Border
+                    x:Name="DetailPanel"
                     Grid.Column="2"
                     Padding="20"
-                    CornerRadius="8"
+                    CornerRadius="10"
                     BorderThickness="1"
                     BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Connection" Style="{StaticResource SubtitleTextBlockStyle}" />
-                        <TextBlock
-                            x:Name="StatusText"
-                            Text="Not checked"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Visibility="Collapsed">
+                    <ScrollViewer>
+                        <StackPanel Spacing="10">
+                            <TextBlock
+                                x:Name="DetailTitle"
+                                Style="{StaticResource SubtitleTextBlockStyle}" />
+                            <TextBlock
+                                x:Name="DetailId"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Opacity="0.6"
+                                TextWrapping="Wrap" />
+                            <Image
+                                x:Name="DetailImage"
+                                Height="220"
+                                Stretch="Uniform" />
+                            <TextBlock Text="Category" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ComboBox x:Name="CategoryBox" HorizontalAlignment="Stretch" />
+                            <Button
+                                x:Name="SaveCategoryButton"
+                                Content="Save category"
+                                Click="SaveCategory_Click" />
+                            <TextBlock
+                                Text="Anchors (normalised 0–1)"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Margin="0,8,0,0" />
+                            <Grid ColumnSpacing="8" RowSpacing="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="70" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Shoulder left" VerticalAlignment="Center" />
+                                <TextBox x:Name="AnchorShoulderLeftX" Grid.Column="1" PlaceholderText="x" />
+                                <TextBox x:Name="AnchorShoulderLeftY" Grid.Column="2" PlaceholderText="y" />
+                                <TextBlock Grid.Row="1" Text="Shoulder right" VerticalAlignment="Center" />
+                                <TextBox x:Name="AnchorShoulderRightX" Grid.Row="1" Grid.Column="1" PlaceholderText="x" />
+                                <TextBox x:Name="AnchorShoulderRightY" Grid.Row="1" Grid.Column="2" PlaceholderText="y" />
+                                <TextBlock Grid.Row="2" Text="Waist left" VerticalAlignment="Center" />
+                                <TextBox x:Name="AnchorWaistLeftX" Grid.Row="2" Grid.Column="1" PlaceholderText="x" />
+                                <TextBox x:Name="AnchorWaistLeftY" Grid.Row="2" Grid.Column="2" PlaceholderText="y" />
+                                <TextBlock Grid.Row="3" Text="Waist right" VerticalAlignment="Center" />
+                                <TextBox x:Name="AnchorWaistRightX" Grid.Row="3" Grid.Column="1" PlaceholderText="x" />
+                                <TextBox x:Name="AnchorWaistRightY" Grid.Row="3" Grid.Column="2" PlaceholderText="y" />
+                                <TextBlock Grid.Row="4" Text="Hem left" VerticalAlignment="Center" />
+                                <TextBox x:Name="AnchorHemLeftX" Grid.Row="4" Grid.Column="1" PlaceholderText="x" />
+                                <TextBox x:Name="AnchorHemLeftY" Grid.Row="4" Grid.Column="2" PlaceholderText="y" />
+                                <TextBlock Grid.Row="5" Text="Hem right" VerticalAlignment="Center" />
+                                <TextBox x:Name="AnchorHemRightX" Grid.Row="5" Grid.Column="1" PlaceholderText="x" />
+                                <TextBox x:Name="AnchorHemRightY" Grid.Row="5" Grid.Column="2" PlaceholderText="y" />
+                            </Grid>
+                            <Button
+                                x:Name="SaveAnchorsButton"
+                                Content="Save anchors"
+                                Click="SaveAnchors_Click" />
+                            <Button
+                                x:Name="DeleteButton"
+                                Content="Delete garment"
+                                Margin="0,8,0,0"
+                                Click="DeleteGarment_Click" />
+                            <TextBlock
+                                x:Name="DetailStatus"
+                                TextWrapping="Wrap"
+                                Opacity="0.75" />
+                        </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </Grid>
 
-            <Grid Grid.Row="2" Margin="0,28,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <Border
-                    Padding="20"
-                    CornerRadius="8"
-                    BorderThickness="1"
-                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="Wardrobe" Style="{StaticResource SubtitleTextBlockStyle}" />
-                        <TextBlock
-                            Text="Garments and anchors arrive in Step 6."
-                            TextWrapping="Wrap"
-                            Opacity="0.7" />
-                    </StackPanel>
-                </Border>
-
-                <Border
-                    Grid.Column="2"
-                    Padding="20"
-                    CornerRadius="8"
-                    BorderThickness="1"
-                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="Runway" Style="{StaticResource SubtitleTextBlockStyle}" />
-                        <TextBlock
-                            Text="Clip review arrives in Step 10."
-                            TextWrapping="Wrap"
-                            Opacity="0.7" />
-                    </StackPanel>
-                </Border>
-            </Grid>
+            <TextBlock
+                x:Name="StatusText"
+                Grid.Row="3"
+                Margin="0,16,0,0"
+                Text="Ready"
+                TextWrapping="Wrap"
+                Opacity="0.7" />
         </Grid>
     </Grid>
 </Window>
