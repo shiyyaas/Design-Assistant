@@ -27,6 +27,9 @@ jobs:
           printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${keystore}"
           echo "keystore_bytes=$(stat -c%s "${keystore}")"
           echo "keystore_sha256=$(sha256sum "${keystore}" | cut -d' ' -f1)"
+          echo "store_password_length=${#ANDROID_KEYSTORE_PASSWORD}"
+          echo "key_password_length=${#ANDROID_KEY_PASSWORD}"
+          echo "alias_length=${#ANDROID_KEY_ALIAS}"
           if keytool -list -keystore "${keystore}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" >/dev/null 2>&1; then
             echo "store_password=OK"
           else
