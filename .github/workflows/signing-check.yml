@@ -1,0 +1,41 @@
+name: signing-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Inspect keystore without printing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          keystore="${RUNNER_TEMP}/release.jks"
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 --decode > "${keystore}"
+          echo "keystore_bytes=$(stat -c%s "${keystore}")"
+          echo "keystore_sha256=$(sha256sum "${keystore}" | cut -d' ' -f1)"
+          if keytool -list -keystore "${keystore}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" -alias "${ANDROID_KEY_ALIAS}" >/dev/null 2>&1; then
+            echo "store_password_and_alias=OK"
+          else
+            echo "store_password_and_alias=FAILED"
+          fi
+          if keytool -certreq -alias "${ANDROID_KEY_ALIAS}" -keystore "${keystore}" \
+              -storepass "${ANDROID_KEYSTORE_PASSWORD}" -keypass "${ANDROID_KEY_PASSWORD}" \
+              >/dev/null 2>&1; then
+            echo "key_password=OK"
+          else
+            echo "key_password=FAILED"
+          fi
