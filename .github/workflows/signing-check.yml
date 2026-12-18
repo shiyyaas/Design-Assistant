@@ -32,6 +32,11 @@ jobs:
           else
             echo "store_password=FAILED"
           fi
+          if keytool -list -keystore "${keystore}" -storepass "${ANDROID_KEY_PASSWORD}" >/dev/null 2>&1; then
+            echo "store_password_matches_key_password=YES"
+          else
+            echo "store_password_matches_key_password=NO"
+          fi
           if keytool -list -keystore "${keystore}" -storepass "${ANDROID_KEYSTORE_PASSWORD}" -alias "${ANDROID_KEY_ALIAS}" >/dev/null 2>&1; then
             echo "alias=OK"
           else
