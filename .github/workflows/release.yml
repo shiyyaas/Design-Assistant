@@ -90,6 +90,11 @@ jobs:
           mkdir -p dist
 
           if [[ "${IS_RELEASE}" == "true" ]]; then
+            export ANDROID_KEYSTORE_BASE64="$(printf '%s' "${ANDROID_KEYSTORE_BASE64}" | tr -d '[:space:]')"
+            export ANDROID_KEYSTORE_PASSWORD="$(printf '%s' "${ANDROID_KEYSTORE_PASSWORD}" | tr -d '[:space:]')"
+            export ANDROID_KEY_ALIAS="$(printf '%s' "${ANDROID_KEY_ALIAS}" | tr -d '[:space:]')"
+            export ANDROID_KEY_PASSWORD="$(printf '%s' "${ANDROID_KEY_PASSWORD}" | tr -d '[:space:]')"
+
             missing=()
             [[ -n "${ANDROID_KEYSTORE_BASE64}" ]] || missing+=("ANDROID_KEYSTORE_BASE64")
             [[ -n "${ANDROID_KEYSTORE_PASSWORD}" ]] || missing+=("ANDROID_KEYSTORE_PASSWORD")
