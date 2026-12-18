@@ -44,18 +44,25 @@ export ANDROID_KEYSTORE_PASSWORD=...
 export ANDROID_KEY_ALIAS=fashyy
 export ANDROID_KEY_PASSWORD=...
 cd apps/android
-./gradlew :app:assembleRelease -PversionName=0.1.0 -PversionCode=1
+./gradlew :app:assembleRelease -PversionName=0.1.2 -PversionCode=2
 apksigner verify --verbose app/build/outputs/apk/release/app-release.apk
 ```
 
 ## Current state
 
-The integration token available in this workspace cannot write repository
-secrets (`HTTP 403`). A release keystore and the four values were generated
-locally for the `v0.1.0` build, and that APK is in the release. The tag-triggered
-run `50103396809` failed with `Missing repository secrets` because GitHub did
-not receive the values. The generated values are in `.signing/secrets.env`
-(gitignored, mode 600). Paste them before the next `v*` tag:
+The four secrets are configured. Tag run `50228259850` built, signed, verified,
+and published `v0.1.2` from one tag. The publish job reported
+`apksigner verify` passing with one v2 signer.
+
+The GitHub secret editor can retain a trailing newline. `release.yml` strips
+whitespace from all four values before decoding and signing, so `v0.1.1` failed
+with `Keystore was tampered with, or password was incorrect` even though the
+keystore itself was correct. The fix is in the workflow; re-pasting is no
+longer required.
+
+The generated values remain in `.signing/secrets.env` (gitignored, mode 600).
+Keep the keystore and both passwords: future APKs must use the same key to
+update an installed copy. If the secrets are ever lost, re-set them with:
 
 ```bash
 set -a

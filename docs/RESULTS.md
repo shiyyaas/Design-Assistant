@@ -146,15 +146,16 @@ fitting and should be said out loud.
 | DTW with ragged lengths | aligns, 90 steps |
 | DTW with all-missing features | refused, returns null |
 
-## Release v0.1.0
+## Release v0.1.2
 
 | Asset | SHA-256 |
 | --- | --- |
-| `Fashyy-0.1.0.apk` | `f41d6675864e66db7406bfec112d93dc26ef5c7a60cfda5b87174edeffaae786` |
-| `Fashyy-Windows-x64.zip` | `dd023c3190f02cb1992076d945e7c9b2913624205fb06c2b83bef3783b032485` |
+| `Fashyy-0.1.2.apk` | `4ba53ee6daf27742814412117a058c137cf3d60e7fc537379ead97cf60aaf5a7` |
+| `Fashyy-Windows-x64.zip` | `161a4b5721dbde766f662cc1e40cd92976f4da5e11fad16a8f72220d82e19726` |
 
-The APK is signed and passes `apksigner verify`. The release is
-<https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.0>. Device and
+Tag run `50228259850` built both clients, verified the APK signature and both
+hashes, and published
+<https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.2>. Device and
 laptop checks are tracked in [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md).
 
 ## Test suite

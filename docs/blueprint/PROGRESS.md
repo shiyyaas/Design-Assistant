@@ -8,7 +8,7 @@ tested, and linked here.
 | --- | --- | --- |
 | 1. Baseline and contract freeze | Done | [BASELINE.md](BASELINE.md); backend `39 passed` |
 | 2. Windows walking skeleton | Done | `apps/desktop/`; core tests `17 passed`; Windows CI run `50102328012` publishes, smoke-tests, and zips the WinUI app |
-| 3. Dual-platform release walking skeleton | In verification | `.github/workflows/release.yml`; artifact-only run `50095475403` and the signed `v0.1.0` release both contain Android and Windows assets; the tag-triggered workflow still needs repository signing secrets |
+| 3. Dual-platform release walking skeleton | Done | `.github/workflows/release.yml`; tag run `50228259850` published signed `v0.1.2` APK, Windows x64 zip, and checksums from one tag |
 | 4. Backend contract hardening | Done | `docs/API-CONTRACT.md`; backend `39 passed`; pagination, Looks, runway status/delete, tombstones, cleanup queue, and seven-day retention |
 | 5. Android production shell and wardrobe | In verification | `apps/android/`; Android CI run `50102327963` builds and tests the debug APK; install on both phones is pending |
 | 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `50102328012` builds the wardrobe; interactive checks on the target laptop are pending |
@@ -63,16 +63,15 @@ tested, and linked here.
 - Manual artifact-only run `50104037101` succeeded with `fashyy-android` and
   `fashyy-windows` artifacts after the playback change. The publish job is
   skipped because the run is not on a `v*` tag.
-- `v0.1.0` was published with a signed Android APK, the Windows x64 zip, and
-  `SHA256SUMS.txt`: <https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.0>.
-  The APK was built locally with the generated release keystore because the
-  integration token cannot write repository secrets; the Windows zip came from
-  Windows CI run `50102328012`.
-- The tag-triggered run `50103396809` reached `version` and `windows`, then the
-  Android job failed fast with `Missing repository secrets: ...` and `publish`
-  was skipped. The tag-triggered publish path remains unverified until the four
-  signing secrets are pasted into GitHub. It must produce the same three assets
-  from one tag run.
+- The first downloadable test build, `v0.1.0`, was assembled from a locally
+  signed APK and the Windows CI artifact because the integration token could not
+  write repository secrets.
+- The signing secrets are now configured. Tag run `50228259850` built both
+  clients, verified the APK signature and both hashes, and published
+  <https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.2> from one tag.
+- The earlier tag run `50103396809` failed on missing secrets, and `v0.1.1`
+  failed because the secret UI retained a trailing newline. `release.yml` now
+  strips whitespace from all four signing values before decoding and signing.
 
 ## Step 5 evidence
 
@@ -118,14 +117,14 @@ The four repository secrets are documented in
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-The current integration token receives `HTTP 403` from the repository-secrets
-API. The `v0.1.0` APK is signed and `apksigner verify` passes, but the secrets
-still need to be pasted into **Settings → Secrets and variables → Actions** so
-a future `v*` tag can sign its own APK in `release.yml`.
+They are configured. Tag run `50228259850` signed and published the `v0.1.2`
+APK; `apksigner verify` passed in the publish job. The workflow strips
+whitespace from the values, so a trailing newline from the GitHub secret editor
+no longer breaks signing.
 
 ## Manual verification
 
-After downloading `Fashyy-0.1.0.apk` and `Fashyy-Windows-x64.zip` from the
+After downloading `Fashyy-0.1.2.apk` and `Fashyy-Windows-x64.zip` from the
 release, follow [`docs/RELEASE-CHECKLIST.md`](../RELEASE-CHECKLIST.md). The
 short version:
 
