@@ -42,10 +42,14 @@ its old cwd. Use `cd X; cmd &` or absolute paths.
   summary, events, and Unseen, and delete runs. Both play the stored clip and
   seek to event timestamps: Android uses Media3 ExoPlayer with a bearer header;
   Windows downloads to a temp file and uses `MediaPlayerElement`.
-- `v0.1.0` release assets exist (signed APK, Windows zip, checksums). The
-  tag-triggered `release.yml` still fails on the four Android signing secrets;
-  the integration tokens cannot write repository secrets (HTTP 403). Locally
-  generated values are in gitignored `.signing/secrets.env`; alias `fashyy`.
+- `v0.1.2` is the first successful tag-triggered release: one tag built the
+  signed APK, Windows zip, and checksums. The four signing secrets are set.
+  GitHub's secret editor can retain a trailing newline; `release.yml` strips
+  whitespace from all four values before signing. Locally generated values are
+  in gitignored `.signing/secrets.env`; alias `fashyy`.
+- Android release builds reject plain HTTP outside localhost. For a USB phone,
+  use `adb reverse tcp:8000 tcp:8000` and `http://127.0.0.1:8000`; otherwise
+  use an HTTPS service URL.
 - Thresholds that are provisional are named as such in code:
   `category.MIN_CONFIDENCE`, `runway.analyze.THRESHOLDS`.
 - M0 Android spike: `apps/android-m0-spike/`. Build with
