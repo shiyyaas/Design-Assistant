@@ -95,6 +95,29 @@ dotnet publish apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj `
 `publish/Fashyy.Desktop.exe` and its dependencies are the release payload. The
 release workflow packages them as `Fashyy-Windows-x64.zip`.
 
+### Build rule: `resources.pri` is mandatory
+
+An **unpackaged** WinUI 3 app resolves its XAML and resources through the app
+PRI index, `resources.pri`, next to the executable. If it is missing, the app
+starts and exits before `OnLaunched` without showing a window and without an
+error message. This is not a packaging-only concern; it applies to
+`WindowsPackageType=None`.
+
+Therefore in `Fashyy.Desktop.csproj`:
+
+- **Never** set `EnablePriGenTooling` or `EnableCoreMrtTooling` to `false`. Their
+  defaults (`true`) are what generate the PRI.
+- Keep `EnableMsixTooling` set to `true` and pin `ProjectPriFileName` to
+  `resources.pri`, so `dotnet publish` names and copies the file. Without this,
+  `dotnet publish` can produce the PRI in `bin` yet drop it from the publish
+  folder ([WindowsAppSDK#6720](https://github.com/microsoft/WindowsAppSDK/issues/6720)),
+  and the runtime will not find a file named after the assembly
+  ([#3718](https://github.com/microsoft/WindowsAppSDK/issues/3718)).
+
+`windows-ci.yml` and `release.yml` both fail the build if `resources.pri` is
+missing from the publish folder, and both require `--smoke-test` to print its
+configuration so a silent pre-`OnLaunched` exit turns the build red.
+
 ## Scope
 
 Wardrobe and runway upload/review are implemented, including playback and
