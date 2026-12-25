@@ -35,8 +35,9 @@ tested, and linked here.
   generation enabled (`EnablePriGenTooling` / `EnableCoreMrtTooling` unset) with
   `EnableMsixTooling=true` and `ProjectPriFileName=resources.pri`, plus a
   fallback copy-to-publish target. `windows-ci.yml` and `release.yml` fail if
-  `resources.pri` is missing or if `--smoke-test` prints nothing. Confirmation
-  is the next `windows-latest` run.
+  `resources.pri` is missing or if `--smoke-test` prints nothing. Confirmed by
+  release run `51803130468`: the Windows job passed `Verify executable and
+  resources.pri` and `Run app smoke test`, and `v0.1.3` published both artifacts.
 
 ## Step 9 evidence
 
@@ -129,9 +130,14 @@ APK; `apksigner verify` passed in the publish job. The workflow strips
 whitespace from the values, so a trailing newline from the GitHub secret editor
 no longer breaks signing.
 
+`v0.1.3` (commit `26c91e3`) is the Windows startup fix: the release run
+`51803130468` built a signed `Fashyy-0.1.3.apk`, a `Fashyy-Windows-x64.zip`
+whose Windows job passed the `resources.pri` and `--smoke-test` checks, and
+`SHA256SUMS.txt`.
+
 ## Manual verification
 
-After downloading `Fashyy-0.1.2.apk` and `Fashyy-Windows-x64.zip` from the
+After downloading `Fashyy-0.1.3.apk` and `Fashyy-Windows-x64.zip` from the
 release, follow [`docs/RELEASE-CHECKLIST.md`](../RELEASE-CHECKLIST.md). The
 short version:
 
