@@ -165,6 +165,13 @@ CI also runs the console smoke harness from
 `apps/desktop/Fashyy.Desktop.SmokeTest/` so configuration and `/healthz` checks
 work when the hosted runner cannot host the WinUI process.
 
+An unpackaged WinUI 3 build must ship `resources.pri` beside
+`Fashyy.Desktop.exe`; without it the app exits before showing a window. The
+Windows job therefore fails if `resources.pri` is absent from the publish
+folder, and it requires the `--smoke-test` run to print its configuration so a
+silent early exit cannot pass. See
+[`apps/desktop/README.md`](../apps/desktop/README.md#build-rule-resourcespri-is-mandatory).
+
 A manual `workflow_dispatch` run without a tag builds a debug APK and the
 Windows zip as workflow artifacts only. A tag run publishes both clients and
 `SHA256SUMS.txt` in one release. After downloading a release, use

@@ -180,6 +180,20 @@ jobs:
             throw "dotnet publish produced no Fashyy.Desktop.exe under publish/."
           }
 
+      - name: Verify executable and resources.pri
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path publish -Filter "Fashyy.Desktop.exe" -File -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if (-not $exe) {
+            throw "dotnet publish produced no Fashyy.Desktop.exe under publish/."
+          }
+          $pri = Join-Path $exe.DirectoryName "resources.pri"
+          if (-not (Test-Path $pri)) {
+            throw "Missing app resource index: $pri. Unpackaged WinUI 3 exits before showing a window without it. Do not disable EnablePriGenTooling/EnableCoreMrtTooling; keep EnableMsixTooling enabled."
+          }
+          Write-Host "Found $($exe.FullName) and $pri"
+
       - name: Run app smoke test
         shell: pwsh
         run: |
@@ -198,6 +212,14 @@ jobs:
           if ($process.ExitCode -ne 0) {
             throw "Fashyy.Desktop.exe --smoke-test exited with $($process.ExitCode)."
           }
+          $text = Get-Content $stdout -Raw -ErrorAction SilentlyContinue
+          if ([string]::IsNullOrWhiteSpace($text)) {
+            throw "Fashyy.Desktop.exe --smoke-test produced no stdout. It likely exited before OnLaunched (missing or unreadable resources.pri)."
+          }
+          if ($text -notmatch "API base URL:") {
+            throw "Fashyy.Desktop.exe --smoke-test did not reach the smoke harness. Output: $text"
+          }
+          Write-Host "Smoke test reached the harness and reported its configuration."
 
       - name: Package Windows zip
         shell: pwsh

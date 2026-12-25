@@ -30,6 +30,13 @@ tested, and linked here.
   `win-x64` app, runs the app smoke test, and uploads the Windows zip.
 - The console smoke harness exits 0 without a service and prints
   `Health: ok; database: ok` when `--check-api` points at the local backend.
+- Unpackaged WinUI 3 needs `resources.pri` beside `Fashyy.Desktop.exe` or it
+  exits before showing a window. `Fashyy.Desktop.csproj` now keeps PRI
+  generation enabled (`EnablePriGenTooling` / `EnableCoreMrtTooling` unset) with
+  `EnableMsixTooling=true` and `ProjectPriFileName=resources.pri`, plus a
+  fallback copy-to-publish target. `windows-ci.yml` and `release.yml` fail if
+  `resources.pri` is missing or if `--smoke-test` prints nothing. Confirmation
+  is the next `windows-latest` run.
 
 ## Step 9 evidence
 

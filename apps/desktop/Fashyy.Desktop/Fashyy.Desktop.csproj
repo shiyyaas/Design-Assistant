@@ -12,9 +12,16 @@
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-    <!-- The unpackaged build does not need Visual Studio's AppxPackage PRI tasks. -->
-    <EnablePriGenTooling>false</EnablePriGenTooling>
-    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
+    <!--
+      Unpackaged WinUI 3 apps resolve XAML and resources through the app PRI
+      index, resources.pri, next to the executable. Without it the process exits
+      before OnLaunched and no window appears, with no error. Keep PRI generation
+      enabled (EnablePriGenTooling and EnableCoreMrtTooling default to true) and
+      keep MSIX tooling on so the PRI is named resources.pri and wired into
+      dotnet publish. See microsoft/WindowsAppSDK#3718 and #6720.
+    -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <ProjectPriFileName>resources.pri</ProjectPriFileName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -27,5 +34,23 @@
   <ItemGroup>
     <ProjectReference Include="../Fashyy.Desktop.Core/Fashyy.Desktop.Core.csproj" />
   </ItemGroup>
+
+  <!--
+    WindowsAppSDK 1.7.x can generate the app PRI but omit it from dotnet publish
+    output on the unpackaged path (microsoft/WindowsAppSDK#6720). Copy it beside
+    the executable as resources.pri if the packaging targets did not already do
+    so. This target is inert once the SDK wires the copy itself.
+  -->
+  <Target Name="EnsureResourcesPriInPublish"
+          AfterTargets="Publish"
+          Condition="'$(WindowsPackageType)' == 'None' and '$(PublishDir)' != ''">
+    <ItemGroup>
+      <_FashyyProjectPri Include="$(ProjectPriFullPath)" Condition="Exists('$(ProjectPriFullPath)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_FashyyProjectPri)"
+          DestinationFiles="@(_FashyyProjectPri->'$(PublishDir)resources.pri')"
+          SkipUnchangedFiles="true"
+          Condition="'@(_FashyyProjectPri)' != '' and !Exists('$(PublishDir)resources.pri')" />
+  </Target>
 
 </Project>
