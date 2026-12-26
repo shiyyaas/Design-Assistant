@@ -56,6 +56,9 @@ the claim, not the whole document.
 | Deletion failure | A file-removal error leaves two files and a 404 on retry | Measured under injected fault | Temporary database, patched `Path.unlink` | Inline snippet | [STORAGE](wardrobe/STORAGE.md#finding-1--a-failed-deletion-can-leave-files-behind) |
 | Sync bookkeeping | Revision checks reject a stale edit and cleanup survives a reopen | Simulated | Local SQLite revision model | Inline snippet | [STORAGE](wardrobe/STORAGE.md#finding-2--stale-edits-and-cleanup-retries) |
 
+| 3D garment viewer approach | Template viewer versus reconstruction; interactive GLB renderers; unseen surfaces remain inferred | Source review | Vendor docs, reconstruction papers, repository contract | Source links and proposed G0–G3 | [GARMENT-3D](wardrobe/GARMENT-3D.md) |
+| Texture residency estimate | 1024² RGBA8 with mipmaps ~5.33 MiB; 2048² ~21.33 MiB, before renderer overhead | Arithmetic | Calculated from texture dimensions | Inline Python snippet | [GARMENT-3D](wardrobe/GARMENT-3D.md#6-resource-budget-arithmetic-not-device-measurements) |
+
 ## Runway
 
 | Artefact | What it supports | Kind | Run on / input | Reproduce | Reported in |
