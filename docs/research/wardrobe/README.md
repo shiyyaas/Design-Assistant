@@ -14,4 +14,6 @@
 | What completes a look while respecting a brief? | [06 · Outfit compatibility and personalisation](OUTFITS.md) | Compare manual selection, rules and learned ranking. |
 | How should offline edits and deletion work? | [07 · Local storage, sync and privacy](STORAGE.md) | Decide whether two-device editing is essential for launch. |
 
+| How can a user inspect a garment from multiple angles? | [08 · Interactive 3D garment viewer](GARMENT-3D.md) | Validate real rotatable UV templates, photo fidelity, unseen-surface disclosure and rendering on target devices before exploring AI reconstruction. |
+
 [Compare the 15 design screenshots](WARDROBE-APPS.md#design-references)
