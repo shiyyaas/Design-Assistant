@@ -2,7 +2,7 @@
 
 26 December 2026 · [Wardrobe research](README.md) · [Product blueprint](../../blueprint/PRODUCT.md)
 
-**Product decision.** Shiyas requested a new wardrobe feature: open an individual shirt, pair of trousers or other garment in an interactive 3D viewer, rotate it freely and inspect it from multiple angles. This study recommends a template-based first release, followed by a separately evaluated reconstruction mode. The viewer is not the live Mirror, an avatar, cloth simulation or a body-fitting tool.
+**New product requirement.** Add a wardrobe feature: open an individual shirt, pair of trousers or other garment in an interactive 3D viewer, rotate it freely and inspect it from multiple angles. This study recommends a template-based first release, followed by a separately evaluated reconstruction mode. The viewer is not the live Mirror, an avatar, cloth simulation or a body-fitting tool.
 
 **Evidence status.** This is a source review, repository contract inspection and a small arithmetic resource estimate. The device tests, garment fidelity tests and usability thresholds below are proposed, not completed. No 3D assets or model weights have been downloaded or evaluated for this study.
 
