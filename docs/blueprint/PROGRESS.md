@@ -13,7 +13,7 @@ tested, and linked here.
 | 4A. Operating-mode contracts and onboarding | In progress | [Decision accepted](OPERATING-MODES.md); Android onboarding and mode settings implemented |
 | 5A. Android native Local | Not started | Native Room/ORT/MediaPipe port and validation pending |
 | 6A. Windows managed Local | Not started | Bundled FastAPI/FFmpeg worker and clean-machine validation pending |
-| 5. Android production shell and wardrobe | In verification | `apps/android/`; Wardrobe and Looks implemented. Updated APK and physical validation pending |
+| 5. Android production shell and wardrobe | In verification | `apps/android/`; Wardrobe and Looks implemented. Android CI run 52149009016 uploaded the debug APK. Physical validation pending |
 | 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `50102328012` builds the wardrobe; interactive checks on the target laptop are pending |
 | 7. Android mirror measurement gate | Blocked | No current measured Android gate; available Vivo Y50/Y30 examples are not mandatory; expand the cohort |
 | 8. Android mirror alpha | Not started | Depends on Steps 5 and 7 |
@@ -33,7 +33,11 @@ The Android source includes **Wardrobe, Looks, Runway, Mirror and the interactiv
 
 Debug builds include sample garments and simulated model setup. Automated Local processing, live tracking, reconstruction and the Windows worker remain separate integration gates. Hosted photo replacement and server-side cancellation require API support.
 
-Structural checks covered XML, source references, fonts, photos and 3D routes. GitHub Actions handles compilation and APK packaging. **Physical launch, gestures and visual comparisons on the Vivo Y30 are pending**. Earlier CI results below apply to the previous implementation.
+Structural checks covered XML, source references, fonts, photos and 3D routes. [Android CI run 52149009016](https://github.com/shiyyaas/Design-Assistant/actions/runs/52149009016) passed the Gradle build and unit tests and uploaded the debug APK for e03e21f. **Physical launch, gestures and visual comparisons on the Vivo Y30 are pending**. Earlier CI results below apply to the previous implementation.
+
+## Windows frontend checkpoint
+
+The WinUI shell includes a collapsible sidebar, mode selection and connection testing, manual Local storage, Hosted wardrobe and Runway, saved-look browsing and repair, webcam selection and a fixed overlay preview. The interactive 3D demonstration uses procedural geometry. Windows CI and interactive checks are pending. Full Look Builder remains Android-only.
 
 ## Step 2 evidence
 

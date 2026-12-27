@@ -19,7 +19,7 @@ public sealed class ApiClient : IDisposable
     public ApiClient(AppSettings settings, HttpClient? httpClient = null)
     {
         Settings = settings;
-        _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        _http = httpClient ?? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(5) };
         _http.BaseAddress = settings.ApiBaseUrl;
         if (settings.ApiToken is { } token)
         {
@@ -222,6 +222,33 @@ public sealed class ApiClient : IDisposable
             .ConfigureAwait(false);
         await using var destination = File.Create(destinationPath);
         await source.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<Look>> GetLooksAsync(int offset = 0, CancellationToken ct = default)
+    {
+        using var response = await _http.GetAsync($"looks?limit=200&offset={offset}", ct);
+        return await ReadAsync<List<Look>>(response, ct);
+    }
+
+    public async Task<Look> SaveLookAsync(Look look, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Patch, $"looks/{Uri.EscapeDataString(look.Id)}")
+        {
+            Content = new StringContent(JsonSerializer.Serialize(new { look.Items }, JsonOptions), Encoding.UTF8, "application/json")
+        };
+        using var response = await _http.SendAsync(request, ct);
+        return await ReadAsync<Look>(response, ct);
+    }
+
+    public async Task<RunwayAnalysis> GetRunAsync(string id, CancellationToken ct)
+    {
+        using var response = await _http.GetAsync($"runway/{Uri.EscapeDataString(id)}", ct);
+        return await ReadAsync<RunwayAnalysis>(response, ct);
+    }
+
+    public async Task<byte[]> GetOriginalAsync(string id, CancellationToken ct)
+    {
+        return await _http.GetByteArrayAsync($"garments/{Uri.EscapeDataString(id)}/original", ct);
     }
 
     public void Dispose() => _http.Dispose();
