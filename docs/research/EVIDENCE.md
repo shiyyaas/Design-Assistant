@@ -88,3 +88,10 @@ report can name them rather than let a reader infer them.
   `backend/app/runway/analyze.py` are uncalibrated except for `lean` and `sway`.
 
 The backend suite currently contains 24 tests; all pass.
+
+## Local / hosted mode research
+
+| Artefact | What it supports | Kind | Run on / input | Reproduce | Reported in |
+| --- | --- | --- | --- | --- | --- |
+| Existing service and native client audit | Local PC/hosted API works as architectural baseline; standalone Android port and managed Windows service pending | Source review | Fashyy commit `68b552d`; upstream runtime docs | Inspect linked source and run E1–E7 | [LOCAL-HOSTED-MODES](shared/LOCAL-HOSTED-MODES.md) |
+| Frame storage calculation | Current 15 fps, 120 s frame materialization can retain 2.61 GiB landscape or 8.24 GiB portrait RGB bytes; not process memory measurement | Arithmetic | 1,800 RGB frames at 960×540 / 960×1706 | width × height × 3 × 1800 / 2^30 | [Runway portability risk](shared/LOCAL-HOSTED-MODES.md#runway--most-critical-portability-risk) |

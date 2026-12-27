@@ -6,3 +6,5 @@
 - [Problem evidence: wardrobe use, try-on trust and privacy](PROBLEM-EVIDENCE.md)
 - [Technical feasibility of the earlier browser design](TECHNICAL_FEASIBILITY.md)
 - [Sources and verification notes](REFERENCES.md)
+
+- [Local and hosted operating modes: feasibility research](LOCAL-HOSTED-MODES.md)
