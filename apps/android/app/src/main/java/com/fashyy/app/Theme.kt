@@ -42,7 +42,7 @@ fun FashyyTheme(theme: String, content: @Composable () -> Unit) {
         outline = Color.Black, secondary = Color.Black
     )
     val body = androidx.compose.ui.text.TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 21.sp)
-    MaterialTheme(colors, Typography(bodyMedium = body, bodyLarge = body, titleMedium = body.copy(
+    MaterialTheme(colorScheme = colors, typography = Typography(bodyMedium = body, bodyLarge = body, titleMedium = body.copy(
         fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 22.sp
     )), content = content)
 }
