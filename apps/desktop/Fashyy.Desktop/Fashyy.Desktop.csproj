@@ -27,6 +27,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="..\..\android\app\src\debug\res\drawable-nodpi\*.webp"
+             Condition="'$(Configuration)' == 'Debug'" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\android\app\src\main\res\font\inter_400.ttf" Link="Assets\inter.ttf" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\android\app\src\main\assets\inter_license.txt" Link="Assets\inter_license.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\android\app\src\main\res\font\jetbrains_400.ttf" Link="Assets\mono.ttf" CopyToOutputDirectory="PreserveNewest" />

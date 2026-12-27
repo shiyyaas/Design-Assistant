@@ -34,6 +34,31 @@ public sealed partial class MainWindow
         return image;
     }
 
+#if DEBUG
+    private void SeedSamples()
+    {
+        var items = new[] {
+            ("ivory", "Ivory Shirt", "tops"), ("blazer", "Black Blazer", "outerwear"),
+            ("trousers", "Tailored Trousers", "bottoms"), ("tee", "White Tee", "tops"),
+            ("sweater", "Tan Sweater", "tops"), ("loafers", "Loafers", "shoes"),
+            ("jeans", "Dark Jeans", "bottoms"), ("sage", "Sage Top", "tops"), ("dress", "Black Dress", "dresses")
+        };
+        foreach (var (id, name, category) in items)
+        {
+            if (File.Exists(FileFor(id, ".garment"))) continue;
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", id + ".webp"), FileFor(id, ".photo"), true);
+            File.WriteAllText(FileFor(id, ".name"), name);
+            var anchors = new GarmentAnchors(new(.3,.2), new(.7,.2), new(.34,.55), new(.66,.55), new(.3,.87), new(.7,.87));
+            SaveLocal(new Garment(id, category, "", anchors, id != "blazer"));
+        }
+        var look = new Look("casting", "Paris Casting", new List<LookItem> {
+            new("ivory", "top", true, null), new("trousers", "bottom", false, null), new("loafers", "shoes", false, null)
+        });
+        if (!File.Exists(FileFor(look.Id, ".look")))
+            File.WriteAllText(FileFor(look.Id, ".look"), System.Text.Json.JsonSerializer.Serialize(look));
+    }
+#endif
+
     private void Refresh()
     {
         Work(async ct =>
@@ -228,14 +253,48 @@ public sealed partial class MainWindow
     private void Edit(GarmentCard card, bool review)
     {
         Page(review ? "Import review" : "Edit garment", Detail);
-        Body.Children.Add(new Image { Source = card.Image, Height = 280 });
+        var image = new Image { Source = card.Image, Height = 280 };
+        var photo = new Border { Child = image, Background = white };
+        Body.Children.Add(photo);
+        var display = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        display.Children.Add(Button("Original", () => Work(async ct =>
+        {
+            image.Source = await Picture(api == null ? File.ReadAllBytes(FileFor(card.Id, ".photo"))
+                : await api.GetOriginalAsync(card.Id, ct));
+        })));
+        display.Children.Add(Button("Light", () => { photo.Background = white; image.Source = card.Image; }));
+        display.Children.Add(Button("Dark", () => { photo.Background = black; image.Source = card.Image; }));
+        Body.Children.Add(display);
+        if (!review && local)
+        {
+            Body.Children.Add(Button("Replace photo", () => Confirm("Replace original?", "This will reset all six anchors.", () => Work(async ct =>
+            {
+                var replacement = await Pick(false);
+                if (replacement == null) return;
+                if (new FileInfo(replacement.Path).Length > 20 * 1048576) throw new IOException("Choose a photo up to 20 MB.");
+                var source = await Picture(File.ReadAllBytes(replacement.Path));
+                ct.ThrowIfCancellationRequested();
+                var item = card.Garment with { Anchors = null, AnchorsVerified = false };
+                SaveLocal(item);
+                File.Copy(replacement.Path, FileFor(card.Id, ".photo"), true);
+                card.UpdateGarment(item);
+                card.Image = source;
+                image.Source = source;
+            }))));
+        }
         var name = new TextBox { Header = "Garment name", Text = NameOf(card) };
         var options = local ? GarmentCategories.All.Append("shoes").ToArray() : GarmentCategories.All;
         var categoryBox = new ComboBox { Header = "Category", ItemsSource = options, SelectedItem = card.Garment.Category };
         Body.Children.Add(name);
         Body.Children.Add(categoryBox);
         Body.Children.Add(Button("Edit anchors", () => Anchors(card)));
-        Body.Children.Add(Button("Save changes", () => Work(async ct =>
+        if (review) Body.Children.Add(Button("Retake / replace", () => Confirm("Discard import?", "Remove this garment and choose a new photo?", () => Work(async ct =>
+        {
+            await Remove(card, ct);
+            selected = null;
+            Import();
+        }))));
+        Body.Children.Add(Button(review ? "Save to wardrobe" : "Save changes", () => Work(async ct =>
         {
             if (string.IsNullOrWhiteSpace(name.Text)) throw new ArgumentException("Enter a garment name.");
             var item = card.Garment with { Category = (string)categoryBox.SelectedItem };
@@ -254,7 +313,32 @@ public sealed partial class MainWindow
         var points = new[] { a?.ShoulderLeft, a?.ShoulderRight, a?.WaistLeft, a?.WaistRight, a?.HemLeft, a?.HemRight };
         var labels = new[] { "Left shoulder", "Right shoulder", "Left waist", "Right waist", "Left hem", "Right hem" };
         var inputs = new List<(NumberBox X, NumberBox Y)>();
-        Body.Children.Add(new Image { Source = card.Image, Height = 300 });
+        var canvas = new Canvas { Height = 350, Background = new SolidColorBrush(Microsoft.UI.Colors.WhiteSmoke) };
+        var preview = new Image { Source = card.Image, Stretch = Stretch.Fill };
+        canvas.Children.Add(preview);
+        var markers = new List<Button>();
+        Body.Children.Add(canvas);
+        Body.Children.Add(Text("Drag a point or use the coordinate fields and arrow keys."));
+        void Layout()
+        {
+            double width = card.Image?.PixelWidth ?? 1;
+            double height = card.Image?.PixelHeight ?? 1;
+            if (width <= 0 || height <= 0 || canvas.ActualWidth <= 0) return;
+            var scale = Math.Min(canvas.ActualWidth / width, canvas.Height / height);
+            preview.Width = width * scale;
+            preview.Height = height * scale;
+            var left = (canvas.ActualWidth - preview.Width) / 2;
+            var top = (canvas.Height - preview.Height) / 2;
+            Canvas.SetLeft(preview, left);
+            Canvas.SetTop(preview, top);
+            for (int i = 0; i < markers.Count; i++)
+            {
+                if (!double.IsFinite(inputs[i].X.Value) || !double.IsFinite(inputs[i].Y.Value)) continue;
+                Canvas.SetLeft(markers[i], left + inputs[i].X.Value * preview.Width - 16);
+                Canvas.SetTop(markers[i], top + inputs[i].Y.Value * preview.Height - 16);
+            }
+        }
+        canvas.SizeChanged += (_, _) => Layout();
         for (int i = 0; i < points.Length; i++)
         {
             var pair = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
@@ -263,8 +347,35 @@ public sealed partial class MainWindow
             pair.Children.Add(x);
             pair.Children.Add(y);
             inputs.Add((x,y));
+            x.ValueChanged += (_, _) => Layout();
+            y.ValueChanged += (_, _) => Layout();
+            var marker = new Button { Width = 32, Height = 32, CornerRadius = new CornerRadius(16),
+                Background = black, BorderBrush = white, BorderThickness = new Thickness(2) };
+            AutomationProperties.SetName(marker, labels[i]);
+            marker.Click += (_, _) => x.Focus(FocusState.Programmatic);
+            marker.AddHandler(UIElement.PointerPressedEvent, new Microsoft.UI.Xaml.Input.PointerEventHandler((_, e) =>
+            {
+                marker.CapturePointer(e.Pointer);
+            }), true);
+            marker.PointerMoved += (_, e) =>
+            {
+                var point = e.GetCurrentPoint(canvas);
+                if (!point.IsInContact || preview.Width <= 0 || preview.Height <= 0) return;
+                x.Value = Math.Clamp((point.Position.X - Canvas.GetLeft(preview))/preview.Width, 0, 1);
+                y.Value = Math.Clamp((point.Position.Y - Canvas.GetTop(preview))/preview.Height, 0, 1);
+            };
+            markers.Add(marker);
+            canvas.Children.Add(marker);
             Body.Children.Add(pair);
         }
+        Body.Children.Add(Button("Reset", () =>
+        {
+            for (int i = 0; i < inputs.Count; i++)
+            {
+                inputs[i].X.Value = i % 2 == 0 ? .3 : .7;
+                inputs[i].Y.Value = .2 + (i / 2) * .35;
+            }
+        }));
         Body.Children.Add(Button("Save anchors", () => Work(async ct =>
         {
             var p = inputs.Select(v => new AnchorPoint(v.X.Value,v.Y.Value)).ToArray();

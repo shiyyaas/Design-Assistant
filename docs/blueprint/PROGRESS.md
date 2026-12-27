@@ -37,7 +37,7 @@ Structural checks covered XML, source references, fonts, photos and 3D routes. [
 
 ## Windows frontend checkpoint
 
-The WinUI shell includes a collapsible sidebar, mode selection and connection testing, manual Local storage, Hosted wardrobe and Runway, saved-look browsing and repair, webcam selection and a fixed overlay preview. The interactive 3D demonstration uses procedural geometry. Windows CI and interactive checks are pending. Full Look Builder remains Android-only.
+The WinUI shell includes a collapsible sidebar, mode selection and connection testing, manual Local storage, Hosted wardrobe and Runway, saved-look browsing and repair, webcam selection and a fixed overlay preview. The interactive 3D demonstration uses procedural geometry. [Windows CI run 52150038429](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150038429) passed the core tests, publish and smoke checks for 2053637. Interactive checks are pending. Full Look Builder remains Android-only.
 
 ## Step 2 evidence
 

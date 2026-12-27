@@ -40,9 +40,9 @@ class AppState(val context: Context, val scope: CoroutineScope, val store: Setti
     var selected by mutableStateOf<Garment?>(null)
     var query by mutableStateOf("")
     var category by mutableStateOf("All")
-    var filter by mutableStateOf(false)
     var draft by mutableStateOf<Look?>(null)
     var item by mutableStateOf<Garment?>(null)
+    var editName by mutableStateOf<String?>(null)
     var input by mutableStateOf<File?>(null)
     var capture by mutableStateOf("Flat-lay")
     var upload by mutableStateOf<UploadResult?>(null)
@@ -54,7 +54,6 @@ class AppState(val context: Context, val scope: CoroutineScope, val store: Setti
     var confirm by mutableStateOf<Confirmation?>(null)
     var job: Job? = null
     var revision by mutableIntStateOf(0)
-    val scroll = mutableMapOf<PageId, ScrollState>()
     val grid = androidx.compose.foundation.lazy.grid.LazyGridState()
     val mirrorGrid = androidx.compose.foundation.lazy.grid.LazyGridState()
     var mirrorSelection by mutableStateOf<Garment?>(null)
@@ -72,15 +71,16 @@ class AppState(val context: Context, val scope: CoroutineScope, val store: Setti
         selected = null
         mirrorSelection = null
         draft = null
+        editName = null
+        item = null
+        upload = null
         run = null
         input?.delete()
         input = null
         model = DemoConfig()
         query = ""
         category = "All"
-        filter = false
         error = null
-        scroll.clear()
         root(PageId.Clothes)
         refresh()
     }
@@ -91,10 +91,12 @@ class AppState(val context: Context, val scope: CoroutineScope, val store: Setti
         error = null
     }
     fun open(to: PageId) {
+        if (to == PageId.Edit || to == PageId.Confirm) editName = null
         if (page != to) stack.add(to)
         error = null
     }
     fun replace(to: PageId) {
+        if (to == PageId.Confirm) editName = null
         stack[stack.lastIndex] = to
         error = null
     }
@@ -105,7 +107,7 @@ class AppState(val context: Context, val scope: CoroutineScope, val store: Setti
                 data?.studio?.disconnect()
                 if (page == PageId.Processing || page == PageId.Analysis) stack.removeAt(stack.lastIndex)
             }
-        } else if (dirty) {
+        } else if (dirty && page !in listOf(PageId.Anchors, PageId.Permission, PageId.Live)) {
             ask("Discard unsaved changes?", "Leaving now will discard your changes.", "Discard") {
                 dirty = false
                 back()
@@ -154,6 +156,7 @@ class AppState(val context: Context, val scope: CoroutineScope, val store: Setti
             garments = items
             looks = saved
             selected = items.find { it.id == selected?.id }
+            mirrorSelection = items.find { it.id == mirrorSelection?.id && it.eligible }
             revision++
         }
     }

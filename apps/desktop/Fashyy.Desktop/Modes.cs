@@ -38,6 +38,12 @@ public sealed partial class MainWindow
         packs.Children.Add(Text("Runway Walk Analysis · 180 MB · Optional"));
 #if DEBUG
         packs.Children.Add(Button("Simulate setup", Download));
+        packs.Children.Add(Button("Load development sample wardrobe", () =>
+        {
+            Activate("Local");
+            SeedSamples();
+            Refresh();
+        }));
 #endif
         Body.Children.Add(Button("Continue to wardrobe", () => Activate("Local"), true));
     }

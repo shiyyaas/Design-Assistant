@@ -127,20 +127,24 @@ fun ColumnScope.Catalogue(app: AppState, mirror: Boolean) {
 fun Photo(app: AppState, item: Garment, modifier: Modifier, original: Boolean = false,
           background: Color = Panel, overlay: @Composable BoxScope.(android.graphics.Bitmap) -> Unit = {}) {
     var retry by remember { mutableIntStateOf(0) }
+    var loading by remember(item.id, original, app.revision, retry) { mutableStateOf(true) }
     val bitmap by produceState<android.graphics.Bitmap?>(null, item.id, original, app.revision, retry) {
+        value = null
         value = withContext(Dispatchers.IO) {
             runCatching {
                 val bytes = app.studio.photo(item.id, original)
                 decodePhoto(bytes)
             }.getOrNull()
         }
+        loading = false
     }
     Box(modifier.background(background, Corner).clip(Corner), contentAlignment = Alignment.Center) {
         val picture = bitmap
         if (picture != null) {
             Image(picture.asImageBitmap(), app.data!!.name(item), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             overlay(picture)
-        } else Action("Retry photo") { retry++ }
+        } else if (loading) CircularProgressIndicator(Modifier.size(24.dp))
+        else Action("Retry photo") { retry++ }
     }
 }
 

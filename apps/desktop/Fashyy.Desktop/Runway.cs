@@ -24,7 +24,16 @@ public sealed partial class MainWindow
             var created = File.GetCreationTime(FileFor(id, ".run"));
             var session = Section(created.ToString("g"));
             if (created.AddDays(7) <= DateTime.Now)
+            {
                 session.Children.Add(Text("Expired"));
+                if (local)
+                {
+                    File.Delete(FileFor(id, ".mp4"));
+                    File.Delete(FileFor(id, ".run"));
+                    File.Delete(FileFor(id, ".unseen"));
+                    continue;
+                }
+            }
             else session.Children.Add(Button("Open review", () => Review(id)));
             session.Children.Add(Button("Delete now", () => DeleteClip(id)));
         }

@@ -25,7 +25,7 @@ import org.json.JSONObject
 fun Edit(app: AppState) {
     val original = app.item ?: return
     val review = app.page == PageId.Confirm
-    var name by remember(original.id) { mutableStateOf(app.data!!.name(original)) }
+    val name = app.editName ?: app.data!!.name(original)
     var dark by remember { mutableStateOf(false) }
     var photo by remember { mutableStateOf(false) }
     var erase by remember { mutableStateOf(false) }
@@ -47,6 +47,7 @@ fun Edit(app: AppState) {
             }
         }
         if (review) {
+            Action("Retake photo") { app.back() }
             Choices(listOf("Original","Light","Dark"), if (photo) "Original" else if (dark) "Dark" else "Light") {
                 photo = it == "Original"; dark = it == "Dark"; erase = false
             }
@@ -59,7 +60,7 @@ fun Edit(app: AppState) {
                 })
             }
         } else {
-            Action("Replace photo") { replace = !replace; app.input = null }
+            Action("Replace photo") { replace = !replace; app.input?.delete(); app.input = null }
             if (replace) {
                 PickMedia(app)
                 app.input?.let { Preview(it) }
@@ -83,7 +84,7 @@ fun Edit(app: AppState) {
                 }
             }
         }
-        Field(name,"Garment name") { name = it; app.dirty = true }
+        Field(name,"Garment name") { app.editName = it; app.dirty = true }
         Label(if (review) "Suggested category" else "Category")
         Choices(categories,original.category.replaceFirstChar { it.uppercase() }) {
             app.item = original.copy(category = it.lowercase())

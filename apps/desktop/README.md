@@ -1,6 +1,6 @@
 # Fashyy Desktop
 
-WinUI 3 includes Local and Hosted onboarding, a collapsible sidebar, wardrobe management, saved-look inspection and repair, runway review, webcam selection and a procedural 3D demonstration. Local mode uses private files for manual wardrobe management and playback. The development setup simulation requires a debug build. The bundled worker and AI models remain future integration work. Hosted requires a tested HTTPS endpoint and optional Windows Credential Locker token.
+WinUI 3 includes Local and Hosted onboarding, a collapsible sidebar, wardrobe management, saved-look inspection and repair, runway review, webcam selection and a procedural 3D demonstration. Local mode uses private files for manual wardrobe management and playback. Debug builds offer an explicit sample wardrobe and simulated model setup. The bundled worker and AI models remain future integration work. Hosted requires a tested HTTPS endpoint and optional Windows Credential Locker token.
 
 The webcam preview uses a fixed overlay. The 3D viewer supports drag rotation, wheel zoom, right-drag pan and reset. Both features require interactive verification. See the [UI inventory](../../docs/blueprint/UI-INVENTORY.md) and [operating modes](../../docs/blueprint/OPERATING-MODES.md).
 
