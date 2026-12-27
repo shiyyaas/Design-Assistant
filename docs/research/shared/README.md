@@ -10,3 +10,5 @@
 - [Local and hosted operating modes: feasibility research](LOCAL-HOSTED-MODES.md)
 
 - [Android local processing challenges and cross-device benchmark protocol](ANDROID-LOCAL-CHALLENGES.md)
+
+- [Existing local AI, fashion and motion-analysis solutions](EXISTING-LOCAL-SOLUTIONS.md)
