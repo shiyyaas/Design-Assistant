@@ -41,7 +41,16 @@ class SettingsStore(context: Context) {
             editor.apply()
         }
 
+    var mode: String?
+        get() = preferences.getString("mode", null)
+        set(value) { preferences.edit().putString("mode", value).apply() }
+
+    var theme: String
+        get() = preferences.getString("theme", "Light") ?: "Light"
+        set(value) { preferences.edit().putString("theme", value).apply() }
+
     fun save(apiUrl: String, token: String?) {
+        check(token.isNullOrBlank() || secure != null) { "Secure token storage is unavailable." }
         this.apiUrl = apiUrl
         this.token = token
     }

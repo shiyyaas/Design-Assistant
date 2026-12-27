@@ -1,12 +1,6 @@
 # Fashyy — Stitch UI inventory and handoff
 
-**Updated:** 27 December 2026 · **Status:** design inventory supplied by product owner; export, individual frame visual QA and implementation pending.
-
-Source: Google Stitch project `projects/18070653611072899440`. The supplied manifest contains **25 Android frames + 26 Windows frames = 51**, including UI state boards (not all are separate routes). Android was designed first. The mobile frames are 390 px wide; Windows frames are 1440 px wide, mostly 1024 px tall. Treat these as design references, not fixed application dimensions. See [Product](PRODUCT.md), [Design](DESIGN.md), [Plan](PLAN.md), and [screenshot guide](../screenshots/README.md).
-
-## Additional mode flows needed
-
-The owner accepted [Local/Hosted modes on both platforms](OPERATING-MODES.md) after the 51-frame inventory was supplied. Review/add the first-run mode chooser, local model/readiness/setup, Hosted connection form/test state, and settings mode management/cancellation/failure states. These are required UI handoff additions, not yet verified Stitch exports. Do not inflate the existing frame count or assume these screens already exist.
+The [Stitch project](https://stitch.withgoogle.com/projects/18070653611072899440) returned **30 Android and 31 Windows frames**. All 61 HTML references were retrieved through MCP, including the ten mode frames. The screenshot fields were empty. The 390 and 1440 px widths are references for responsive layouts. State boards map to conditional views and dialogs within the associated flows.
 
 ## Confirmed design and scope decisions
 
@@ -22,66 +16,72 @@ The owner accepted [Local/Hosted modes on both platforms](OPERATING-MODES.md) af
 | Settings | Theme, privacy, storage, seven-day runway retention, data deletion, licenses/version; no login/account/profile or cloud sync. |
 | Backend | Extend as necessary; running contract remains authoritative until changes are implemented/tested. |
 
-## Android (25 frames)
 
-| # | Frame | Stitch source URI | PNG path (planned) |
+## Native coverage
+
+| Platform | Stitch frame | Route or state | Implementation |
 |---|---|---|---|
-| 1 | Wardrobe | `screens/wardrobe/Wardrobe.html` | `docs/screenshots/android/wardrobe.png` |
-| 2 | Mirror | `screens/mirror/Mirror.html` | `docs/screenshots/android/mirror.png` |
-| 3 | Garment Detail | `screens/garment-detail/GarmentDetail.html` | `docs/screenshots/android/garment-detail.png` |
-| 4 | Add Garment | `screens/add-garment/AddGarment.html` | `docs/screenshots/android/add-garment.png` |
-| 5 | Mirror — Camera Permission | `screens/mirror-permission/MirrorCameraPermission.html` | `docs/screenshots/android/mirror-permission.png` |
-| 6 | Live Mirror | `screens/live-mirror/LiveMirror.html` | `docs/screenshots/android/live-mirror.png` |
-| 7 | Anchor Editor | `screens/anchor-editor/AnchorEditor.html` | `docs/screenshots/android/anchor-editor.png` |
-| 8 | Mirror — UI States | `screens/mirror-states/MirrorStates.html` | `docs/screenshots/android/mirror-states.png` |
-| 9 | Runway | `screens/runway/Runway.html` | `docs/screenshots/android/runway.png` |
-| 10 | Upload Runway Video | `screens/runway-upload/RunwayUpload.html` | `docs/screenshots/android/runway-upload.png` |
-| 11 | Analysis Progress | `screens/runway-progress/RunwayProgress.html` | `docs/screenshots/android/runway-progress.png` |
-| 12 | Runway Analysis & Review | `screens/runway-review/RunwayReview.html` | `docs/screenshots/android/runway-review.png` |
-| 13 | Runway — UI States | `screens/runway-states/RunwayStates.html` | `docs/screenshots/android/runway-states.png` |
-| 14 | Garment Processing | `screens/garment-processing/GarmentProcessing.html` | `docs/screenshots/android/garment-processing.png` |
-| 15 | Import Review | `screens/import-review/ImportReview.html` | `docs/screenshots/android/import-review.png` |
-| 16 | Saved Looks | `screens/saved-looks/SavedLooks.html` | `docs/screenshots/android/saved-looks.png` |
-| 17 | Look Builder | `screens/look-builder/LookBuilder.html` | `docs/screenshots/android/look-builder.png` |
-| 18 | Wardrobe — UI States | `screens/wardrobe-states/WardrobeStates.html` | `docs/screenshots/android/wardrobe-states.png` |
-| 19 | 3D Garment Viewer | `screens/garment-3d-viewer/Garment3DViewer.html` | `docs/screenshots/android/garment-3d-viewer.png` |
-| 20 | 3D Garment Setup | `screens/garment-3d-setup/Garment3DSetup.html` | `docs/screenshots/android/garment-3d-setup.png` |
-| 21 | 3D Processing | `screens/garment-3d-processing/Garment3DProcessing.html` | `docs/screenshots/android/garment-3d-processing.png` |
-| 22 | Settings | `screens/settings/Settings.html` | `docs/screenshots/android/settings.png` |
-| 23 | Edit Garment | `screens/edit-garment/EditGarment.html` | `docs/screenshots/android/edit-garment.png` |
-| 24 | Missing Garment — Saved Look | `screens/saved-look-missing/MissingGarmentLook.html` | `docs/screenshots/android/saved-look-missing.png` |
-| 25 | Additional UI States | `screens/additional-states/AdditionalStates.html` | `docs/screenshots/android/additional-states.png` |
-
-## Windows (26 frames)
-
-| # | Frame | Stitch source URI | PNG path (planned) |
-|---|---|---|---|
-| 1 | Wardrobe — Windows | `screens/desktop-wardrobe/DesktopWardrobe.html` | `docs/screenshots/windows/desktop-wardrobe.png` |
-| 2 | Garment Detail — Windows | `screens/desktop-garment-detail/DesktopGarmentDetail.html` | `docs/screenshots/windows/desktop-garment-detail.png` |
-| 3 | Add Garment — Windows | `screens/desktop-add-garment/DesktopAddGarment.html` | `docs/screenshots/windows/desktop-add-garment.png` |
-| 4 | Import Review — Windows | `screens/desktop-import-review/DesktopImportReview.html` | `docs/screenshots/windows/desktop-import-review.png` |
-| 5 | Garment Processing — Windows | `screens/desktop-garment-processing/DesktopGarmentProcessing.html` | `docs/screenshots/windows/desktop-garment-processing.png` |
-| 6 | Edit Garment — Windows | `screens/desktop-edit-garment/DesktopEditGarment.html` | `docs/screenshots/windows/desktop-edit-garment.png` |
-| 7 | Anchor Editor — Windows | `screens/desktop-anchor-editor/DesktopAnchorEditor.html` | `docs/screenshots/windows/desktop-anchor-editor.png` |
-| 8 | Saved Looks — Windows | `screens/desktop-saved-looks/DesktopSavedLooks.html` | `docs/screenshots/windows/desktop-saved-looks.png` |
-| 9 | Missing Garment — Saved Look — Windows | `screens/desktop-saved-look-missing/DesktopMissingGarmentLook.html` | `docs/screenshots/windows/desktop-saved-look-missing.png` |
-| 10 | Wardrobe — UI States — Windows | `screens/desktop-wardrobe-states/DesktopWardrobeStates.html` | `docs/screenshots/windows/desktop-wardrobe-states.png` |
-| 11 | 3D Garment Setup — Windows | `screens/desktop-3d-setup/Desktop3DSetup.html` | `docs/screenshots/windows/desktop-3d-setup.png` |
-| 12 | 3D Processing — Windows | `screens/desktop-3d-processing/Desktop3DProcessing.html` | `docs/screenshots/windows/desktop-3d-processing.png` |
-| 13 | 3D Garment Viewer — Windows | `screens/desktop-3d-viewer/Desktop3DViewer.html` | `docs/screenshots/windows/desktop-3d-viewer.png` |
-| 14 | 3D Viewer — UI States — Windows | `screens/desktop-3d-states/Desktop3DStates.html` | `docs/screenshots/windows/desktop-3d-states.png` |
-| 15 | Runway — Windows | `screens/desktop-runway/DesktopRunway.html` | `docs/screenshots/windows/desktop-runway.png` |
-| 16 | Upload Runway Video — Windows | `screens/desktop-runway-upload/DesktopRunwayUpload.html` | `docs/screenshots/windows/desktop-runway-upload.png` |
-| 17 | Analysis Progress — Windows | `screens/desktop-runway-progress/DesktopRunwayProgress.html` | `docs/screenshots/windows/desktop-runway-progress.png` |
-| 18 | Runway Analysis & Review — Windows | `screens/desktop-runway-review/DesktopRunwayReview.html` | `docs/screenshots/windows/desktop-runway-review.png` |
-| 19 | Runway — UI States — Windows | `screens/desktop-runway-states/DesktopRunwayStates.html` | `docs/screenshots/windows/desktop-runway-states.png` |
-| 20 | Settings — Windows | `screens/desktop-settings/DesktopSettings.html` | `docs/screenshots/windows/desktop-settings.png` |
-| 21 | Additional UI States — Windows | `screens/desktop-additional-states/DesktopAdditionalStates.html` | `docs/screenshots/windows/desktop-additional-states.png` |
-| 22 | Mirror — Garment Selection — Windows | `screens/desktop-mirror/DesktopMirror.html` | `docs/screenshots/windows/desktop-mirror.png` |
-| 23 | Mirror — Camera Permission & Device Selection — Windows | `screens/desktop-mirror-permission/DesktopMirrorPermission.html` | `docs/screenshots/windows/desktop-mirror-permission.png` |
-| 24 | Mirror — Body Tracking Calibration — Windows | `screens/desktop-mirror-calibration/DesktopMirrorCalibration.html` | `docs/screenshots/windows/desktop-mirror-calibration.png` |
-| 25 | Live Mirror — Windows | `screens/desktop-live-mirror/DesktopLiveMirror.html` | `docs/screenshots/windows/desktop-live-mirror.png` |
-| 26 | Mirror — UI States — Windows | `screens/desktop-mirror-states/DesktopMirrorStates.html` | `docs/screenshots/windows/desktop-mirror-states.png` |
+| Android | [Wardrobe](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_7535803963396614099) | Clothes | Native · CI and device checks pending |
+| Android | [Mirror](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_6902806265727041394) | Mirror | Native · CI and device checks pending |
+| Android | [Garment Detail](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_5993225268468781953) | Detail | Native · CI and device checks pending |
+| Android | [Add Garment](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_13664342332833666430) | Import | Native · CI and device checks pending |
+| Android | [Mirror — Camera Permission](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_3385856949882739332) | Permission | Native · CI and device checks pending |
+| Android | [Live Mirror](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_14738400528398634974) | Live | Demo · CI and device checks pending |
+| Android | [Anchor Editor](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_5002512945570577359) | Anchors | Native · CI and device checks pending |
+| Android | [Mirror — UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_16795464825556239582) | MirrorStates | Demo · CI and device checks pending |
+| Android | [Runway](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_9984980575402523490) | Runs | Native · CI and device checks pending |
+| Android | [Upload Runway Video](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_9537082424345687212) | Upload | Native · CI and device checks pending |
+| Android | [Analysis Progress](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_1174752724450621141) | Analysis | Native · CI and device checks pending |
+| Android | [Runway Analysis & Review](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_5641727060518937128) | Review | Native · CI and device checks pending |
+| Android | [Runway — UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_7495316122005097488) | RunStates | Native · CI and device checks pending |
+| Android | [Garment Processing](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_13117836976489363491) | Processing | Native · CI and device checks pending |
+| Android | [Import Review](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_819908156137989437) | Confirm | Native · CI and device checks pending |
+| Android | [Saved Looks](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_4233579635741296131) | Looks | Native · CI and device checks pending |
+| Android | [Look Builder](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_288958887566384231) | Builder | Native · CI and device checks pending |
+| Android | [Wardrobe — UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_1544969001173591298) | ClosetStates | Native · CI and device checks pending |
+| Android | [3D Garment Viewer](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_2643577565625495100) | Viewer | Demo · CI and device checks pending |
+| Android | [3D Garment Setup](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_2587433613080316081) | Setup | Demo · CI and device checks pending |
+| Android | [3D Processing](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_5828824303318785683) | Preparing | Demo · CI and device checks pending |
+| Android | [Settings](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_11762223785419451753) | Settings | Native · CI and device checks pending |
+| Android | [Edit Garment](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_10475190129311563249) | Edit | Native · CI and device checks pending |
+| Android | [Missing Garment — Saved Look](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_7213500802261912562) | Repair | Native · CI and device checks pending |
+| Android | [Additional UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_15984264693023376731) | Dialogs | Native · CI and device checks pending |
+| Windows | [Wardrobe](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_5351988511033672236) | Clothes | Pending |
+| Windows | [Garment Detail](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_3951415165143433518) | Detail | Pending |
+| Windows | [Add Garment](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_7138734686104276492) | Import | Pending |
+| Windows | [Import Review](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_7464893737013317154) | Confirm | Pending |
+| Windows | [Garment Processing](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_16311189045792791081) | Processing | Pending |
+| Windows | [Edit Garment](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_11605509062838454206) | Edit | Pending |
+| Windows | [Anchor Editor](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_2442170471509092329) | Anchors | Pending |
+| Windows | [Saved Looks](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_14828148336065682446) | Looks | Pending |
+| Windows | [Missing Garment — Saved Look](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_2095268745401647624) | Repair | Pending |
+| Windows | [Wardrobe — UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_445945030480852694) | ClosetStates | Pending |
+| Windows | [3D Garment Setup](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_4998031333916400280) | Setup | Pending |
+| Windows | [3D Processing](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_5044700390649953940) | Preparing | Pending |
+| Windows | [3D Garment Viewer](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_10993571661795829559) | Viewer | Pending |
+| Windows | [3D Viewer — UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_16013501568911778283) | ViewerStates | Pending |
+| Windows | [Runway](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_13486644086169987866) | Runs | Pending |
+| Windows | [Upload Runway Video](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_7426868541395134457) | Upload | Pending |
+| Windows | [Analysis Progress](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_12760200561730121066) | Analysis | Pending |
+| Windows | [Runway Analysis & Review](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_6321699475442568179) | Review | Pending |
+| Windows | [Runway — UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_14351140441917744197) | RunStates | Pending |
+| Windows | [Settings](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_6301145349687721263) | Settings | Pending |
+| Windows | [Additional UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_17444027152844319128) | Dialogs | Pending |
+| Windows | [Mirror — Garment Selection](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_12971777064148940291) | Mirror | Pending |
+| Windows | [Mirror — Camera Permission & Device Selection](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_13563596581076024490) | Permission | Pending |
+| Windows | [Mirror — Body Tracking Calibration](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_4433258184675818311) | Calibration | Pending |
+| Windows | [Live Mirror](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_16595332009497295438) | Live | Pending |
+| Windows | [Mirror — UI States](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_10309099844047400706) | MirrorStates | Pending |
+| Android | [Choose Operating Mode](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_12257374876413888400) | Choose | Native · CI and device checks pending |
+| Android | [Local Setup](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_277276523181884503) | Local | Native · CI and device checks pending |
+| Android | [Local Setup Progress](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_4114478724749122946) | Download | Demo · CI and device checks pending |
+| Android | [Connect to Hosted Server](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_15915368921390920722) | Hosted | Native · CI and device checks pending |
+| Android | [Operating Mode Settings](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_4434294544188090628) | Mode | Native · CI and device checks pending |
+| Windows | [Choose Operating Mode](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_18446338589141207312) | Choose | Pending |
+| Windows | [Local Setup](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_3765400259087411588) | Local | Pending |
+| Windows | [Local Setup Progress](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_2752367507923917752) | Download | Pending |
+| Windows | [Connect to Hosted Server](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_13029657169120611137) | Hosted | Pending |
+| Windows | [Operating Mode Settings](https://stitch.withgoogle.com/projects/18070653611072899440?node-id=node_5906759110696822341) | Mode | Pending |
 
 ## Flow and interaction checks before coding
 
@@ -92,13 +92,7 @@ The owner accepted [Local/Hosted modes on both platforms](OPERATING-MODES.md) af
 - Runway → Upload → Progress → Review → Library; verify cancellation, seeking, abstention, expiry/deletion.
 - Settings accessible without an account; verify destructive confirmations, offline/error/recovery, keyboard/focus, contrast, 200% text and resize.
 
-## Handoff checklist
 
-- [ ] Export actual PNGs and HTML/assets from Stitch; fill screenshot paths.
-- [ ] Inspect each frame and verify navigation/actions, not just titles.
-- [ ] Extract exact design tokens and reconcile with provisional [Design.md](../../Design.md).
-- [ ] Map state boards to components/dialogs rather than unnecessary routes.
-- [ ] Validate backend capabilities and add only needed contract changes.
-- [ ] Run device benchmarks for Mirror and 3D before making performance claims.
+## Design decisions
 
-No placeholders are claimed to be actual application screenshots or evidence of completed implementation.
+Use the actual frame tokens (Inter, JetBrains Mono, black on white, #666 secondary text, #F5F5F5 panels, #E5E5E5 dividers, 8 px corners). Use the capsule on Android and a sidebar on Windows. Product rules take precedence for seven-day retention, single-clip analysis, HTTPS, and missing items in saved looks. Device and model availability must reflect the selected provider.

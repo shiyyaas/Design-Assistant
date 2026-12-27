@@ -25,9 +25,49 @@ class WardrobeApi(
         base = baseUrl.trim().trimEnd('/') + "/"
     }
 
+    private val connections = java.util.concurrent.ConcurrentHashMap.newKeySet<HttpURLConnection>()
+    fun cancel() = connections.forEach { it.disconnect() }
+
+    fun verify() {
+        val health = JSONObject(request("GET", "healthz"))
+        require(health.optString("status") == "ok" && health.optString("db") == "ok") {
+            "Server or database unavailable."
+        }
+        listGarments()
+        looks()
+    }
+
+    fun original(id: String) = requestBytes("garments/${encode(id)}/original")
+    fun result(id: String) = RunwayJson.parse(JSONObject(request("GET", "runway/${encode(id)}")))
+    fun erase(id: String, rect: JSONObject): Garment {
+        val body = JSONObject().put("rects", JSONArray().put(rect))
+        return GarmentJson.parseGarment(JSONObject(request("POST", "garments/${encode(id)}/erase",
+            body.toString().toByteArray(), "application/json")))
+    }
+    fun looks(): List<Look> = pages("looks") { array ->
+        List(array.length()) { parseLook(array.getJSONObject(it)) }
+    }
+    fun saveLook(look: Look): Look {
+        val create = look.id.isEmpty()
+        val json = look.json().apply { remove("id") }
+        val path = if (create) "looks" else "looks/${encode(look.id)}"
+        return parseLook(JSONObject(request(if (create) "POST" else "PATCH", path,
+            json.toString().toByteArray(), "application/json")))
+    }
+    fun deleteLook(id: String) { request("DELETE", "looks/${encode(id)}") }
+
+    private fun <T> pages(path: String, parse: (JSONArray) -> List<T>): List<T> {
+        val result = mutableListOf<T>()
+        do {
+            val page = parse(JSONArray(request("GET", "$path${if ('?' in path) "&" else "?"}limit=200&offset=${result.size}")))
+            result.addAll(page)
+        } while (page.size == 200)
+        return result
+    }
+
     fun listGarments(category: String? = null, needsAnchors: Boolean = false): List<Garment> {
         val query = buildString {
-            append("garments?limit=200&offset=0")
+            append("garments")
             if (!category.isNullOrBlank() && category != "All") {
                 append("&category=")
                 append(URLEncoder.encode(category, Charsets.UTF_8.name()))
@@ -36,7 +76,7 @@ class WardrobeApi(
                 append("&needs_anchors=true")
             }
         }
-        return GarmentJson.parseGarments(JSONArray(request("GET", query)))
+        return pages(query.replaceFirst('&', '?'), GarmentJson::parseGarments)
     }
 
     fun getGarmentTexture(garmentId: String): ByteArray =
@@ -154,6 +194,7 @@ class WardrobeApi(
             }
             return RunwayJson.parse(JSONObject(text))
         } finally {
+            connections.remove(connection)
             connection.disconnect()
         }
     }
@@ -209,6 +250,7 @@ class WardrobeApi(
             }
             return text
         } finally {
+            connections.remove(connection)
             connection.disconnect()
         }
     }
@@ -223,6 +265,7 @@ class WardrobeApi(
             }
             return connection.inputStream.use { it.readBytes() }
         } finally {
+            connections.remove(connection)
             connection.disconnect()
         }
     }
@@ -230,6 +273,8 @@ class WardrobeApi(
     private fun open(method: String, path: String): HttpURLConnection =
         (URL(base + path).openConnection() as HttpURLConnection).apply {
             requestMethod = method
+            connections.add(this)
+            instanceFollowRedirects = false
             connectTimeout = 15_000
             readTimeout = 30_000
             useCaches = false

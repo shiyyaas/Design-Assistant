@@ -1,47 +1,15 @@
 # Fashyy Android
 
-The production Android client for Wardrobe. It uses the shared FastAPI contract
-and keeps camera frames on the device. Runway review is implemented; device validation is pending.
+Choose Local or Hosted on first launch. Settings manages mode, permissions, storage and appearance. Local uses private files and manual catalogue entry. Debug builds seed nine Stitch photos and a saved look, with simulated model setup. Hosted requires an HTTPS endpoint and an optional token. Test the connection before saving. Mode and endpoint changes isolate catalogues and clip histories.
 
-## Status
+## Frontend coverage
 
-- Wardrobe list, texture thumbnails, search, category filter, upload, category
-  confirmation, six-anchor editing, detail, and delete are implemented.
-- Runway upload, optional reference take, abstention, summary, flagged moments,
-  retention banner, and delete are implemented.
-- Media3 ExoPlayer plays the stored clip with the bearer token. Timeline chips
-  and flagged moments seek to the event start. Replay and **Mark unseen** are
-  not implemented yet.
-- Unit tests cover garment, anchor, and runway JSON, including `video_url`.
-- Android CI builds and tests a debug APK.
-- Physical installation and gesture checks across an expanding compatible Android
-  device cohort are still pending Step 5 verification. Vivo Y50 and Y30 are example test devices, not required or exclusive targets.
-- Standalone native Local is an accepted architecture, not implemented; see the [operating modes decision](../../docs/blueprint/OPERATING-MODES.md). See the
-  [Android challenge protocol](../../docs/research/shared/ANDROID-LOCAL-CHALLENGES.md).
+- Wardrobe supports search, filters, capture, import review, editing, six draggable anchors, deletion and local photo replacement. Hosted supports extraction and erasing. Names are stored on the device.
+- Looks supports building, pinning, reordering, editing, deletion and missing-piece repair.
+- Runway uses Media3 for playback, seeking, replay and marking observations unseen. Hosted analyzes a single clip. Local supports playback. History is device-scoped with seven-day retention.
+- Mirror uses the front camera with a fixed placement overlay. Tracking and rendering require a validated provider. Camera frames stay on the device.
+- The 3D demo renders procedural geometry with adjustable silhouettes, rotation, zoom, reset and original photo fallback.
 
-## Build
+## Verification
 
-```sh
-cd apps/android
-./gradlew :app:assembleDebug
-```
-
-The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Configure
-
-Open **Service** in the app and enter:
-
-- an HTTPS API base URL (plain HTTP is accepted only for localhost and the
-  Android emulator in debug builds);
-- the optional bearer token.
-
-The token is encrypted with Android Keystore-backed `EncryptedSharedPreferences`.
-The URL is stored in ordinary preferences. The app never writes the token to a
-plain-text file.
-
-## Release
-
-The release workflow builds `apps/android` with the same signing secrets as the
-Windows zip. A `v*` tag is not a release unless both the signed APK and the
-Windows x64 zip are attached. See [DEPLOYMENT.md](../../docs/DEPLOYMENT.md#releases).
+The [Android CI workflow](../../.github/workflows/android-ci.yml) builds and tests the debug APK on push. Download the `fashyy-android-debug` artifact for installation. Physical launch, permissions, interaction and visual comparison on the Vivo Y30 are pending. See the [screen inventory](../../docs/blueprint/UI-INVENTORY.md) and [progress record](../../docs/blueprint/PROGRESS.md).
