@@ -4,6 +4,8 @@
 **Status:** research proposal, not an implemented feature or approved change to release gates.  
 **Evidence:** source review of Fashyy at commit [68b552d](https://github.com/shiyyaas/Design-Assistant/tree/68b552d22985c454b1f63059bb184f2a3eb1e191), upstream documentation and code; arithmetic estimates below. No target-device AI benchmarks or compatibility builds were run for this study.
 
+> **Decision accepted:** The product owner approved Android native local processing and a bundled, app-managed Python/FastAPI Windows worker alongside Hosted mode. See the [authoritative operating-mode decision](../../blueprint/OPERATING-MODES.md). This study remains source-based feasibility research; no new implementation or benchmark is implied.
+
 ## 1. Research question
 
 Can Fashyy launch without an account and let the user choose **Local** (standalone, device-owned data and processing) or **Hosted** (connect to a personally operated compatible API), on Android first and Windows second? Can the existing work be preserved while making cloud connectivity optional?

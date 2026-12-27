@@ -4,6 +4,10 @@
 
 Source: Google Stitch project `projects/18070653611072899440`. The supplied manifest contains **25 Android frames + 26 Windows frames = 51**, including UI state boards (not all are separate routes). Android was designed first. The mobile frames are 390 px wide; Windows frames are 1440 px wide, mostly 1024 px tall. Treat these as design references, not fixed application dimensions. See [Product](PRODUCT.md), [Design](DESIGN.md), [Plan](PLAN.md), and [screenshot guide](../screenshots/README.md).
 
+## Additional mode flows needed
+
+The owner accepted [Local/Hosted modes on both platforms](OPERATING-MODES.md) after the 51-frame inventory was supplied. Review/add the first-run mode chooser, local model/readiness/setup, Hosted connection form/test state, and settings mode management/cancellation/failure states. These are required UI handoff additions, not yet verified Stitch exports. Do not inflate the existing frame count or assume these screens already exist.
+
 ## Confirmed design and scope decisions
 
 | Area | V1 |

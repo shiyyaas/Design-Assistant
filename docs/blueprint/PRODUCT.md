@@ -9,6 +9,7 @@ Fashyy is a private wardrobe, an approximate 3D garment viewer, a live placement
 
 | Area | Decision |
 |---|---|
+| Operating modes | **Accepted:** Local and Hosted on Android and Windows. Android local is native Kotlin; Windows local reuses an app-managed bundled Python/FastAPI worker. No mandatory account, automatic cloud fallback or sync. See [operating modes decision](OPERATING-MODES.md). |
 | Platform order | Android UI first; Windows desktop UI adapted from Android. Both are required release artifacts. |
 | Mirror | V1 target on Android and Windows (webcam); independently capability-gated. |
 | Looks | Saved looks on both; Android-only full Look Builder; missing pieces can be replaced, removed, or the whole set resolved. No planner. |
@@ -437,7 +438,7 @@ Never silently freeze the last pose. The camera image must keep moving.
 
 ## 3.2 J1 — First run
 
-1. Launch → empty Wardrobe with one action: **Add your first garment**.
+1. First launch → select **Local** or **Connect to server** → model/storage setup or connection test → empty Wardrobe with **Add your first garment**.
 2. Tap → choose **Photos** → pick a flat-lay.
 3. Choose **Flat-lay** → upload.
 4. Review cutout → accept category **Tops** → nudge the left shoulder handle → **Save**.
@@ -482,9 +483,9 @@ Never silently freeze the last pose. The camera image must keep moving.
 
 | Failure | User sees | Recovery |
 |---|---|---|
-| No network, wardrobe | Cached grid; upload disabled; banner | Retry when online |
+| No network, wardrobe | Local continues; Hosted cached grid and import unavailable | Install local model packs when needed or reconnect Hosted |
 | No network, mirror | Mirror still works if the garment is cached | Switch only cached garments |
-| No network, runway | Upload queued? No — show **Needs connection** | Retry |
+| No network, runway | Local validated analysis continues; Hosted shows **Needs connection** | Retry when connected or explicitly choose Local (separate data) |
 | Extraction failed | Photo kept; **Try another photo** / **Enter manually** | Retry |
 | Analysis abstained | Reason + tip | Re-record |
 | Camera permission denied | Explanation + **Open settings** | Settings |
@@ -511,15 +512,16 @@ Never silently freeze the last pose. The camera image must keep moving.
 
 | Module | Network | Permission | Model | Low evidence | Thermal |
 |---|---|---|---|---|---|
-| Wardrobe | Retry; cached grid | Camera/gallery | Extraction failed → manual | Flags | n/a |
+| Wardrobe | Local continues; Hosted retry/cached grid | Camera/gallery | Extraction failed → manual | Flags | n/a |
 | Mirror | Works offline if cached | Blocked → settings | Fallback CPU | Fade + cue | Degrade |
-| Runway | Upload fails → retry | n/a | Abstain | **Unseen** | n/a |
+| Runway | Local continues if ready; Hosted fails → retry | n/a | Abstain | **Unseen** | n/a |
 
 ## 3.10 Offline and online
 
 - **Mirror:** on-device after the garment texture and models are cached. No network required.
-- **Wardrobe:** online for upload, extraction, and category suggestion; the last grid is cached for browsing.
-- **Runway:** online for upload and analysis; results are cached for the session.
+- **Local mode:** Android uses native storage and AI; Windows automatically manages a bundled loopback service. Wardrobe and Runway operate offline once required model packs are installed and capabilities validated. Manual catalogue remains usable when AI is unavailable.
+- **Hosted mode:** Wardrobe import and Runway analysis use the chosen server; cached items may remain available offline. No silent fallback or automatic data transfer.
+- Mode and setup details: [Operating modes](OPERATING-MODES.md).
 - **No sync in v1.** A garment added on the phone is not on the desktop.
 
 ## 3.11 Sequence — mirror frame
@@ -544,6 +546,8 @@ CameraX ──frame(id,t)──► Analysis(500px) ──► Pose ──┐
 ```
 
 ## 3.12 Sequence — runway analysis
+
+Hosted and Windows local worker use the API path below. Android Local invokes equivalent native decode/pose/analysis functions through the repository contract, without HTTP. Both return compatible results.
 
 ```text
 Client ──POST /runway/analyze──► API
@@ -585,6 +589,9 @@ deferred to a later milestone; it is part of the same release plan as Android.
 | 2 | Windows WinUI 3 walking skeleton builds and smoke-tests in CI |
 | 3 | One release workflow builds Android and Windows and publishes both |
 | 4 | Backend contract hardened; tests green |
+| 4A | Shared mode/provider contracts and onboarding |
+| 5A | Android native Local processing validated |
+| 6A | Windows bundled Local service validated |
 | 5 | Android production shell and wardrobe work on the tested device cohort |
 | 6 | Windows wardrobe performs CRUD against the same API |
 | 7 | Android mirror measured across available devices/cohorts; per-feature capability decision recorded |

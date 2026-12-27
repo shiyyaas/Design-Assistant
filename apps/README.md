@@ -28,6 +28,10 @@ Android Mirror is gated by measured capability across an expanding device cohort
 | Additional Android devices | As available | Diverse OS/SoC/GPU/ABI/memory/page size | Expand cohort across entry, midrange, and high capability |
 | Windows companion | i5-4310U, 12 GB, Windows 10 | 2-core Haswell, HD 4400 | Companion; measure first |
 
+## Operating modes (accepted; not yet implemented)
+
+Android Local uses native Kotlin, Room and local ML; Windows Local launches and manages a bundled existing Python/FastAPI runtime on secure loopback. Both retain Hosted connections, no accounts, explicit mode selection, model readiness and separate data. See [decision](../docs/blueprint/OPERATING-MODES.md).
+
 ## Shared requirements
 
 Both clients target Wardrobe, Live Mirror, 3D and Runway; live Mirror and 3D remain subject to device gates. Both clients use the same contract and keep live camera frames on the

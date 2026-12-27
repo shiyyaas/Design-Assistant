@@ -10,7 +10,7 @@ estimates, dates, or percentage-complete fields.
 
 ## 1. Outcome
 
-Fashyy ships two native clients against one FastAPI service:
+Fashyy ships two native clients offering Local and Hosted modes; see the [accepted operating-mode decision](OPERATING-MODES.md).
 
 | Client | Scope | Release artifact |
 | --- | --- | --- |
@@ -27,8 +27,8 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 
 ### In scope
 
-- One hosted FastAPI service with a stable contract, bearer auth, retention, and
-  delete semantics.
+- Existing FastAPI service with a stable contract, bearer auth, retention and delete semantics for Hosted and Windows managed Local.
+- Android native Local providers and Windows bundled managed Python/FFmpeg service, with mode chooser, model readiness, isolated datasets and explicit Hosted connection.
 - A production Android app built with Kotlin and Jetpack Compose.
 - A Windows desktop app built with WinUI 3 and C#/.NET 8.
 - A single GitHub Actions release pipeline that builds both clients.
@@ -44,7 +44,7 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 - MSIX packaging. A zip is the baseline Windows download; MSIX is later.
 - Accounts, multi-user tenancy, and cross-device sync.
 - Generative try-on, size/fit estimation, and three-dimensional measurement.
-- Bundling the Python backend, FFmpeg, or server-side model files inside the Windows app. Local Mirror inference assets are evaluated separately.
+- Full rewrite of the existing Python backend in C#; embedding a Python/FastAPI server in Android. Local Mirror inference assets remain independently evaluated.
 - Time estimates and calendar-based progress reporting.
 
 ## 3. Planning rules
@@ -80,6 +80,7 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 | D6 | Version comes from the `v*` tag; both clients use the same version string. | One release must not contain files with different versions. |
 | D7 | Android release must be signed; missing signing secrets fail the release. | An unsigned APK is not a release artifact. |
 | D8 | Android mirror policy is decided by measurement per device, not by an allowlist. | Test a growing device cohort; gate features by measured capability, not phone model. |
+| D9 | [Local and Hosted](OPERATING-MODES.md) on both platforms: Android native Local, Windows managed bundled Python/FastAPI, same Hosted contract. | Reuse existing algorithms; standalone after setup, no mandatory account, no automatic upload/sync. |
 
 ## 5. Current baseline
 
@@ -200,6 +201,14 @@ retention checks pass; no known drift remains.
 
 **Gate.** Both clients build against the frozen contract.
 
+### Step 4A — Operating-mode contracts and onboarding
+
+**Depends on:** Step 4.
+
+**Work.** Define mode-aware domain providers, job ownership/cancel, asset resolution, separate local/Hosted stores and capability reporting. Preserve current Hosted path. Review additional Stitch mode chooser, model readiness, connection and Settings states; implement shared behavior without changing the existing navigation.
+
+**Done when.** Contract tests pass; invalid connection, switch with active job and isolated data are handled; no hidden upload; approved UI handoff. Current UI work can proceed with fake providers.
+
 ### Step 5 — Android production shell and wardrobe
 
 **Depends on:** Steps 3 and 4.
@@ -231,13 +240,13 @@ retention checks pass; no known drift remains.
 - Implement wardrobe grid, detail, add/upload, category confirmation, anchors,
   search, and delete.
 - Add loading, empty, error, and success states.
-- Keep the app HTTPS-only except for `127.0.0.1` during development.
+- Keep Hosted HTTPS-only except for development loopback; Step 6A adds a verified managed loopback worker.
 - Add screenshots and a manual verification note.
 
 **Output.** A Windows build that performs wardrobe CRUD against the hosted API.
 
 **Done when.** The Windows app can add, view, search, and delete garments; the
-smoke test still passes; the app does not bundle Python or server-side model files.
+smoke test still passes. Bundling the local worker is tracked separately in Step 6A.
 
 **Gate.** No Windows runway work until wardrobe CRUD is verified.
 
@@ -318,6 +327,22 @@ delete works; the Windows build still passes its smoke test.
 
 **Gate.** Contract parity is required; visual parity is not.
 
+### Step 5A — Android native Local processing
+
+**Depends on:** Step 4A; use Step 5/9 existing clients and contracts as baseline.
+
+**Work.** Room/private assets, local catalogue/manual import, on-device model acquisition and validated ONNX/MediaPipe extraction/classification/anchors. Stream Runway frames via native decoder; compare golden results and quality. Retain source, enforce retention/deletion, model readiness, cancellation and safe recovery. Run cross-device C1–C8 tests; model-specific feature gates.
+
+**Done when.** Validated Local features work offline without server/Python, core catalogue remains available if AI unsupported, no private media/landmarks leave device, memory/thermal/accuracy and cancellation tests recorded. No claim of universal support.
+
+### Step 6A — Windows managed Local worker
+
+**Depends on:** Step 4A and Android-first implementation order; Windows Step 6/10 foundations.
+
+**Work.** Bundle existing Python/FastAPI, compatible dependencies, FFmpeg/ffprobe and model readiness. Automate secure loopback startup, owned process health/identity, port conflict, data isolation, job cancellation, crash recovery and shutdown. Use per-user SQLite/files; preserve external Hosted connection mode. Validate on clean Windows x64 without installed Python, Docker or terminal interaction.
+
+**Done when.** Packaged app launches its verified worker, performs validated wardrobe/Runway operations offline after model setup, handles failures and shuts down safely; test rights, CPU compatibility, latency and storage. No accidental network exposure.
+
 ### Step 7W — Windows Mirror measurement gate
 
 Depends on Windows skeleton and wardrobe (Steps 2, 6). Build an isolated webcam spike using candidate Windows capture (MediaCapture/MediaFrameReader), local pose/segmentation and rendering (native interop or evaluated WebView2 alternative). Measure target laptop FPS, p95 frame age, occlusion, low light, lost tracking, recovery, memory and camera release. Check permissions and that no frames leave the device. Target at least 15 fps at minimum quality, with no stale overlay; record actual results and any stricter budgets before enablement. No implementation or performance is assumed from Stitch.
@@ -336,7 +361,7 @@ Depends on 10A. Implement setup, generation/cancel/retry, original photo fallbac
 
 ### Step 11 — Saved Looks, polish, and accessibility
 
-**Depends on:** Steps 5, 6, 8/8W where supported, 9, 10, and 10A/10B with documented device gates.
+**Depends on:** Steps 4A, 5A, 6A, 5, 6, 8/8W where supported, 9, 10, and 10A/10B with documented device gates.
 
 **Work.**
 
@@ -365,6 +390,7 @@ defect remains; accessibility checks pass.
 - Install the APK across the recorded Android test cohort; include available older and newer supported devices and list coverage gaps.
 - Launch the Windows executable on the Windows 10 target machine.
 - Run the backend verification script against the hosted API.
+- Validate Local and Hosted onboarding and switching on both clients; airplane mode/no-network after model readiness; clean Windows worker startup and shutdown; document per-feature support.
 - Confirm no camera frames leave the device during mirror use.
 - Write release notes with known limitations and evidence links.
 - Record the rollback path: previous release tag and previous assets.
@@ -410,13 +436,14 @@ Step 1  Baseline
         └─► Step 11 Looks and polish ──► Step 12 RC ──► Step 13 Release
 ```
 
-Steps 5 and 6 can run in parallel after Step 4. Steps 9 and 10 can run in
+Step 4A follows Step 4; 5A runs Android local implementation first using Step 5/9 foundations, then 6A uses Step 6/10 Windows foundations. All three mode steps are required before Step 11/12. Steps 5 and 6 existing hosted foundations can run in parallel after Step 4. Steps 9 and 10 can run in
 parallel after their client’s wardrobe step. Step 8 is conditional on Step 7. Windows Steps 7W → 8W run after Step 6; Steps 10A → 10B run after Steps 5 and 6. Step 11 includes these gates and documented unsupported-device fallbacks.
 
 ## 8. Verification matrix
 
 | Claim | Cheapest reliable evidence | Command or check |
 | --- | --- | --- |
+| Operating modes | Provider tests and physical offline/hosted smoke tests | C1–C8, clean Windows worker/package and mode isolation |
 | Backend contract | Backend tests and contract examples | `pytest`; compare examples with responses |
 | Android build | Release build plus signature check | `./gradlew :app:assembleRelease`; `apksigner verify` |
 | Android wardrobe | Device tests across available hardware/OS cohorts | Add, search, correct, delete |

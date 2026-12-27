@@ -16,7 +16,7 @@ and keeps camera frames on the device. Runway review is implemented; device vali
 - Android CI builds and tests a debug APK.
 - Physical installation and gesture checks across an expanding compatible Android
   device cohort are still pending Step 5 verification. Vivo Y50 and Y30 are example test devices, not required or exclusive targets.
-- Standalone local AI processing is a research target, not implemented. See the
+- Standalone native Local is an accepted architecture, not implemented; see the [operating modes decision](../../docs/blueprint/OPERATING-MODES.md). See the
   [Android challenge protocol](../../docs/research/shared/ANDROID-LOCAL-CHALLENGES.md).
 
 ## Build

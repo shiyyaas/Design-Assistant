@@ -22,6 +22,15 @@ The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stor
 
 **[Read the research and open design questions](docs/research/README.md)** · [Compare wardrobe app screenshots](docs/research/wardrobe/WARDROBE-APPS.md#design-references)
 
+## Operating modes (accepted architecture)
+
+| Platform | Local | Hosted |
+|---|---|---|
+| Android | Native Kotlin, Room/SQLite and on-device inference | Configured FastAPI server |
+| Windows | Bundled app-managed Python/FastAPI service, per-user data and models | Configured FastAPI server |
+
+No account or mandatory cloud service. Validated Local features will work offline after model setup; Windows will not require manual Python/Docker/terminal setup. Current releases still use the existing configured API; standalone implementation is pending. See [Operating modes decision](docs/blueprint/OPERATING-MODES.md).
+
 ## Objectives
 
 - Make personal garments easier to photograph, catalogue and retrieve.

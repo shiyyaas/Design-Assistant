@@ -18,7 +18,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | T3 | Mirror scope | **Tops and fitted outerwear only.** | The warp cannot supply hidden arms or loose silhouettes. |
 | T4 | Mirror pipeline | **CameraX zero-copy → 500 px analysis → Pose Lite + Selfie Multiclass → six anchors → smoothing → TPS 20×28 → GLES 3 → one blend.** No second restoration pass. | `OCCLUSION.md` found the archived second pass painted the old shirt back; 500 px is the measured useful analysis width. |
 | T5 | Mirror gate | **Step 7 across available Android test cohorts; Step 7W on Windows.** Enable full/reduced Mirror only by independently measured device capability. | No phone FPS target has been validated; a failed device does not gate others. |
-| T6 | Data topology | **One hosted FastAPI + SQLite, single user; device cache; no sync.** | Two-device sync adds conflict and privacy work v1 cannot absorb. |
+| T6 | Data topology | **Local and Hosted on both clients; separate stores, single user, no sync.** | Accepted: Android native repository; Windows bundled loopback FastAPI; existing hosted service remains. |
 | T7 | Auth | **Bearer token on the hosted demo; no accounts.** | Keeps a public demo from being an open wardrobe without building identity. |
 | T8 | API contract | **Code is the source of truth.** Decode errors 422; unsupported format 415; missing assets 404; add runway status/delete and garment pagination. | `API-CONTRACT.md` says this, but it has drifted from `validation.py`, `ingest.py`, and `garments.py`. |
 | T9 | Deletion | **Transactional tombstone + cleanup queue**, retried. | `STORAGE.md` finding 1 reproduced the orphan-file bug. |
@@ -37,35 +37,17 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 ## 5.1 System context
 
 ```text
-┌──────────────────────────────┐
-│ Android app (Kotlin/Compose) │
-│                              │
-│  Wardrobe ──► API client     │
-│  Mirror  ──► on-device GL    │
-│  Runway  ──► API client      │
-│                              │
-│  Room cache: textures,       │
-│  anchors, last results       │
-└──────────────┬───────────────┘
-               │ HTTPS + bearer token
-               ▼
-┌──────────────────────────────┐
-│ FastAPI (Python 3.13)        │
-│  /garments /looks /runway    │
-│  SQLite + /data files        │
-│  rembg, MediaPipe, ONNX      │
-│  FFmpeg sampling             │
-└──────────────┬───────────────┘
-               │ same contract
-               ▼
-┌──────────────────────────────┐
-│ Windows companion (WinUI 3)  │
-│  Wardrobe + Runway + 3D      │
-│  Mirror: local webcam gate   │
-└──────────────────────────────┘
+Android (Kotlin / Compose)        Windows (WinUI 3 / C#)
+  Mode-aware repositories           Mode-aware repositories
+    ├─ Local: Room/private files       ├─ Local: managed Python/FastAPI
+    │  Kotlin + ORT + MediaPipe        │  loopback + per-user SQLite/files
+    └─ Hosted: HTTPS client ──┐        └─ Hosted: HTTPS client ──┐
+                               └──── Existing FastAPI ◄─────────┘
+                                     SQLite/files + ML
+  Mirror and 3D device-local          Mirror and 3D device-local
 ```
 
-**Boundary rule.** Camera frames never cross the API. The mirror is a device-local pipeline. Garment photos and runway clips do cross, with explicit consent and retention.
+**Boundary rule.** Camera frames never cross the API. In Local mode no personal media or derived results leave the device; Hosted sends intentionally submitted garment photos and runway clips to the configured service. See [accepted operating modes](OPERATING-MODES.md).
 
 ## 5.2 Platforms and runtimes
 
@@ -78,7 +60,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | Pose / segmentation | MediaPipe Tasks | `pose_landmarker_lite`, `selfie_multiclass_256x256` |
 | Render | OpenGL ES 3.0 | External OES texture + RGBA garment + R8UI mask |
 | Networking | Retrofit + OkHttp | HTTPS only; bearer token |
-| Local cache | Room | Textures, anchors, last results, model metadata |
+| Android persistence | Room + private app files | Local canonical store; separate Hosted cache |
 | Windows | WinUI 3 + C#/.NET 8 | Windows 10 1809+; i5-4310U is the target |
 | Windows camera | Candidate MediaCapture/MediaFrameReader; local inference/rendering spike | Device gate before enablement |
 | Standalone 3D | GLB templates; Android native viewer / Windows viewer candidate | Select renderer after benchmarks; no physical simulation |
@@ -286,6 +268,8 @@ POST /runway/analyze
 An abstention is a successful response with `status: "abstained"`, not an HTTP error.
 
 ## 5.6 Backend architecture
+
+The following routes serve Hosted and the planned Windows managed local worker. Android Local implements equivalent domain operations natively, not by running this API. See [operating modes](OPERATING-MODES.md).
 
 ```text
 FastAPI
@@ -562,8 +546,9 @@ Windows webcam capture, pose/segmentation, TPS warping and rendering must stay l
 | Last runway result | Room | On delete/expiry |
 
 - The mirror starts offline if the selected garment and models are cached.
-- The wardrobe grid shows the last page offline; upload and analysis require network.
-- No sync in v1; a garment added on the phone is not on the desktop.
+- The table above describes cache behavior for Hosted. Local canonical files are not disposable caches: persist until explicit deletion or retention expiry. Use Room/private files on Android and per-user SQLite/files for the Windows worker.
+- Local inference runs offline when needed model packs are installed and the feature has passed validation; Hosted imports/analysis require connection.
+- No sync in v1; datasets are isolated by mode and endpoint as well as by device.
 
 ## 5.10 Performance and memory budgets
 
@@ -593,7 +578,7 @@ Windows webcam capture, pose/segmentation, TPS warping and rendering must stay l
 
 ## 5.11 Security and privacy
 
-- **Transport.** HTTPS only. Android network security config rejects cleartext. Windows refuses `http://` except `127.0.0.1` in development.
+- **Transport.** External Hosted URLs require HTTPS. Android Local has no HTTP service. Windows Local confines any cleartext exception to its authenticated, verified managed loopback worker; development loopback is separate. No public binding.
 - **Auth.** Bearer token from `FASHYY_API_TOKEN`. Stored in Android EncryptedSharedPreferences and Windows Credential Locker. Rotated per demo.
 - **No camera upload.** The mirror never calls the API. Verify with a network trace in Step 8.
 - **Data minimisation.** Garment photos and runway clips only. No face templates, no contact data.
@@ -638,7 +623,7 @@ job creates the GitHub Release after both builds pass.
   `Fashyy.Desktop.exe` and its dependencies.
 - A single-file `.exe` is optional only after the launch test passes; WinUI 3
   single-file publishing extracts dependencies at first launch.
-- The app talks to the hosted API; it does not bundle Python or the model files.
+- Current release talks to the hosted API and does not bundle Python/model files. Accepted target adds a managed bundled Python/FastAPI worker and FFmpeg/dependencies, model readiness, secure loopback and clean-machine lifecycle tests (Step 6A).
 - Run a `--smoke-test` on `windows-latest` before publishing.
 - Test on the i5-4310U Windows 10 laptop.
 
@@ -685,9 +670,10 @@ job creates the GitHub Release after both builds pass.
 | ADR-007 | Android reference client; Windows desktop adaptation; both are release artifacts | Accepted |
 | ADR-008 | Windows local Mirror and cross-platform 3D are v1 targets, independently benchmarked | Scope accepted; runtime/renderer selection pending |
 | ADR-009 | Standalone runway analysis; comparison deferred | Accepted |
-| ADR-008 | Hosted single-user service; no sync in v1 | Accepted |
+| ADR-008 | Hosted single-user service; no sync in v1 | No-sync retained; hosted-only superseded by ADR-011 |
 | ADR-009 | One GitHub Actions release workflow publishes both clients | Accepted |
 | ADR-010 | Minimal Looks, not a planner | Accepted |
+| ADR-011 | [Dual operating modes](OPERATING-MODES.md): Android native Local, Windows bundled managed Python/FastAPI Local, existing shared Hosted contract | Accepted; implementation and validation pending; supersedes hosted-only data topology |
 
 ---
 

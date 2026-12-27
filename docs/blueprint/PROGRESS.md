@@ -10,6 +10,9 @@ tested, and linked here.
 | 2. Windows walking skeleton | Done | `apps/desktop/`; core tests `17 passed`; Windows CI run `50102328012` publishes, smoke-tests, and zips the WinUI app |
 | 3. Dual-platform release walking skeleton | Done | `.github/workflows/release.yml`; tag run `50228259850` published signed `v0.1.2` APK, Windows x64 zip, and checksums from one tag |
 | 4. Backend contract hardening | Done | `docs/API-CONTRACT.md`; backend `39 passed`; pagination, Looks, runway status/delete, tombstones, cleanup queue, and seven-day retention |
+| 4A. Operating-mode contracts and onboarding | Not started | [Decision accepted](OPERATING-MODES.md); implementation pending |
+| 5A. Android native Local | Not started | Native Room/ORT/MediaPipe port and validation pending |
+| 6A. Windows managed Local | Not started | Bundled FastAPI/FFmpeg worker and clean-machine validation pending |
 | 5. Android production shell and wardrobe | In verification | `apps/android/`; Android CI run `50102327963` builds and tests the debug APK; physical device validation is pending |
 | 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `50102328012` builds the wardrobe; interactive checks on the target laptop are pending |
 | 7. Android mirror measurement gate | Blocked | No current measured Android gate; available Vivo Y50/Y30 examples are not mandatory; expand the cohort |
@@ -26,7 +29,7 @@ tested, and linked here.
 
 ## Design handoff
 
-The supplied Stitch inventory covers 51 frames across Android and Windows. This is design scope only; exported screenshots, visual QA, UI implementation and hardware validation remain pending. See [UI-INVENTORY.md](UI-INVENTORY.md).
+The supplied Stitch inventory covers 51 frames across Android and Windows. This is design scope only; exported screenshots, visual QA, UI implementation and hardware validation remain pending. See [UI-INVENTORY.md](UI-INVENTORY.md). The accepted modes add onboarding, model readiness, hosted connection and settings states not yet confirmed in the 51 supplied frames.
 
 ## Step 2 evidence
 

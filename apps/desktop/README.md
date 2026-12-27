@@ -2,6 +2,10 @@
 
 The current WinUI 3 app has wardrobe and runway foundations and talks to the hosted FastAPI service. Windows webcam Mirror and 3D garment viewing are now v1 design targets, not implemented features. See [UI inventory](../../docs/blueprint/UI-INVENTORY.md) and [plan](../../docs/blueprint/PLAN.md) for independent hardware gates.
 
+## Planned Local mode
+
+The accepted [operating-mode decision](../../docs/blueprint/OPERATING-MODES.md) adds a bundled app-managed Python/FastAPI worker, secure loopback, per-user SQLite/files and model readiness. Local mode will not require installed Python, Docker, or manually starting a server. Current builds require an externally running/configured API; the bundled worker is not implemented. Hosted mode remains available.
+
 ## Projects
 
 | Project | Purpose |
