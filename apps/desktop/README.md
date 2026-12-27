@@ -19,15 +19,7 @@ unpackaged and self-contained for `win-x64`.
 
 ## Configuration
 
-| Variable | Meaning |
-| --- | --- |
-| `FASHYY_API_BASE_URL` | Absolute HTTP or HTTPS base URL; defaults to `http://127.0.0.1:8000` |
-| `FASHYY_API_TOKEN` | Optional bearer token sent as `Authorization: Bearer <token>` |
-
-The shell prefills these values from the environment. The token is stored in
-the Windows Credential Locker when you connect, so it survives a restart
-without being written to a plain-text file. `FASHYY_API_BASE_URL` must use
-HTTPS unless it points at this machine.
+Select Hosted in the app and test the HTTPS server before saving it. The optional token uses the Windows Credential Locker. The smoke harness reads the existing environment variables.
 
 ## Wardrobe
 

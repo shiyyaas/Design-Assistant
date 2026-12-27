@@ -113,7 +113,8 @@ public sealed partial class MainWindow
             var element = new MediaPlayerElement { Height = 360, AreTransportControlsEnabled = true };
             element.SetMediaPlayer(player);
             element.Source = MediaSource.CreateFromStorageFile(clip);
-            Body.Children.Add(element);
+            var observations = new StackPanel { Spacing = 12 };
+            Body.Children.Add(Split(element, observations));
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
             cleanup = () =>
             {
@@ -144,7 +145,7 @@ public sealed partial class MainWindow
             foreach (var moment in events)
             {
                 var key = events.IndexOf(moment).ToString();
-                var panel = Section($"{moment.Start:0.00}s · {moment.Metric.Replace('_',' ')}");
+                var panel = Section($"{moment.Start:0.00}s · {moment.Metric.Replace('_',' ')}", observations);
                 panel.Children.Add(Text(moment.Direction));
                 var label = Text(unseen.Contains(key) ? "Unseen" : "Observed");
                 panel.Children.Add(label);

@@ -27,6 +27,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="..\..\android\app\src\main\res\font\inter_400.ttf" Link="Assets\inter.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\android\app\src\main\assets\inter_license.txt" Link="Assets\inter_license.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\android\app\src\main\res\font\jetbrains_400.ttf" Link="Assets\mono.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\android\app\src\main\assets\jetbrains_license.txt" Link="Assets\jetbrains_license.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.251107005" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.9169" />
   </ItemGroup>

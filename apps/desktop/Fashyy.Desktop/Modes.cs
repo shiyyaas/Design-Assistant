@@ -18,6 +18,11 @@ public sealed partial class MainWindow
         var hosted = Section("Hosted");
         hosted.Children.Add(Text("Connect to your server for garment extraction and runway analysis."));
         hosted.Children.Add(Button("Connect to server", Hosted));
+        var left = (Border)Body.Children[Body.Children.Count - 2];
+        var right = (Border)Body.Children[Body.Children.Count - 1];
+        Body.Children.Remove(left);
+        Body.Children.Remove(right);
+        Body.Children.Add(Split(left, right));
         Body.Children.Add(Text("Local and Hosted data are stored separately. Switching never transfers data."));
     }
 
@@ -146,6 +151,15 @@ public sealed partial class MainWindow
             Body.Children.Add(Button("Test connection / edit server", Hosted));
             Body.Children.Add(Button("Switch mode", Choose, true));
         }));
+        var appearance = Section("Appearance");
+        var theme = new ComboBox { Header = "Theme", ItemsSource = new[] { "System", "Light", "Dark" },
+            SelectedIndex = (int)Root.RequestedTheme };
+        theme.SelectionChanged += (_, _) =>
+        {
+            Root.RequestedTheme = (ElementTheme)theme.SelectedIndex;
+            File.WriteAllText(Path.Combine(folder, "theme"), Root.RequestedTheme.ToString());
+        };
+        appearance.Children.Add(theme);
         var privacy = Section("Camera & data privacy");
         privacy.Children.Add(Text("Mirror frames stay on this device. Runway clips delete after seven days."));
         privacy.Children.Add(Button("Camera settings", async () => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-webcam"))));
@@ -161,6 +175,13 @@ public sealed partial class MainWindow
             foreach (var id in History().ToArray()) await RemoveClip(id, ct);
             Settings();
         }))));
-        Section("About Fashyy").Children.Add(Text("Fashyy · WinUI 3 · .NET 8"));
+        var about = Section("About Fashyy");
+        about.Children.Add(Text("Fashyy · WinUI 3 · .NET 8"));
+        about.Children.Add(Button("Open-source licenses", () =>
+        {
+            Page("Open-source licenses", Settings);
+            foreach (var name in new[] { "inter", "jetbrains" })
+                Body.Children.Add(Text(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", name + "_license.txt"))));
+        }));
     }
 }

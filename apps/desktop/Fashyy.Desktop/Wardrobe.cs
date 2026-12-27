@@ -1,4 +1,5 @@
 using Fashyy.Desktop.Core;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -135,21 +136,22 @@ public sealed partial class MainWindow
         var card = selected!;
         Page("Garment detail", Clothes);
         var picture = new Image { Source = card.Image, Height = 360 };
-        Body.Children.Add(picture);
-        Body.Children.Add(Text(NameOf(card), 24, true));
-        Body.Children.Add(Text(card.Garment.Category + " · " + card.Subtitle));
-        Body.Children.Add(Button("Original", () => Work(async ct =>
+        var editor = new StackPanel { Spacing = 12 };
+        Body.Children.Add(Split(picture, editor));
+        editor.Children.Add(Text(NameOf(card), 24, true));
+        editor.Children.Add(Text(card.Garment.Category + " · " + card.Subtitle));
+        editor.Children.Add(Button("Original", () => Work(async ct =>
         {
             picture.Source = await Picture(api == null ? File.ReadAllBytes(FileFor(card.Id, ".photo"))
                 : await api.GetOriginalAsync(card.Id, ct));
         })));
-        Body.Children.Add(Button("Cutout", () => picture.Source = card.Image));
-        Body.Children.Add(Button("Edit garment", () => Edit(card, false), true));
-        Body.Children.Add(Button("Edit anchors", () => Anchors(card)));
-        Body.Children.Add(Button("Create 3D model", ModelSetup));
-        if (Eligible(card.Garment)) Body.Children.Add(Button("Preview", CameraSetup));
-        else Body.Children.Add(Text("Mirror requires a verified top or outerwear piece."));
-        Body.Children.Add(Button("Delete garment", () => Confirm("Delete garment?", "Remove this photo and cutout? Saved looks will show a missing item.", () => Work(async ct =>
+        editor.Children.Add(Button("Cutout", () => picture.Source = card.Image));
+        editor.Children.Add(Button("Edit garment", () => Edit(card, false), true));
+        editor.Children.Add(Button("Edit anchors", () => Anchors(card)));
+        editor.Children.Add(Button("Create 3D model", ModelSetup));
+        if (Eligible(card.Garment)) editor.Children.Add(Button("Preview", CameraSetup));
+        else editor.Children.Add(Text("Mirror requires a verified top or outerwear piece."));
+        editor.Children.Add(Button("Delete garment", () => Confirm("Delete garment?", "Remove this photo and cutout? Saved looks will show a missing item.", () => Work(async ct =>
         {
             await Remove(card, ct);
             selected = null;

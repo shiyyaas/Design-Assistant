@@ -14,9 +14,9 @@ Fashyy is a BCA final-year project exploring garment organisation, live outfit p
 
 ## Project status
 
-**Android and Windows are both required release artifacts.** Android was designed first, followed by Windows desktop adaptation. The [Stitch UI inventory](docs/blueprint/UI-INVENTORY.md) contains 25 Android and 26 Windows frames (51 total, including state boards). Designs are ready for export and implementation review, not proof of implemented features.
+**Android and Windows are both required release artifacts.** Android was designed first, followed by Windows desktop adaptation. The [Stitch UI inventory](docs/blueprint/UI-INVENTORY.md) contains 30 Android and 31 Windows frames (61 total, including setup and state boards).
 
-The existing native Android and WinUI 3 Windows clients have wardrobe and runway foundations; device validation is pending. The [step plan](docs/blueprint/PLAN.md) now targets 3D garment viewing and live Mirror on both platforms, gated by measured hardware capability. Android M0 ([spike](apps/android-m0-spike/README.md)) needs measurements across an expanding Android cohort (Vivo Y50/Y30 are available examples, not exclusive targets); the target Windows laptop likewise needs a webcam and 3D benchmark. No FPS or fidelity claims are implied by designs. Every release tag must produce a signed APK and Windows x64 download.
+The native clients include mode selection, wardrobe, saved looks, runway review, camera previews and interactive 3D demonstrations. Device validation is pending. The [step plan](docs/blueprint/PLAN.md) now targets 3D garment viewing and live Mirror on both platforms, gated by measured hardware capability. Android M0 ([spike](apps/android-m0-spike/README.md)) needs measurements across an expanding Android cohort (Vivo Y50/Y30 are available examples, not exclusive targets); the target Windows laptop likewise needs a webcam and 3D benchmark. No FPS or fidelity claims are implied by designs. Every release tag must produce a signed APK and Windows x64 download.
 
 The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stores garments with six warp anchors and analyses uploaded runway clips. See [Results](docs/RESULTS.md) for existing measurements and open evaluation questions. Native performance remains unmeasured.
 
@@ -29,7 +29,7 @@ The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stor
 | Android | Native Kotlin, Room/SQLite and on-device inference | Configured FastAPI server |
 | Windows | Bundled app-managed Python/FastAPI service, per-user data and models | Configured FastAPI server |
 
-No account or mandatory cloud service. Validated Local features will work offline after model setup; Windows will not require manual Python/Docker/terminal setup. Current releases still use the existing configured API; standalone implementation is pending. See [Operating modes decision](docs/blueprint/OPERATING-MODES.md).
+No account or mandatory cloud service. Validated Local features will work offline after model setup; Windows will not require manual Python/Docker/terminal setup. The frontend supports manual Local catalogues and playback. Automated Local processing remains pending. See [Operating modes decision](docs/blueprint/OPERATING-MODES.md).
 
 ## Objectives
 

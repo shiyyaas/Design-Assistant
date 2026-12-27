@@ -28,6 +28,8 @@ public sealed partial class MainWindow : Window
     private GarmentCard? selected;
     private Action? goBack;
     private Action? cleanup;
+    private readonly FontFamily inter = new("ms-appx:///Assets/inter.ttf#Inter");
+    private readonly FontFamily mono = new("ms-appx:///Assets/mono.ttf#JetBrains Mono");
     private readonly SolidColorBrush black = new(Microsoft.UI.Colors.Black);
     private readonly SolidColorBrush white = new(Microsoft.UI.Colors.White);
     private readonly SolidColorBrush border = new(Windows.UI.Color.FromArgb(255,229,229,229));
@@ -36,7 +38,13 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Directory.CreateDirectory(folder);
-        Root.RequestedTheme = ElementTheme.Light;
+        Root.RequestedTheme = Enum.TryParse<ElementTheme>(File.Exists(Path.Combine(folder, "theme"))
+            ? File.ReadAllText(Path.Combine(folder, "theme")) : "Light", out var theme) ? theme : ElementTheme.Light;
+        Root.SizeChanged += (_, e) =>
+        {
+            Sidebar.Width = compact || e.NewSize.Width < 850 ? 72 : 220;
+            DrawNavigation();
+        };
         Root.Loaded += (_, _) =>
         {
             state = File.Exists(config) ? File.ReadAllText(config) : "";
@@ -72,7 +80,7 @@ public sealed partial class MainWindow : Window
     private void Toggle_Click(object sender, RoutedEventArgs e)
     {
         compact = !compact;
-        Sidebar.Width = compact ? 72 : 220;
+        Sidebar.Width = compact || Root.ActualWidth < 850 ? 72 : 220;
         DrawNavigation();
     }
 
@@ -85,7 +93,7 @@ public sealed partial class MainWindow : Window
             var button = Button(label, click, route == label, true);
             var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
             row.Children.Add(new FontIcon { Glyph = glyph, FontSize = 18 });
-            if (!compact) row.Children.Add(Text(label, 14, true));
+            if (Sidebar.Width > 72) row.Children.Add(Text(label, 14, true));
             button.Content = row;
             ToolTipService.SetToolTip(button, label);
             panel.Children.Add(button);
@@ -93,7 +101,7 @@ public sealed partial class MainWindow : Window
         Add(Navigation, "Wardrobe", "\uE7BF", Clothes);
         Add(Navigation, "Mirror", "\uE722", Mirror);
         Add(Navigation, "Runway", "\uE768", Runs);
-        if (!compact) Bottom.Children.Add(Text($"{cards.Count} PIECES · {(local ? "LOCAL" : "HOSTED")}", 12));
+        if (Sidebar.Width > 72) Bottom.Children.Add(Text($"{cards.Count} PIECES · {(local ? "LOCAL" : "HOSTED")}", 12));
         Add(Bottom, "Settings", "\uE713", Settings);
     }
 
@@ -112,12 +120,13 @@ public sealed partial class MainWindow : Window
         Toggle.Visibility = Sidebar.Visibility = setup ? Visibility.Collapsed : Visibility.Visible;
         DrawNavigation();
         if (back != null) Body.Children.Add(Button("← Back", back));
-        Body.Children.Add(Text(title.ToUpperInvariant(), 32, true));
+        var heading = Text(title.ToUpperInvariant(), Root.ActualWidth < 900 ? 28 : 40, true);
+        Body.Children.Add(heading);
     }
 
     private TextBlock Text(string value, double size = 14, bool bold = false) => new()
     {
-        Text = value, FontSize = size, TextWrapping = TextWrapping.Wrap,
+        Text = value, FontFamily = size == 12 && !bold ? mono : inter, FontSize = size, TextWrapping = TextWrapping.Wrap,
         FontWeight = bold ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal
     };
 
@@ -135,11 +144,31 @@ public sealed partial class MainWindow : Window
         return button;
     }
 
-    private StackPanel Section(string title)
+    private Grid Split(FrameworkElement left, FrameworkElement right)
+    {
+        var grid = new Grid { ColumnSpacing = 24, RowSpacing = 16 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        grid.Children.Add(left);
+        grid.Children.Add(right);
+        grid.SizeChanged += (_, args) =>
+        {
+            bool wide = args.NewSize.Width >= 740;
+            grid.ColumnDefinitions[1].Width = new GridLength(wide ? 1 : 0, GridUnitType.Star);
+            Grid.SetColumn(right, wide ? 1 : 0);
+            Grid.SetRow(right, wide ? 0 : 1);
+        };
+        Grid.SetColumn(right, 1);
+        return grid;
+    }
+
+    private StackPanel Section(string title, StackPanel? target = null)
     {
         var panel = new StackPanel { Spacing = 12, Padding = new Thickness(16) };
         panel.Children.Add(Text(title.ToUpperInvariant(), 14, true));
-        Body.Children.Add(new Border { BorderBrush = border, BorderThickness = new Thickness(1),
+        (target ?? Body).Children.Add(new Border { BorderBrush = border, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8), Child = panel });
         return panel;
     }
