@@ -37,7 +37,7 @@ The answer is **yes as a proposed architecture**, but local processing is not ye
 | Weak device | Can degrade/disable individual capabilities; no silent upload | Offloads inference to laptop | Offloads inference to server |
 | User experience | First launch selects local; no connection form | Advanced Hosted/connect option labelled local-network server | First launch asks URL, optional token, test connection |
 
-**Recommendation:** two product choices, Local and Connect to server (Hosted). A LAN personal PC server belongs under the latter, never mislabel it as phone-local. For development use the already working FastAPI on the laptop. Do not require Docker, WSL, a paid GPU, or internet once Local models are ready. The target HP EliteBook (i5-4310U, 12 GB RAM, integrated HD 4400) may lack usable Docker Desktop virtualization; native Windows Python + FFmpeg is a better first spike. Confirm versions and supported wheels on the actual PC. For Android hardware (Vivo Y50 primary, Vivo Y30 floor), performance is not established.
+**Recommendation:** two product choices, Local and Connect to server (Hosted). A LAN personal PC server belongs under the latter, never mislabel it as phone-local. For development use the already working FastAPI on the laptop. Do not require Docker, WSL, a paid GPU, or internet once Local models are ready. The target HP EliteBook (i5-4310U, 12 GB RAM, integrated HD 4400) may lack usable Docker Desktop virtualization; native Windows Python + FFmpeg is a better first spike. Confirm versions and supported wheels on the actual PC. For Android, target broad compatible devices; Vivo Y50 and Y30 are available examples only. Performance is not established. See [cross-device challenges](ANDROID-LOCAL-CHALLENGES.md).
 
 ## 4. Android: native pipeline instead of bundling the current server
 
@@ -143,7 +143,7 @@ Run cold/warm at least three repeats per device and condition; do not call a des
 
 1. Freeze API/domain DTOs, audit actual routes, design job/mode capability contracts and add fake providers to Android UI work. Preserve existing hosted path.
 2. Android standalone storage/CRUD, model manager and flat-lay ORT proof; compare full and lightweight candidates. Add worn and classifier/anchors only when quality gates pass.
-3. Refactor streaming runway in Python, build cross-platform fixtures; Kotlin media decoder/pose/numerical port, compare phase/event/abstention. Benchmark both phones and cancellation.
+3. Refactor streaming runway in Python, build cross-platform fixtures; Kotlin media decoder/pose/numerical port, compare phase/event/abstention. Benchmark the expanding cross-device cohort and cancellation.
 4. Implement mode chooser, hosted form and settings switch, secure storage, no-auto-upload policies and capability UI. Run offline and hosted integration tests.
 5. Windows: first native Python/FFmpeg sidecar spike, then packaged lifecycle. UI uses same mode/provider concepts, existing HTTP client for sidecar and hosted. Benchmark target Windows 10 laptop offline.
 6. Validate Mirror + 3D independently in both modes; release only capabilities whose gates pass. Export research measurements and update blueprint, API and UI inventory when approved. Preserve dual-client release policy; may ship supported modes incrementally, with clear limitations rather than claiming full standalone support prematurely.

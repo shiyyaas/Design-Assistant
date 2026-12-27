@@ -8,3 +8,5 @@
 - [Sources and verification notes](REFERENCES.md)
 
 - [Local and hosted operating modes: feasibility research](LOCAL-HOSTED-MODES.md)
+
+- [Android local processing challenges and cross-device benchmark protocol](ANDROID-LOCAL-CHALLENGES.md)

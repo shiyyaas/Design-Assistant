@@ -79,7 +79,7 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 | D5 | Windows baseline is a zip containing the executable and its dependencies. A single-file `.exe` is optional only after a launch test passes. | WinUI 3 single-file publishing has extra requirements and extracts dependencies at first launch. |
 | D6 | Version comes from the `v*` tag; both clients use the same version string. | One release must not contain files with different versions. |
 | D7 | Android release must be signed; missing signing secrets fail the release. | An unsigned APK is not a release artifact. |
-| D8 | Android mirror policy is decided by measurement per device, not by an allowlist. | The two target phones span two hardware tiers. |
+| D8 | Android mirror policy is decided by measurement per device, not by an allowlist. | Test a growing device cohort; gate features by measured capability, not phone model. |
 
 ## 5. Current baseline
 
@@ -104,7 +104,7 @@ Before UI implementation, export Stitch screens/assets, review the [51-frame inv
 - Record the current backend test result and the current Android spike build.
 - Compare `docs/API-CONTRACT.md` with the running routes and note every drift.
 - Confirm the scope, out-of-scope list, and decisions in this plan.
-- Record the two target Android devices and the Windows target machine.
+- Record available Android test devices across hardware/OS tiers and the Windows target machine; expand the Android cohort as access grows.
 - Identify the signing secrets and the hosted API URL as external dependencies.
 
 **Output.** [BASELINE.md](BASELINE.md) with the test result, route list, contract
@@ -216,8 +216,7 @@ retention checks pass; no known drift remains.
 
 **Output.** A debug APK and a signed release APK built from the production app.
 
-**Done when.** A garment can be added, corrected, searched, and deleted on both
-Vivo phones; CI is green.
+**Done when.** A garment can be added, corrected, searched, and deleted across the available Android test cohort; CI is green and coverage gaps are recorded.
 
 **Gate.** No mirror integration until Step 7 passes.
 
@@ -248,7 +247,7 @@ smoke test still passes; the app does not bundle Python or server-side model fil
 
 **Work.**
 
-- Run the M0 spike on the Vivo Y50 and Vivo Y30.
+- Run the M0 spike across available compatible Android devices; Vivo Y50/Y30 are optional examples, not mandatory or exclusive. Add other hardware tiers and runtime environments as available.
 - Record median FPS, p95 overlay age, longest hold, collar drift, hand-over-logo
   result, thermal behavior, rotation, background, and camera-switch stability.
 - Write a one-page report per phone and attach the trace CSV.
@@ -257,12 +256,9 @@ smoke test still passes; the app does not bundle Python or server-side model fil
 **Output.** Measurement report and trace files in `apps/android-m0-spike/` and
 `docs/RESULTS.md`.
 
-**Done when.** Both devices are measured, or the step is explicitly recorded as
-blocked by missing hardware.
+**Done when.** The available cohort is measured, support decisions are recorded per profile and untested device classes are explicitly listed; if no hardware is available the step is blocked.
 
-**Gate.** A pass is measured evidence, not an opinion. If the Y50 fails, the
-mirror is deferred. If the Y50 passes and the Y30 falls short, the mirror is
-device-gated.
+**Gate.** A pass is measured evidence. Enable the full or reduced profile only for demonstrated runtime capability; unsupported devices retain other validated features. A failure on one device does not defer Mirror globally. See [cross-device protocol](../research/shared/ANDROID-LOCAL-CHALLENGES.md).
 
 ### Step 8 — Android mirror alpha
 
@@ -366,7 +362,7 @@ defect remains; accessibility checks pass.
 
 - Tag a release candidate and run the release workflow.
 - Download both assets and verify `SHA256SUMS.txt`.
-- Install the APK on the Vivo Y50 and Y30.
+- Install the APK across the recorded Android test cohort; include available older and newer supported devices and list coverage gaps.
 - Launch the Windows executable on the Windows 10 target machine.
 - Run the backend verification script against the hosted API.
 - Confirm no camera frames leave the device during mirror use.
@@ -423,7 +419,7 @@ parallel after their client’s wardrobe step. Step 8 is conditional on Step 7. 
 | --- | --- | --- |
 | Backend contract | Backend tests and contract examples | `pytest`; compare examples with responses |
 | Android build | Release build plus signature check | `./gradlew :app:assembleRelease`; `apksigner verify` |
-| Android wardrobe | Device test on both phones | Add, search, correct, delete |
+| Android wardrobe | Device tests across available hardware/OS cohorts | Add, search, correct, delete |
 | Android mirror | M0 trace and report | CSV plus report per phone |
 | Android runway | API and device test | Full clip, abstention, delete, retention |
 | Windows build | Publish plus smoke test | `dotnet publish`; `Fashyy.Desktop.exe --smoke-test` |

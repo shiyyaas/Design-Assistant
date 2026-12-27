@@ -10,9 +10,9 @@ tested, and linked here.
 | 2. Windows walking skeleton | Done | `apps/desktop/`; core tests `17 passed`; Windows CI run `50102328012` publishes, smoke-tests, and zips the WinUI app |
 | 3. Dual-platform release walking skeleton | Done | `.github/workflows/release.yml`; tag run `50228259850` published signed `v0.1.2` APK, Windows x64 zip, and checksums from one tag |
 | 4. Backend contract hardening | Done | `docs/API-CONTRACT.md`; backend `39 passed`; pagination, Looks, runway status/delete, tombstones, cleanup queue, and seven-day retention |
-| 5. Android production shell and wardrobe | In verification | `apps/android/`; Android CI run `50102327963` builds and tests the debug APK; install on both phones is pending |
+| 5. Android production shell and wardrobe | In verification | `apps/android/`; Android CI run `50102327963` builds and tests the debug APK; physical device validation is pending |
 | 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `50102328012` builds the wardrobe; interactive checks on the target laptop are pending |
-| 7. Android mirror measurement gate | Blocked | No measurement on Vivo Y50 or Vivo Y30 |
+| 7. Android mirror measurement gate | Blocked | No current measured Android gate; available Vivo Y50/Y30 examples are not mandatory; expand the cohort |
 | 8. Android mirror alpha | Not started | Depends on Steps 5 and 7 |
 | 9. Android runway | In verification | `apps/android/` runway upload/review, Media3 playback, timeline chips, and click-to-seek; Android CI run `50102327963`; device validation pending |
 | 10. Windows runway | In verification | `apps/desktop/` runway upload/review, `MediaPlayerElement` playback, and click-to-seek; Windows CI run `50102328012`; manual validation pending |
@@ -97,8 +97,7 @@ The supplied Stitch inventory covers 51 frames across Android and Windows. This 
 - Android CI run `50102327963` runs unit tests and builds a debug APK.
 - The bearer token is stored with Keystore-backed `EncryptedSharedPreferences`;
   plain HTTP is limited to localhost and the emulator in debug builds.
-- Installing and exercising the APK on the Vivo Y50 and Vivo Y30 is still
-  pending, so Step 5 remains in verification.
+- Installing and exercising the APK across available Android devices, including Vivo examples if available, is still pending, so Step 5 remains in verification.
 
 ## Step 6 evidence
 
@@ -149,7 +148,7 @@ After downloading `Fashyy-0.1.3.apk` and `Fashyy-Windows-x64.zip` from the
 release, follow [`docs/RELEASE-CHECKLIST.md`](../RELEASE-CHECKLIST.md). The
 short version:
 
-- Android: install on both Vivo phones; add and delete a garment; upload a
+- Android: install across available test cohorts; add and delete a garment; upload a
   full-body clip; tap a timeline chip and confirm playback seeks; upload a
   waist-up clip and confirm abstention; delete the analysis.
 - Windows: unzip and run the companion; connect to the service; exercise

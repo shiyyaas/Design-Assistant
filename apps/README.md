@@ -15,19 +15,17 @@ Two clients, one service.
 
 Both consume the same contract: [API-CONTRACT.md](../docs/API-CONTRACT.md).
 
-The Android mirror is gated by the Step 7 measurement on both Android phones. If
-the Vivo Y50 passes and the Vivo Y30 falls short, the mirror is gated by device
-capability; the Y30 keeps Wardrobe + Runway. If the Y50 fails, the mirror moves
-to a later experiment. Windows Mirror is now a v1 target, independently gated by Step 7W; no performance promise. See [PLAN.md](../docs/blueprint/PLAN.md),
+Android Mirror is gated by measured capability across an expanding device cohort, not by the model name. A device that falls short of the reduced profile keeps its other supported features. Vivo Y50/Y30 are available test examples only. Windows Mirror is now a v1 target, independently gated by Step 7W; no performance promise. See [PLAN.md](../docs/blueprint/PLAN.md),
 [PRODUCT.md](../docs/blueprint/PRODUCT.md), and
 [ARCHITECTURE.md](../docs/blueprint/ARCHITECTURE.md).
 
-## Target devices
+## Available test examples and expanding device coverage
 
 | Role | Device | Spec | Use |
 |---|---|---|---|
-| **Primary Android** | **Vivo Y50** | Snapdragon 665, Adreno 610, 8 GB | Product target; Step 7 pass gate |
-| **Floor Android** | **Vivo Y30** | Helio P35, PowerVR GE8320, 4–6 GB, Android 10 | Stress test; mirror may be disabled |
+| Android sample | Vivo Y50 | Snapdragon 665, Adreno 610 | Available example; no exclusive gate |
+| Android sample | Vivo Y30 | Helio P35, PowerVR GE8320 | Available example; measure independently |
+| Additional Android devices | As available | Diverse OS/SoC/GPU/ABI/memory/page size | Expand cohort across entry, midrange, and high capability |
 | Windows companion | i5-4310U, 12 GB, Windows 10 | 2-core Haswell, HD 4400 | Companion; measure first |
 
 ## Shared requirements

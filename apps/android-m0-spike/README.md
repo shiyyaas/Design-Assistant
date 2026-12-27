@@ -1,7 +1,7 @@
 # Fashyy M0 Android spike
 
-A throwaway Android app that measures the live-mirror pipeline on the two target
-phones. It is not the v1 app. The goal is a trace, not a polished wardrobe.
+A throwaway Android app that measures the live-mirror pipeline on a growing cohort of compatible Android
+devices. It is not the v1 app. The goal is a trace, not a polished wardrobe.
 
 ## What it does
 
@@ -91,7 +91,8 @@ describes what the viewer actually saw, not what the camera captured.
 
 ## M0 protocol
 
-Use the same protocol on the Vivo Y50 (primary) and Vivo Y30 (floor). Record
+Use the same protocol on available compatible Android devices across hardware tiers.
+Vivo Y50 and Y30 are examples only. Record
 the outcome in [`M0-REPORT.md`](M0-REPORT.md). Measure on the front camera;
 the back camera exists for the switch check.
 
@@ -105,7 +106,7 @@ the back camera exists for the switch check.
 
 Pass criteria from the blueprint:
 
-| Criterion | Vivo Y50 | Vivo Y30 |
+| Criterion | Full profile (any device) | Reduced profile (any device) |
 | --- | --- | --- |
 | Median frame rate | ≥24 fps | ≥15 fps on the ladder |
 | p95 overlay age | ≤100 ms | ≤150 ms |
@@ -114,6 +115,8 @@ Pass criteria from the blueprint:
 | Collar drift | <5% shoulder width | <8% shoulder width |
 | Thermal | no recurring stall in 10 min | no crash; degradation allowed |
 | Crash-free | rotation, background, camera switch | rotation, background, camera switch |
+
+Classify each device independently; a failed gate disables Mirror on that device, not the product globally. See the [cross-device challenge protocol](../../docs/research/shared/ANDROID-LOCAL-CHALLENGES.md).
 
 ## Limitations
 

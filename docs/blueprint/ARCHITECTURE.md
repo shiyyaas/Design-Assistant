@@ -17,7 +17,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | T2 | Windows runtime | **WinUI 3 + C#/.NET 8**; evaluate native webcam capture/inference/rendering interop in Steps 7W–8W. | Microsoft recommends C# WinUI 3 unless C++ performance or no-GC requirements apply. No Windows camera runtime is selected or measured yet. |
 | T3 | Mirror scope | **Tops and fitted outerwear only.** | The warp cannot supply hidden arms or loose silhouettes. |
 | T4 | Mirror pipeline | **CameraX zero-copy → 500 px analysis → Pose Lite + Selfie Multiclass → six anchors → smoothing → TPS 20×28 → GLES 3 → one blend.** No second restoration pass. | `OCCLUSION.md` found the archived second pass painted the old shirt back; 500 px is the measured useful analysis width. |
-| T5 | Mirror gate | **Step 7 measurement on both phones; Step 7W on Windows.** Y50 passes + Y30 falls short → **device-gated mirror**; Y50 fails → Android ships Wardrobe + Runway. | No phone FPS target has been validated; the two phones span two hardware tiers. |
+| T5 | Mirror gate | **Step 7 across available Android test cohorts; Step 7W on Windows.** Enable full/reduced Mirror only by independently measured device capability. | No phone FPS target has been validated; a failed device does not gate others. |
 | T6 | Data topology | **One hosted FastAPI + SQLite, single user; device cache; no sync.** | Two-device sync adds conflict and privacy work v1 cannot absorb. |
 | T7 | Auth | **Bearer token on the hosted demo; no accounts.** | Keeps a public demo from being an open wardrobe without building identity. |
 | T8 | API contract | **Code is the source of truth.** Decode errors 422; unsupported format 415; missing assets 404; add runway status/delete and garment pagination. | `API-CONTRACT.md` says this, but it has drifted from `validation.py`, `ingest.py`, and `garments.py`. |
@@ -72,8 +72,8 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | Component | Choice | Version / constraint |
 |---|---|---|
 | Android language | Kotlin + Jetpack Compose | Kotlin 2.x, Compose BOM current at build |
-| Android min SDK | **26** (Android 8.0) | Zero-copy fast path on 29+; CPU fallback below |
-| Android target SDK | Current stable at build | Vivo Y30 Android 10 / API 29; Vivo Y50 Android 10+; confirm the exact build on each |
+| Android min SDK | Current build **29** (Android 10); broader support subject to SDK/ABI audit | Historical API 26 proposal is not implemented; verify pinned native SDKs before changing minimum |
+| Android target SDK | Current stable at build | Test compatible OS/ABI/page sizes; record actual builds and delegates, including older and recent Android devices |
 | Camera | CameraX `Preview` + `ImageAnalysis` | 1.7.0+ for zero-copy; `STRATEGY_KEEP_ONLY_LATEST` |
 | Pose / segmentation | MediaPipe Tasks | `pose_landmarker_lite`, `selfie_multiclass_256x256` |
 | Render | OpenGL ES 3.0 | External OES texture + RGBA garment + R8UI mask |
@@ -87,14 +87,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | Media | FFmpeg / ffprobe | Sampling and probe |
 | Models | rembg 2.0.93, MediaPipe 1.4.0, ONNX Runtime | Pinned in `backend/requirements.txt` |
 
-**Android hardware reality.** Two phones define the range:
-
-| Role | Device | SoC / GPU | RAM | Expectation |
-|---|---|---|---|---|
-| **Primary target** | **Vivo Y50** | Snapdragon 665 / Adreno 610 | 8 GB | Closest to the research's budget row; the mirror has a realistic chance at 24 fps with the lite model and 500 px analysis |
-| **Minimum floor** | **Vivo Y30** | Helio P35 / PowerVR GE8320 | 4–6 GB | Below the research's budget row; a serial pose + segmentation pipeline may exceed 200 ms per frame |
-
-The Y50 is the device the product is designed for. The Y30 is the stress test: if the mirror works there, it works on most budget Android phones. If the Y30 falls short while the Y50 passes, the mirror is **gated by device capability** rather than dropped; the Y30 keeps Wardrobe + Runway and the app explains why. If the Y50 fails, the mirror moves to a later Android experiment and the Android app ships Wardrobe + Runway.
+**Android hardware reality.** Target broadly compatible Android devices. Vivo Y50 (Snapdragon 665 / Adreno 610) and Vivo Y30 (Helio P35 / PowerVR GE8320) are available test examples, not a fixed floor or primary target. Expand testing across available entry-level, midrange, higher-capability, diverse GPU and supported OS/ABI/page-size cohorts. Use measured runtime/model readiness, memory, throughput, quality and thermal capability for each feature; one device failure does not establish global support. See [Android local challenge protocol](../research/shared/ANDROID-LOCAL-CHALLENGES.md).
 
 **Windows hardware reality.** The i5-4310U is a 2-core/4-thread Haswell CPU with Intel HD Graphics 4400 and 12 GB RAM. Windows 11 is not officially supported on this CPU; assume Windows 10 64-bit. Windows Mirror is in the target scope but remains unimplemented and must pass its independent measurement gate. The 3D renderer and preparation pipeline also require separate benchmarks.
 
@@ -587,8 +580,8 @@ Windows webcam capture, pose/segmentation, TPS warping and rendering must stay l
 
 | Budget | Target | Notes |
 |---|---|---|
-| Android mirror — Y50 | ≥24 fps; p95 age ≤100 ms; no hold >150 ms | Primary target; Step 7 gate |
-| Android mirror — Y30 | ≥15 fps on the ladder; p95 age ≤150 ms | Floor; if missed, mirror disabled on that device |
+| Android mirror — full profile | ≥24 fps; p95 age ≤100 ms; no hold >150 ms | Any validated device; Step 7 gate |
+| Android mirror — reduced profile | ≥15 fps on the ladder; p95 age ≤150 ms | Any validated device; if missed, disable Mirror on that device |
 | Android memory | <250 MB above baseline | Models + textures + buffers |
 | Android thermal | No recurring stall in 10 min | Step down before throttling |
 | Windows | Cold start/API latency; webcam and 3D frame time, latency, memory and recovery measured independently; no FPS promise | i5-4310U / HD 4400 |
@@ -669,8 +662,8 @@ job creates the GitHub Release after both builds pass.
 
 | Risk | Mitigation |
 |---|---|
-| Vivo Y30 cannot sustain the mirror | Device-gated mirror; degradation ladder; Y30 keeps Wardrobe + Runway |
-| Vivo Y50 misses 24 fps | Step 7 gate; mirror moves to a later Android experiment; Android ships Wardrobe + Runway |
+| Device cannot sustain reduced mirror | Disable Mirror for that profile; retain other validated features |
+| Device misses full Mirror profile | Try validated reduced profile; independent capability decision, not a global release blocker |
 | MediaPipe segmentation is the bottleneck | Separate mask rate; reduce analysis size; fade when stale |
 | Windows runtime parity | WinUI 3 shell; local webcam spike, independent gate; disable unsupported feature |
 | Delete orphans files | Tombstone + cleanup queue |

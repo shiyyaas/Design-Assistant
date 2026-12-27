@@ -16,7 +16,7 @@ Fashyy is a BCA final-year project exploring garment organisation, live outfit p
 
 **Android and Windows are both required release artifacts.** Android was designed first, followed by Windows desktop adaptation. The [Stitch UI inventory](docs/blueprint/UI-INVENTORY.md) contains 25 Android and 26 Windows frames (51 total, including state boards). Designs are ready for export and implementation review, not proof of implemented features.
 
-The existing native Android and WinUI 3 Windows clients have wardrobe and runway foundations; device validation is pending. The [step plan](docs/blueprint/PLAN.md) now targets 3D garment viewing and live Mirror on both platforms, gated by measured hardware capability. Android M0 ([spike](apps/android-m0-spike/README.md)) is not yet measured on Vivo Y50/Y30; the target Windows laptop likewise needs a webcam and 3D benchmark. No FPS or fidelity claims are implied by designs. Every release tag must produce a signed APK and Windows x64 download.
+The existing native Android and WinUI 3 Windows clients have wardrobe and runway foundations; device validation is pending. The [step plan](docs/blueprint/PLAN.md) now targets 3D garment viewing and live Mirror on both platforms, gated by measured hardware capability. Android M0 ([spike](apps/android-m0-spike/README.md)) needs measurements across an expanding Android cohort (Vivo Y50/Y30 are available examples, not exclusive targets); the target Windows laptop likewise needs a webcam and 3D benchmark. No FPS or fidelity claims are implied by designs. Every release tag must produce a signed APK and Windows x64 download.
 
 The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stores garments with six warp anchors and analyses uploaded runway clips. See [Results](docs/RESULTS.md) for existing measurements and open evaluation questions. Native performance remains unmeasured.
 
@@ -90,6 +90,7 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 - [UI screen inventory and navigation](docs/blueprint/UI-INVENTORY.md)
 - [Screenshot upload guide](docs/screenshots/README.md)
 - [3D garment viewer research and implementation plan](docs/research/wardrobe/GARMENT-3D-PLAN.md)
+- [Android local challenges and broad-device benchmarks](docs/research/shared/ANDROID-LOCAL-CHALLENGES.md)
 - [Product blueprint](docs/blueprint/PRODUCT.md)
 - [Step plan](docs/blueprint/PLAN.md)
 - [Design blueprint](docs/blueprint/DESIGN.md)

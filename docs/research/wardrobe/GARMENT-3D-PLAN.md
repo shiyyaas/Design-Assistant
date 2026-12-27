@@ -9,7 +9,7 @@
 
 Determine the best practical way for a user to open a shirt, trousers or another owned garment in Fashyy and inspect a real rotatable 3D representation. Evaluate whether photo-conditioned reconstruction creates enough value beyond category templates to justify its computation, fidelity risks and complexity. A viewer is separate from the Android live Mirror and from the runway analyzer.
 
-Target Android first (Vivo Y50 / Y30), then the i5-4310U, HD 4400 Windows companion. Do not assume a cloud GPU, paid third-party service, account system or device sync. Keep the source garment photograph accessible and label unknown geometry.
+Target Android first across available device cohorts (Vivo Y50/Y30 are examples, not exclusive targets), then the i5-4310U, HD 4400 Windows companion. Do not assume a cloud GPU, paid third-party service, account system or device sync. Keep the source garment photograph accessible and label unknown geometry.
 
 ## Research sequence and deliverables
 
@@ -20,7 +20,7 @@ Target Android first (Vivo Y50 / Y30), then the i5-4310U, HD 4400 Windows compan
 | 3. Data and benchmark | Assemble same 12–24 consented/original garments photographed front/back/side, including plain, printed, long sleeve, trousers and hard cases. Separate observed inputs from held-out reference photos. | Sample manifest, capture guide, test cases and evaluation rubric | Establish fair comparison and ground truth for visible surfaces. |
 | 4. Baseline 3D viewer | Author original UV-authored T-shirt and trousers GLBs in Blender; implement isolated viewer spike and test interactions, rendering and cleanup. | Validated GLB fixtures, test harness, frame timing and screenshots | Confirm a real 3D renderer works independently of generating geometry. |
 | 5. Texture and reconstruction experiments | Compare fixed UV template, photo-conditioned template mapping, multi-view or deformation and one practical image-to-3D model if compute is available. Keep same input/held-out photos. | Side-by-side images, asset outputs, error/refusal cases and per-method benchmark | Determine the best fidelity/cost trade-off; reject uncertain invented details. |
-| 6. Product integration design | Select implementation from evidence, define UI flow, data lifecycle, cache/fallback, and backend changes only if needed. Validate on both Android targets and the Windows laptop. | Architecture decision record, UI spec, implementation checklist and acceptance criteria | Approve a bounded v1 and future work before merging production code. |
+| 6. Product integration design | Select implementation from evidence, define UI flow, data lifecycle, cache/fallback, and backend changes only if needed. Validate across the available Android cohort and the Windows laptop. | Architecture decision record, UI spec, implementation checklist and acceptance criteria | Approve a bounded v1 and future work before merging production code. |
 
 Do the phases in order; Phase 4 can run independently of expensive Phase 5 generation. Preserve the working Wardrobe/Looks/Mirror/Runway flows. Research and isolated spikes do not modify production client code or release milestones until a decision is agreed.
 
@@ -40,7 +40,7 @@ These are desk-review targets, not a ranking or a claim of installed-app testing
 
 | Repository / paper | Research purpose | Compute / rights / feasibility check |
 | --- | --- | --- |
-| [google/filament](https://github.com/google/filament) | Native Android GLB rendering | Run official sample on both target phones; check ABI, GPU backend, release lifecycle and dependency licence. |
+| [google/filament](https://github.com/google/filament) | Native Android GLB rendering | Run official sample across available Android device profiles; check ABI, GPU backend, release lifecycle and dependency licence. |
 | [google/model-viewer](https://github.com/google/model-viewer) | Windows WebView2 viewer candidate | Bundle locally; inspect WebGL/GPU status, orbit/reset, memory, offline behaviour, Apache-2.0 package licence at pinned version. |
 | [Khronos glTF-Validator](https://github.com/KhronosGroup/glTF-Validator) | Check geometry and texture package format | Validate all .glb results; separate runtime renderer and visual fidelity checks. |
 | [TripoSR](https://github.com/VAST-AI-Research/TripoSR) · [model card](https://huggingface.co/stabilityai/TripoSR) | First general single-image reconstruction comparison | Upstream advertises MIT model licence; verify dependencies, actual runtime and garment fidelity. Published A100 speed is not a CPU/mobile benchmark. |

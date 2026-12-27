@@ -19,9 +19,7 @@ sha256sum -c SHA256SUMS.txt
 
 ## Android
 
-- [ ] Install the APK on the Vivo Y50. Allow install from the file manager if
-      Android asks.
-- [ ] Install the same APK on the Vivo Y30.
+- [ ] Install the APK across the available Android device cohort (Vivo Y50/Y30 are optional examples); record OS, ABI, device profile and tested coverage gaps. Confirm native runtime loading and per-feature gates. Allow install from the file manager if Android asks.
 - [ ] Set the service URL and bearer token in **Service**.
 - [ ] Wardrobe: add a garment, confirm the suggested category, edit all six
       anchors, search, filter, and delete a garment.

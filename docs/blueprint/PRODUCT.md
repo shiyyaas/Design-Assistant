@@ -39,7 +39,7 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 **Primary persona — Aisha, 22, aspiring runway model.**
 
 - Final-year student, preparing for agency castings and student shows.
-- Android phones: **Vivo Y50** (Snapdragon 665, Adreno 610, 8 GB RAM) as the primary target; **Vivo Y30** (MediaTek Helio P35, PowerVR GE8320, 4–6 GB RAM, Android 10 / API 29) as the minimum floor and stress-test device.
+- Android phones across supported hardware and OS tiers. The Vivo Y50 (Snapdragon 665/Adreno 610) and Vivo Y30 (Helio P35/PowerVR GE8320) are available test examples, not the primary/floor product requirements or the only test devices. Recruit additional devices as available. See [Android challenge and capability protocol](../research/shared/ANDROID-LOCAL-CHALLENGES.md).
 - Owns 40–120 garments. Most exist only as camera-roll photos or in a pile.
 - Receives briefs by WhatsApp or Instagram: "black trousers, plain top, closed shoes."
 - Practices her walk in a hallway or a rented studio, films on her phone, and reviews by scrubbing the video.
@@ -96,7 +96,7 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 | Category coverage / precision | ≥60% answered; ≥90% correct when answered | 35 labelled garments | Step 5 |
 | Anchor acceptance | ≥70% saved without moving a handle | Pilot, edit distance | Step 5 |
 | Time to a saved look | ≤3 min for 8/10 participants | Task timing | Step 11 |
-| Mirror frame rate | ≥24 fps median on the Vivo Y50; the Vivo Y30 must reach ≥15 fps on the degradation ladder or the mirror is disabled on that device | Macrobenchmark + external 240 fps | Step 7 |
+| Mirror frame rate | ≥24 fps median for full mode; ≥15 fps on the degradation ladder with safe alignment/frame freshness, otherwise disable Mirror on that device | Macrobenchmark + external 240 fps | Step 7 |
 | Mirror overlay age | p95 ≤100 ms; no hold >150 ms | Frame-ID trace | Step 7 |
 | Mirror hand coverage | Correct layer order in 8/10 hand-over-logo trials | Blind review | Step 7 |
 | Runway event timing | Within 0.5 s of a reviewer's mark | 2 reviewers, 12 walkers | Step 9 |
@@ -585,9 +585,9 @@ deferred to a later milestone; it is part of the same release plan as Android.
 | 2 | Windows WinUI 3 walking skeleton builds and smoke-tests in CI |
 | 3 | One release workflow builds Android and Windows and publishes both |
 | 4 | Backend contract hardened; tests green |
-| 5 | Android production shell and wardrobe work on both target phones |
+| 5 | Android production shell and wardrobe work on the tested device cohort |
 | 6 | Windows wardrobe performs CRUD against the same API |
-| 7 | Android mirror measured on both phones; per-device decision recorded |
+| 7 | Android mirror measured across available devices/cohorts; per-feature capability decision recorded |
 | 8 | Android mirror alpha ships only where measurement passes |
 | 9 | Android runway works end to end |
 | 10 | Windows runway works end to end |
@@ -648,10 +648,10 @@ The rest of this document still uses the old milestone labels:
 
 ### Mirror
 
-- Vivo Y50 (primary) and Vivo Y30 (floor) are mandatory; add a third device if available.
+- Test across available entry-level, mid-range, higher-capability and compatibility cohorts. Vivo Y50/Y30 are optional available samples; add more as available. Report uncovered cohorts.
 - 20 hand-over-logo events, 10 slow turns, 5 exits and re-entries.
 - Metrics: layer-order errors, collar drift, recovery time, frame age p50/p95, fps, thermal drift.
-- Pass on the Y50: 8/10 hand events correct; collar drift <5%; p95 age ≤100 ms; no hold >150 ms. On the Y30: ≥15 fps with the ladder, or the mirror is disabled.
+- Full profile: ≥24 fps median, 8/10 hand events correct, collar drift <5%, p95 age ≤100 ms, no hold >150 ms. Reduced profile: ≥15 fps with the existing degradation ladder and validated freshness/occlusion; if missed, disable Mirror on that device. Test each independently; never decide product-wide support from one phone.
 
 ### Runway
 
@@ -665,7 +665,7 @@ The rest of this document still uses the old milestone labels:
 
 - Macrobenchmark + Perfetto FrameTimeline; frame-ID trace.
 - Report cold start, first aligned garment, p50/p95 frame age, fps, dropped captures, memory, battery, thermal status over 10 minutes.
-- Devices: Vivo Y50 (primary) and Vivo Y30 (floor). Record exact variant, Android build, and delegate actually used on each.
+- Devices: growing test cohort across OS, SoC/GPU, RAM and ABI. Vivo Y50/Y30 are examples only. Record exact variant, actual runtime/delegate and support outcome per feature.
 
 ### Windows companion
 
@@ -731,7 +731,7 @@ The rest of this document still uses the old milestone labels:
 | # | Decision | Choice | Rationale |
 |---|---|---|---|
 | P1 | Platform order | Android first; Windows desktop adaptation | Both are required release artifacts |
-| P2 | Mirror | Android and Windows, independently gated | Unproven on both phones and the target laptop |
+| P2 | Mirror | Android and Windows, independently gated | Unproven on the available Android cohort and target laptop |
 | P3 | Looks | Minimal | Casting journey needs a saved set |
 | P4 | Wardrobe home | Closet-first | User knows the piece she needs |
 | P5 | Look building | Pin-and-tray | Matches the "keep trousers, change shoes" task |

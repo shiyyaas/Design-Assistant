@@ -14,8 +14,10 @@ and keeps camera frames on the device. Runway review is implemented; device vali
   not implemented yet.
 - Unit tests cover garment, anchor, and runway JSON, including `video_url`.
 - Android CI builds and tests a debug APK.
-- Physical installation and gesture checks on the Vivo Y50 and Vivo Y30 are
-  still pending Step 5 verification.
+- Physical installation and gesture checks across an expanding compatible Android
+  device cohort are still pending Step 5 verification. Vivo Y50 and Y30 are example test devices, not required or exclusive targets.
+- Standalone local AI processing is a research target, not implemented. See the
+  [Android challenge protocol](../../docs/research/shared/ANDROID-LOCAL-CHALLENGES.md).
 
 ## Build
 

@@ -6,6 +6,7 @@
 | [Live mirror](mirror/README.md) | Competitor demos, tracking, segmentation, garment deformation, lighting, occlusion, generative try-on and GPU rendering and performance tests for Android and Windows |
 | [Runway](runway/README.md) | Walk technique, existing coaches, datasets, pose estimation, calibration, timing, reliability and personalised feedback |
 | [Shared research](shared/README.md) | Project-wide research, feasibility and references |
+| [Android local challenges](shared/ANDROID-LOCAL-CHALLENGES.md) | Model sizing, streaming, memory, battery/thermal, broader device compatibility and capability gates |
 | [Local / hosted operating modes](shared/LOCAL-HOSTED-MODES.md) | Standalone Android and Windows feasibility, existing API audit, mode chooser, privacy, model/decode risks and validation plan |
 | [Problem evidence](shared/PROBLEM-EVIDENCE.md) | Published evidence on wardrobe under-use, try-on trust and privacy; what it does and does not establish |
 | [Evidence index](EVIDENCE.md) | Which claims are measured, simulated, arithmetic or source review, and how to reproduce each |
