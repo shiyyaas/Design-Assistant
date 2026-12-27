@@ -1,15 +1,15 @@
 # Native clients
 
-Two clients, one service.
+Two native clients with manual Local and Hosted modes.
 
 | | Android | Desktop (Windows) |
 | --- | --- | --- |
-| Status | Production wardrobe and runway shell in [`android/`](android/README.md); device install in Step 5 | WinUI 3 wardrobe and runway in [`desktop/`](desktop/README.md); playback and timeline seek implemented |
+| Status | [`android/`](android/README.md) · Wardrobe, Look Builder, Runway, Mirror and 3D demo | [`desktop/`](desktop/README.md) · Wardrobe, saved-look repair, Runway, Mirror and 3D demo |
 | Language | Kotlin | C#/.NET 8 (WinUI 3) |
-| Camera | CameraX | Webcam capture candidate; not implemented |
-| Pose | MediaPipe Tasks, GPU delegate | Local inference candidate; measure first |
-| Render | OpenGL ES 3 | WinUI 3 |
-| Service | remote over HTTPS | remote over HTTPS |
+| Camera | Front-camera preview | MediaCapture webcam preview |
+| Pose | Tracking pending | Tracking pending |
+| Render | Compose Canvas | WinUI 3 Canvas |
+| Service | Manual Local or Hosted HTTPS | Manual Local or Hosted HTTPS |
 | Mirror | gated by Step 7 | v1 target, gated by Step 7W |
 | 3D | v1 target, validation pending | v1 target, validation pending |
 
@@ -28,9 +28,9 @@ Android Mirror is gated by measured capability across an expanding device cohort
 | Additional Android devices | As available | Diverse OS/SoC/GPU/ABI/memory/page size | Expand cohort across entry, midrange, and high capability |
 | Windows companion | i5-4310U, 12 GB, Windows 10 | 2-core Haswell, HD 4400 | Companion; measure first |
 
-## Operating modes (accepted; not yet implemented)
+## Operating modes
 
-Android Local uses native Kotlin, Room and local ML; Windows Local launches and manages a bundled existing Python/FastAPI runtime on secure loopback. Both retain Hosted connections, no accounts, explicit mode selection, model readiness and separate data. See [decision](../docs/blueprint/OPERATING-MODES.md).
+Both clients support manual Local storage. Future Android processing uses Kotlin, Room and local ML. Future Windows processing uses a bundled Python/FastAPI runtime on secure loopback. Both retain Hosted connections, no accounts, explicit mode selection, model readiness and separate data. See [decision](../docs/blueprint/OPERATING-MODES.md).
 
 ## Shared requirements
 

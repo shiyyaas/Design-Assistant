@@ -12,4 +12,4 @@ Choose Local or Hosted on first launch. Settings manages mode, permissions, stor
 
 ## Verification
 
-The [Android CI workflow](../../.github/workflows/android-ci.yml) builds and tests the debug APK on push. [Run 52149009016](https://github.com/shiyyaas/Design-Assistant/actions/runs/52149009016) passed and uploaded the `fashyy-android-debug` artifact. Download it for installation. Physical launch, permissions, interaction and visual comparison on the Vivo Y30 are pending. See the [screen inventory](../../docs/blueprint/UI-INVENTORY.md) and [progress record](../../docs/blueprint/PROGRESS.md).
+The [Android CI workflow](../../.github/workflows/android-ci.yml) builds and tests the debug APK on push. [Run 52150447383](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447383) passed and uploaded the `fashyy-android-debug` artifact. Download it for installation. Physical launch, permissions, interaction and visual comparison on the Vivo Y30 are pending. See the [screen inventory](../../docs/blueprint/UI-INVENTORY.md) and [progress record](../../docs/blueprint/PROGRESS.md).

@@ -10,15 +10,15 @@ tested, and linked here.
 | 2. Windows walking skeleton | Done | `apps/desktop/`; core tests `17 passed`; Windows CI run `50102328012` publishes, smoke-tests, and zips the WinUI app |
 | 3. Dual-platform release walking skeleton | Done | `.github/workflows/release.yml`; tag run `50228259850` published signed `v0.1.2` APK, Windows x64 zip, and checksums from one tag |
 | 4. Backend contract hardening | Done | `docs/API-CONTRACT.md`; backend `39 passed`; pagination, Looks, runway status/delete, tombstones, cleanup queue, and seven-day retention |
-| 4A. Operating-mode contracts and onboarding | In progress | [Decision accepted](OPERATING-MODES.md); Android onboarding and mode settings implemented |
+| 4A. Operating-mode contracts and onboarding | In progress | [Decision accepted](OPERATING-MODES.md); Both clients include onboarding and mode settings |
 | 5A. Android native Local | Not started | Native Room/ORT/MediaPipe port and validation pending |
 | 6A. Windows managed Local | Not started | Bundled FastAPI/FFmpeg worker and clean-machine validation pending |
-| 5. Android production shell and wardrobe | In verification | `apps/android/`; Wardrobe and Looks implemented. Android CI run 52149009016 uploaded the debug APK. Physical validation pending |
-| 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `50102328012` builds the wardrobe; interactive checks on the target laptop are pending |
+| 5. Android production shell and wardrobe | In verification | `apps/android/`; Wardrobe and Looks implemented. Android CI run 52150447383 uploaded the debug APK. Physical validation pending |
+| 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `52150447324` builds the wardrobe; interactive checks on the target laptop are pending |
 | 7. Android mirror measurement gate | Blocked | No current measured Android gate; available Vivo Y50/Y30 examples are not mandatory; expand the cohort |
 | 8. Android mirror alpha | Not started | Depends on Steps 5 and 7 |
 | 9. Android runway | In verification | `apps/android/` runway upload/review, Media3 playback, timeline chips, and click-to-seek; Replay, Mark unseen and history implemented. Device validation pending |
-| 10. Windows runway | In verification | `apps/desktop/` runway upload/review, `MediaPlayerElement` playback, and click-to-seek; Windows CI run `50102328012`; manual validation pending |
+| 10. Windows runway | In verification | `apps/desktop/` runway upload/review, `MediaPlayerElement` playback, and click-to-seek; Windows CI run `52150447324`; manual validation pending |
 | 7W. Windows Mirror measurement | Not started | New v1 target; no measured webcam results |
 | 8W. Windows Mirror integration | Not started | Depends on 7W passing |
 | 10A. 3D research and renderer gate | Not started | Research plan exists; benchmarks pending |
@@ -27,17 +27,21 @@ tested, and linked here.
 | 12. Release-candidate validation | Not started | Depends on Step 11 |
 | 13. Final release | Not started | Depends on Step 12 |
 
+## Frontend CI evidence
+
+Commit `5d6bc03` passed [Android CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447383), [Windows CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447324) and [backend CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447353). The debug APK and Windows ZIP are available as workflow artifacts. The Windows smoke test verifies configuration startup. The UI launch, interaction and visual checks remain pending.
+
 ## Android frontend checkpoint
 
 The Android source includes **Wardrobe, Looks, Runway, Mirror and the interactive 3D demo**. The [UI inventory](UI-INVENTORY.md) tracks 30 Android and 31 Windows frames. Android includes onboarding, settings, manual Local storage, Hosted API access, six-point anchor editing, missing-piece repair, Media3 playback and timestamp controls. Mirror uses a fixed camera overlay. The 3D viewer draws original procedural geometry with three silhouettes, rotation, zoom, reset and photo fallback.
 
 Debug builds include sample garments and simulated model setup. Automated Local processing, live tracking, reconstruction and the Windows worker remain separate integration gates. Hosted photo replacement and server-side cancellation require API support.
 
-Structural checks covered XML, source references, fonts, photos and 3D routes. [Android CI run 52149009016](https://github.com/shiyyaas/Design-Assistant/actions/runs/52149009016) passed the Gradle build and unit tests and uploaded the debug APK for e03e21f. **Physical launch, gestures and visual comparisons on the Vivo Y30 are pending**. Earlier CI results below apply to the previous implementation.
+Structural checks covered XML, source references, fonts, photos and 3D routes. [Android CI run 52150447383](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447383) passed the Gradle build and unit tests and uploaded the debug APK for 5d6bc03. **Physical launch, gestures and visual comparisons on the Vivo Y30 are pending**. Earlier CI results below apply to the previous implementation.
 
 ## Windows frontend checkpoint
 
-The WinUI shell includes a collapsible sidebar, mode selection and connection testing, manual Local storage, Hosted wardrobe and Runway, saved-look browsing and repair, webcam selection and a fixed overlay preview. The interactive 3D demonstration uses procedural geometry. [Windows CI run 52150038429](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150038429) passed the core tests, publish and smoke checks for 2053637. Interactive checks are pending. Full Look Builder remains Android-only.
+The WinUI shell includes a collapsible sidebar, mode selection and connection testing, manual Local storage, Hosted wardrobe and Runway, saved-look browsing and repair, webcam selection and a fixed overlay preview. The interactive 3D demonstration uses procedural geometry. [Windows CI run 52150447324](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447324) passed the core tests, publish and smoke checks for 5d6bc03. Interactive checks are pending. Full Look Builder remains Android-only.
 
 ## Step 2 evidence
 
