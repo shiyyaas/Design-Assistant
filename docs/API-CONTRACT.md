@@ -2,6 +2,8 @@
 
 > The target contract is in [docs/blueprint/ARCHITECTURE.md §5.8](blueprint/ARCHITECTURE.md#58-api-contract). This page describes the running service as of 17 December 2026.
 
+New Stitch target features (3D, replacement, cancellation, library and bulk actions) may require API work; see [target requirements](blueprint/ARCHITECTURE.md#585-new-ui-driven-requirements-not-running-endpoints). This document does not claim those endpoints exist.
+
 Both native clients talk to this service. The contract is generated from the
 running code in `backend/app/`, not from intention; where a client needs
 something the service does not return, the service changes first.

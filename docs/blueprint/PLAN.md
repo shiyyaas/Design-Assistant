@@ -14,17 +14,14 @@ Fashyy ships two native clients against one FastAPI service:
 
 | Client | Scope | Release artifact |
 | --- | --- | --- |
-| **Android** | Wardrobe, device-gated live mirror, runway review | Signed `Fashyy-<version>.apk` |
-| **Windows** | Wardrobe and runway review; no live mirror in this scope | `Fashyy-Windows-x64.zip` containing `Fashyy.Desktop.exe` |
+| **Android** | Wardrobe, Looks/Look Builder, 3D viewer, device-gated live mirror, runway review | Signed `Fashyy-<version>.apk` |
+| **Windows** | Wardrobe, saved looks/repair, 3D viewer, device-gated webcam Mirror, runway review | `Fashyy-Windows-x64.zip` containing `Fashyy.Desktop.exe` |
 
 Every `v*` tag must produce one GitHub Release containing both artifacts and a
 single `SHA256SUMS.txt`. A release with only one client is an incomplete
 release.
 
-The Android app remains the reference client for the mirror because the mirror
-is a camera product measured on the two target phones. The Windows client is a
-companion for wardrobe and runway work. Windows mirror work is a separate
-decision, not a hidden requirement of this plan.
+Android remains the reference UI; Windows adapts it for mouse, keyboard and webcam. Both independently gate live Mirror on measured device capability. 3D garment inspection is a v1 target on both, with research and validation before integration.
 
 ## 2. Scope
 
@@ -35,19 +32,19 @@ decision, not a hidden requirement of this plan.
 - A production Android app built with Kotlin and Jetpack Compose.
 - A Windows desktop app built with WinUI 3 and C#/.NET 8.
 - A single GitHub Actions release pipeline that builds both clients.
-- Wardrobe and runway features on both clients.
-- The Android mirror only after the device measurement gate passes.
+- Wardrobe, saved-look browsing/repair, 3D garment inspection and runway features on both clients; full Look Builder on Android only.
+- Android and Windows Mirror only after their respective device measurement gates pass.
 - Accessibility, empty/loading/error states, privacy checks, and release
   evidence.
 
 ### Out of scope
 
-- A Windows live mirror in the first Windows release.
+- Runway session comparison (earlier take or external reference).
 - Play Store and Microsoft Store listings.
 - MSIX packaging. A zip is the baseline Windows download; MSIX is later.
 - Accounts, multi-user tenancy, and cross-device sync.
 - Generative try-on, size/fit estimation, and three-dimensional measurement.
-- Bundling Python, FFmpeg, or the model files inside the Windows app.
+- Bundling the Python backend, FFmpeg, or server-side model files inside the Windows app. Local Mirror inference assets are evaluated separately.
 - Time estimates and calendar-based progress reporting.
 
 ## 3. Planning rules
@@ -76,8 +73,8 @@ decision, not a hidden requirement of this plan.
 | ID | Decision | Reason |
 | --- | --- | --- |
 | D1 | Android production app is Kotlin + Compose under `apps/android/`. The M0 spike stays as measurement evidence until the production app replaces it. | The spike is a measurement tool, not the v1 app. |
-| D2 | Windows client is **WinUI 3 + C#/.NET 8**, unpackaged and self-contained for `win-x64`. | The Windows client is a wardrobe/runway companion, not a native camera pipeline. Microsoft recommends C# WinUI 3 unless C++ performance or no-GC requirements apply. |
-| D3 | Windows mirror work is deferred. If it is pursued later, evaluate C++/WinRT and native MediaPipe in a separate step. | The i5-4310U is a 2-core Haswell CPU; a live mirror is not a safe promise. |
+| D2 | Windows client is **WinUI 3 + C#/.NET 8**, unpackaged and self-contained for `win-x64`. | WinUI remains the UI shell; isolate and benchmark the webcam/inference/rendering implementation before choosing interop. |
+| D3 | Windows Mirror is a v1 target; benchmark native capture/inference/rendering and alternatives in Steps 7W–8W. | The i5-4310U is a 2-core Haswell CPU; no FPS promise until measured. |
 | D4 | One `release.yml` builds Android and Windows and publishes once. | Multiple jobs creating the same release can race. One publish point makes the asset set atomic. |
 | D5 | Windows baseline is a zip containing the executable and its dependencies. A single-file `.exe` is optional only after a launch test passes. | WinUI 3 single-file publishing has extra requirements and extracts dependencies at first launch. |
 | D6 | Version comes from the `v*` tag; both clients use the same version string. | One release must not contain files with different versions. |
@@ -95,6 +92,8 @@ decision, not a hidden requirement of this plan.
 | API contract | Known drift from the backend. | Step 4 hardens it before both clients depend on it. |
 
 ## 6. Step plan
+
+Before UI implementation, export Stitch screens/assets, review the [51-frame inventory](UI-INVENTORY.md), lock visual tokens from the exports, map actions to navigation and the real API, and document any needed backend changes. The inventory is design scope, not implementation evidence.
 
 ### Step 1 — Baseline and contract freeze
 
@@ -239,7 +238,7 @@ Vivo phones; CI is green.
 **Output.** A Windows build that performs wardrobe CRUD against the hosted API.
 
 **Done when.** The Windows app can add, view, search, and delete garments; the
-smoke test still passes; the app does not bundle Python or model files.
+smoke test still passes; the app does not bundle Python or server-side model files.
 
 **Gate.** No Windows runway work until wardrobe CRUD is verified.
 
@@ -293,7 +292,7 @@ garments are blocked; no camera upload is observed.
 
 - Add upload, guidance, progress, result, timeline, event chips, **Unseen**, and
   notes.
-- Add self-comparison against an earlier take.
+- Review one clip using timestamped observations; defer earlier-take comparison.
 - Add the seven-day retention banner and delete action.
 - Add abstention for waist-up and feet-out clips.
 
@@ -323,13 +322,30 @@ delete works; the Windows build still passes its smoke test.
 
 **Gate.** Contract parity is required; visual parity is not.
 
-### Step 11 — Android Looks, polish, and accessibility
+### Step 7W — Windows Mirror measurement gate
 
-**Depends on:** Steps 5, 6, 8 where applicable, 9, and 10.
+Depends on Windows skeleton and wardrobe (Steps 2, 6). Build an isolated webcam spike using candidate Windows capture (MediaCapture/MediaFrameReader), local pose/segmentation and rendering (native interop or evaluated WebView2 alternative). Measure target laptop FPS, p95 frame age, occlusion, low light, lost tracking, recovery, memory and camera release. Check permissions and that no frames leave the device. Target at least 15 fps at minimum quality, with no stale overlay; record actual results and any stricter budgets before enablement. No implementation or performance is assumed from Stitch.
+
+### Step 8W — Windows Mirror integration
+
+Depends on 7W passing. Integrate local pipeline, garment eligibility, webcam selection, permissions, calibration, live workspace and unsupported/reduced-quality states. Stop on exit/background; invalidate stale callbacks. If the gate fails, explain unavailability and keep other modules usable.
+
+### Step 10A — 3D research and renderer gate
+
+Depends on wardrobe on both clients. Follow [3D research plan](../research/wardrobe/GARMENT-3D-PLAN.md); compare original UV-authored shirt/trouser templates, validate GLB rendering and texture mapping, licensing, approximation disclosure, and per-device memory/frame timing. Cached first-view within 2 s and 30 fps median are research targets, not measured values. No GPU-heavy generator is assumed.
+
+### Step 10B — 3D integration
+
+Depends on 10A. Implement setup, generation/cancel/retry, original photo fallback, controls, and asset lifecycle. Persist/cache only needed asset metadata and files; invalidate on replacement and cascade cleanup on deletion. Add API changes only if necessary, test the actual contract before relying on them. Gate feature per device; no physical-fit claim.
+
+### Step 11 — Saved Looks, polish, and accessibility
+
+**Depends on:** Steps 5, 6, 8/8W where supported, 9, 10, and 10A/10B with documented device gates.
 
 **Work.**
 
-- Android Looks: name, garment IDs, pins, save, reopen, and delete.
+- Android Look Builder: name, garment IDs, pins, save, reopen, delete. Both clients: saved looks and missing-piece warning, replace/remove or resolve entire set. Windows repairs existing sets without adding a full Look Builder.
+- Apply the [Stitch inventory](UI-INVENTORY.md), Android capsule navigation and Windows sidebar with Settings at bottom. Verify cancellation, settings/privacy, photo replacement, and 3D cleanup.
 - Empty, loading, error, and success states across both clients.
 - Accessibility at 200% text, focus order, labels, and contrast.
 - Large-text and narrow-window checks on Windows.
@@ -399,7 +415,7 @@ Step 1  Baseline
 ```
 
 Steps 5 and 6 can run in parallel after Step 4. Steps 9 and 10 can run in
-parallel after their client’s wardrobe step. Step 8 is conditional on Step 7.
+parallel after their client’s wardrobe step. Step 8 is conditional on Step 7. Windows Steps 7W → 8W run after Step 6; Steps 10A → 10B run after Steps 5 and 6. Step 11 includes these gates and documented unsupported-device fallbacks.
 
 ## 8. Verification matrix
 
@@ -413,6 +429,8 @@ parallel after their client’s wardrobe step. Step 8 is conditional on Step 7.
 | Windows build | Publish plus smoke test | `dotnet publish`; `Fashyy.Desktop.exe --smoke-test` |
 | Windows wardrobe | Manual CRUD and screenshot | Add, view, search, delete |
 | Windows runway | Manual upload and result | Full clip, abstention, delete |
+| Windows Mirror | Target-laptop traces and privacy check | Capture, alignment, lost tracking, device gate, camera release |
+| 3D on each client | GLB fixture and real-device benchmarks | Orbit/reset, fidelity disclosure, cancellation, fallback and cleanup |
 | Release completeness | Downloaded asset check | Both assets present; `sha256sum -c SHA256SUMS.txt` |
 | Privacy | Network trace | No camera frames during mirror |
 | Accessibility | Manual inspection | 200% text, focus order, labels |
@@ -440,7 +458,7 @@ A step is done only when all of the following are true:
 | Device measurement is blocked | Mirror gate cannot pass | Keep the gate open; do not claim mirror support; continue wardrobe and runway. |
 | Two jobs create the same release | Race or partial release | One publish job after both builds; build jobs only upload artifacts. |
 | API drift breaks a client | Runtime failures | Step 4 freezes the contract before client feature work. |
-| Windows hardware is slow | Poor mirror performance | Do not ship a Windows mirror; measure before promising. |
+| Windows hardware is slow | Poor mirror or 3D performance | Measure independently; degrade or disable unsupported feature, preserve wardrobe and runway. |
 | Scope creep into planner or social features | Release scope grows | Keep the out-of-scope list; update the plan before adding work. |
 
 ## 11. Change control

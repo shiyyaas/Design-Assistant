@@ -1,25 +1,26 @@
 # Fashyy — Product Blueprint
 
-**Status:** v1.0 for approval · **Date:** 16 December 2026
+**Status:** v1 scope updated · **Date:** 27 December 2026
 **Companion documents:** [DESIGN.md](DESIGN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [Research library](../research/README.md)
 
-Fashyy is a private wardrobe, a live placement preview, and a timestamped walk review for models preparing for castings. This document covers the product vision, feature specification, user journeys, roadmap, and validation plan. UI and screen behaviour live in [DESIGN.md](DESIGN.md). Platforms, models, data, and API contracts live in [ARCHITECTURE.md](ARCHITECTURE.md).
+Fashyy is a private wardrobe, an approximate 3D garment viewer, a live placement preview, and a timestamped walk review for models preparing for castings. This document covers the product vision, feature specification, user journeys, roadmap, and validation plan. UI and screen behaviour live in [DESIGN.md](DESIGN.md). Platforms, models, data, and API contracts live in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 0. Locked product decisions
 
 | Area | Decision |
 |---|---|
-| Platform order | Android reference client; Windows companion. Both are required release artifacts. |
-| Mirror | Android only; included and gated by the Step 7 device measurement. |
-| Looks | Minimal Looks in v1 (name, garment IDs, pins; no planner) |
+| Platform order | Android UI first; Windows desktop UI adapted from Android. Both are required release artifacts. |
+| Mirror | V1 target on Android and Windows (webcam); independently capability-gated. |
+| Looks | Saved looks on both; Android-only full Look Builder; missing pieces can be replaced, removed, or the whole set resolved. No planner. |
+| 3D garment viewer | V1 on Android and Windows; approximate template-based GLB baseline; fallback to original photo, subject to validation. |
 | Wardrobe home | Closet-first grid |
 | Look building | Pin-and-tray |
 | Mirror guidance | Ghost body outline |
 | Runway review | Timeline + event chips |
-| Runway comparison | The user's own earlier take of the same brief |
+| Runway comparison | Deferred; v1 reviews one clip with evidence and timestamps. |
 | Retention | 7-day auto-delete, surfaced as a banner with **Delete now** |
 | Abstention | Inline card with any valid partial observations |
-| Visual direction | Solid native baseline; glass only on floating controls |
+| Visual direction | Existing Stitch visual identity; Android floating capsule navigation; Windows collapsible sidebar (Wardrobe, Mirror, Runway; Settings anchored at bottom). Tokens to be extracted from exports. |
 | Product name | **Fashyy** |
 | Distribution | Android APK and Windows download built in GitHub Actions, published to release assets |
 
@@ -31,7 +32,7 @@ Evidence labels follow the research library: **Measured**, **Simulated**, **Arit
 
 ## 1.1 One sentence
 
-Fashyy helps a model turn the clothes she already owns into a casting-ready look, preview the silhouette privately on her phone, and review the exact moments in her walk that changed.
+Fashyy helps a model turn the clothes she already owns into a casting-ready look, preview the silhouette privately on her phone or webcam, and review the exact moments in her walk that changed.
 
 ## 1.2 Target user
 
@@ -58,18 +59,19 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 | Claim | What it means | Evidence and limit |
 |---|---|---|
 | **Your clothes, not a generated picture.** | The wardrobe keeps the actual garment cutout; the mirror warps that photograph. | The mirror is a composite, not a synthesis. It conveys placement and appearance, not drape, fit, or lighting. |
-| **Private by default.** | The mirror runs on the phone. No camera frame is uploaded. Wardrobe and runway uploads are explicit and deletable. | The backend receives garment photos and runway clips; those need consent, retention, and deletion. |
+| **Private by default.** | The mirror runs on the phone or Windows PC. No camera frame is uploaded. Wardrobe and runway uploads are explicit and deletable. | The backend receives garment photos and runway clips; those need consent, retention, and deletion. |
 | **Evidence, not a grade.** | Runway feedback is a timestamp and an observation, with **Unseen** when the camera cannot tell. | `confidence` is not calibrated. No score is shown. |
 
 ## 1.5 v1 scope
 
 | Area | In v1 | Out of v1 |
 |---|---|---|
-| Platform | Android app + Windows companion + hosted FastAPI service | Windows live mirror; Windows-only features outside this plan |
-| Wardrobe | One garment per photo; flat-lay or worn; extraction; category suggestion with confirmation; six anchors; browse, search, filter; delete | Outfit-photo import with many candidates; colour extraction; embedding-based duplicate detection; bags and accessories taxonomy |
-| Looks | Minimal Looks: name, garment IDs, pins, reopen | Planner, calendar, availability, loans, wear history, cost per wear, recommendations |
-| Mirror | Tops and fitted outerwear; verified anchors; ghost outline; live composite; switch; stop; degradation | Dresses, lower body, loose coats, side views, multiple people, depth occlusion, generative preview |
-| Runway | Upload ≤120 s; self-review against an earlier take; phases; events; timeline; **Unseen**; retention banner; delete | Reference comparison, live camera coaching, scoring, audio analysis, 3D measurement |
+| Platform | Android + Windows native apps + hosted FastAPI service | Other platforms |
+| Wardrobe | One garment per photo; flat-lay or worn; extraction; category suggestion with confirmation; six anchors; browse, search, filter; edit name/category, replace photo, delete; cancellation | Outfit-photo import with many candidates; colour extraction; embedding-based duplicate detection; bags and accessories taxonomy |
+| Looks | Minimal Looks: name, garment IDs, pins, reopen, missing-item replacement/removal or whole-set resolution; full builder on Android only | Planner, calendar, availability, loans, wear history, cost per wear, recommendations |
+| 3D | Inspect supported garments (initial shirt/trousers templates); setup, generation/cancel, orbit/zoom/pan/reset, original photo, approximate/unseen surface labels | Accurate reconstruction, fit/drape/size prediction, cloth simulation |
+| Mirror | Android camera and Windows webcam; tops and fitted outerwear; verified anchors; ghost outline; live composite; switch; stop; degradation | Dresses, lower body, loose coats, side views, multiple people, depth occlusion, generative preview |
+| Runway | Upload ≤120 s; standalone clip review; phases; events; timeline; **Unseen**; retention banner; cancellation/delete | Session comparison (including earlier take and professional reference), live coaching, scoring, audio analysis, 3D measurement |
 | Privacy | Bearer token; 7-day clip retention; delete | Accounts, multi-user tenancy, cloud sync |
 | Build | APK and Windows download via GitHub Actions release assets | Play Store, MSIX store listing |
 
@@ -81,7 +83,7 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 4. Fashyy does not analyse several people in one frame.
 5. Fashyy does not measure three-dimensional movement from one camera.
 6. Fashyy does not replace a coach, an instructor, or a casting director.
-7. Fashyy does not upload camera frames from the mirror.
+7. Fashyy does not upload camera frames from either platform's mirror.
 8. Fashyy does not promise a frame rate on hardware it has not measured.
 9. Fashyy does not keep runway clips indefinitely.
 10. Fashyy does not merge two garments without the owner's confirmation.
@@ -183,7 +185,7 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 
 - Large texture on a neutral surface; toggle to the original.
 - Category, anchor status, created date.
-- **Style this** (opens Look builder), **Edit category**, **Edit anchors**, **Erase**, **Delete**.
+- **Style this** (Android Look Builder), **Edit garment** (name/category, replace photo, anchors), **Erase**, **Create/View in 3D**, **Delete**. Replacing a photo invalidates anchors and any 3D asset; confirm and regenerate rather than displaying stale data.
 - Delete asks for confirmation, states that the original and cutout are removed, and returns to the grid.
 
 **Edge cases.** Missing texture or original → show a broken-asset state with **Delete record**. Delete failure → keep the record visible and offer retry.
@@ -228,15 +230,28 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 - **Save** asks for a name. **Undo** reverses the last swap.
 - Reopen, rename, or delete a look. No planner, calendar, availability, or wear history.
 
-**Edge cases.** No garments in a slot → explain what is missing and allow a partial look. Duplicate name → allow, but distinguish by date. Garment deleted → show a missing-piece placeholder and ask for a replacement.
+**Edge cases.** No garments in a slot → explain what is missing and allow a partial look. Duplicate name → allow, but distinguish by date. Garment deleted/unavailable → retain the saved look, show an explicit alert and missing slot; offer replace item, remove missing item, or resolve the full set. On Windows these are scoped repairs of existing looks, not a full Look Builder. Preserve unaffected pieces; confirm changes.
 
 **Acceptance.** A look survives app restart; pinned pieces stay fixed across swaps; deleting a garment does not silently delete the look.
+
+### F-W6 — Standalone 3D garment inspection
+
+**Purpose.** Inspect a shirt, trousers or another supported garment independently of the body. V1 target on both platforms; research and performance gates remain open.
+
+- Garment Detail → 3D Setup → 3D Processing → 3D Viewer. No primary navigation tab.
+- Select a compatible licensed/original UV template, align the source photo, optionally add a back photo when supported, and create a compact GLB.
+- Drag/orbit, zoom, pan, preset front/back/side, reset and return to original photograph; keyboard/mouse and touch alternatives.
+- Clearly label approximate geometry and unseen surfaces; never imply measured dimensions, physical fit, fabric physics or accurate unseen artwork.
+- Support cancel, retry, unsupported categories, missing/stale assets and offline cached viewing; keep original image available in every failure. Replace or delete the source invalidates/removes associated generated assets.
+- Use a template baseline rather than assuming GPU-heavy reconstruction; see [research](../research/wardrobe/GARMENT-3D-PLAN.md). Renderer, asset lifecycle and fidelity must pass evidence gates before enablement.
+
+**Acceptance.** A supported garment can be prepared, rotated and inspected on each validated target without losing the original. Unknown surfaces are disclosed and deletion/cache cleanup is verified.
 
 ## 2.2 Mirror
 
 ### F-M1 — Session
 
-**Purpose.** Show a selected top on the wearer in the live front camera.
+**Purpose.** Show a selected supported top on the wearer using the Android front camera or Windows laptop/external webcam.
 
 **Entry points.** Garment detail **Preview**; Mirror tab with a garment selected.
 
@@ -246,7 +261,7 @@ Fashyy helps a model turn the clothes she already owns into a casting-ready look
 
 1. Explain the camera use and the on-device processing.
 2. Request permission. Denied → return to the garment with **Open settings**.
-3. Start the front camera; show the ghost outline.
+3. Start the front camera or explicitly selected Windows webcam; show the ghost outline and calibration guidance.
 4. Fade the garment in when shoulders and hips are inside the guide.
 5. Garment strip below the torso: switch top, **Stop**.
 6. Exit or background → release the camera; require an explicit restart.
@@ -326,9 +341,9 @@ Never silently freeze the last pose. The camera image must keep moving.
 
 **Purpose.** Produce timestamped observations, or an honest refusal.
 
-**Modes.** Self-review against the user's own earlier take of the same brief. Reference comparison is deferred to v1.1.
+**Mode.** Standalone self-review of the uploaded clip. Earlier-take and professional reference comparison are deferred; legacy backend comparison functionality is not a v1 UI requirement.
 
-**Progress stages.** Uploading → reading clip → sampling frames → locating pose → comparing → done. Each stage has a plain-language label and a cancel action.
+**Progress stages.** Uploading → reading clip → sampling frames → locating pose → analysing → done. Each stage has a plain-language label and a cancel action.
 
 **Result.**
 
@@ -358,7 +373,7 @@ Never silently freeze the last pose. The camera image must keep moving.
 - No score, no grade, no percentage confidence.
 - The turn is labelled **Detected change of direction**, not "your turn was wrong."
 - Hidden feet → **Unseen — feet out of view**; do not infer.
-- Self-comparison names the earlier take and date.
+- Observations describe the current clip, not improvement against a previous session.
 - Notes are optional and stored with the run.
 - **Delete now** and the 7-day retention banner are visible.
 
@@ -376,6 +391,7 @@ Never silently freeze the last pose. The camera image must keep moving.
 
 | From → To | Data passed | Trigger | Failure |
 |---|---|---|---|
+| Wardrobe → 3D | Garment ID, source image/revision, template and alignment | Create/View in 3D | Unsupported or stale asset → original photo / regenerate |
 | Wardrobe → Mirror | `garment_id`, texture URL, anchors, `anchors_verified`, category | **Preview** | Unverified anchors → anchor editor |
 | Wardrobe → Look | Garment IDs, pins | **Style this** / **New look** | Missing category → explain |
 | Look → Mirror | Selected garment ID | **Preview this piece** | Unsupported category → message |
@@ -386,10 +402,10 @@ Never silently freeze the last pose. The camera image must keep moving.
 
 | Priority | Features |
 |---|---|
-| **Must** | F-W1, F-W2, F-W3, F-W4, F-W5, F-M1, F-M2, F-M3, F-M4, F-R1, F-R2, F-R3, F-R4 |
+| **Must** | F-W1, F-W2, F-W3, F-W4, F-W5, F-W6, F-M1, F-M2, F-M3, F-M4, F-R1, F-R2, F-R3, F-R4 |
 | **Should** | None; the must set is v1 |
-| **Could** | Reference comparison (v1.1), colour extraction, duplicate detection, export |
-| **Won't (v1)** | Generation, scoring, sync, accounts, planner, availability, wear history |
+| **Could** | Earlier-take/professional reference comparison (later), colour extraction, duplicate detection, export |
+| **Won't (v1)** | Generative try-on, scoring, session comparison, sync, accounts, planner, availability, wear history |
 
 ## 2.6 Feature acceptance checklist
 
@@ -397,7 +413,10 @@ Never silently freeze the last pose. The camera image must keep moving.
 - [ ] Every destructive action has a confirmation and an undo or a clear consequence.
 - [ ] Every API error code maps to a human message.
 - [ ] Every screen works at 200% text size.
-- [ ] Every camera exit releases the camera.
+- [ ] Every camera exit releases the camera on both platforms.
+- [ ] Cancel garment, 3D and runway jobs safely; no late result can reappear after cancellation.
+- [ ] Verify missing-look repairs and photo replacement invalidate dependent assets as required.
+- [ ] Inspect 3D with disclosed approximations and 2D fallback.
 - [ ] Every runway result either shows evidence or states why it cannot.
 
 ---
@@ -453,7 +472,7 @@ Never silently freeze the last pose. The camera image must keep moving.
 1. Runway tab → **Upload a clip** → guidance card → pick a clip.
 2. Upload → progress → analysis.
 3. Result: 3 events; timeline chips.
-4. Tap 00:06.4 → video seeks; observation: "More lateral movement than your take on 12 Dec."
+4. Tap 00:06.4 → video seeks; observation: "Lateral movement increased during this part of the clip."
 5. **Replay** → loop; **Mark unseen** on a foot event.
 6. **Delete now** or leave; banner says clips delete after 7 days.
 
@@ -533,7 +552,7 @@ Client ──POST /runway/analyze──► API
                                   │ landmarks (MediaPipe)
                                   │ features (7 channels)
                                   │ phases (reversal)
-                                  │ compare (self/earlier)
+                                  │ assess within clip
                                   ▼
 Client ◄── result (ok/abstained) ──┘
    │
@@ -572,7 +591,9 @@ deferred to a later milestone; it is part of the same release plan as Android.
 | 8 | Android mirror alpha ships only where measurement passes |
 | 9 | Android runway works end to end |
 | 10 | Windows runway works end to end |
-| 11 | Android Looks plus polish and accessibility on both clients |
+| 7W–8W | Windows webcam measurement and device-gated Mirror |
+| 10A–10B | 3D baseline research/validation, then 3D integration on both clients |
+| 11 | Android Look Builder, saved-look repairs on both, polish and accessibility |
 | 12 | Release candidate passes on named hardware |
 | 13 | Final release contains both clients and checksums |
 
@@ -649,8 +670,8 @@ The rest of this document still uses the old milestone labels:
 ### Windows companion
 
 - Measure cold start, API request latency, memory, and UI frame rate on the target laptop.
-- Report the hosted API and the network path; the Windows client does not run the mirror.
-- Device: i5-4310U, 12 GB, Windows 10. Do not claim a camera frame rate.
+- Report the hosted API and network path; independently benchmark webcam capture, on-device inference, rendering and camera release before enabling Mirror.
+- Device: i5-4310U, HD 4400, 12 GB, Windows 10. Do not claim a camera frame rate without measurement. Validate 3D rendering and preparation separately on all targets.
 
 ### Backend
 
@@ -709,18 +730,22 @@ The rest of this document still uses the old milestone labels:
 
 | # | Decision | Choice | Rationale |
 |---|---|---|---|
-| P1 | Platform order | Android reference client; Windows companion | Both are required release artifacts; Android defines the mirror |
-| P2 | Mirror | Gated by Step 7 on both phones | Unproven on Y50 and Y30; device-gated if only Y50 passes |
+| P1 | Platform order | Android first; Windows desktop adaptation | Both are required release artifacts |
+| P2 | Mirror | Android and Windows, independently gated | Unproven on both phones and the target laptop |
 | P3 | Looks | Minimal | Casting journey needs a saved set |
 | P4 | Wardrobe home | Closet-first | User knows the piece she needs |
 | P5 | Look building | Pin-and-tray | Matches the "keep trousers, change shoes" task |
 | P6 | Mirror guidance | Ghost outline | Quiet, continuous, mirror-like |
 | P7 | Runway review | Timeline + chips | Precise timestamped evidence |
-| P8 | Runway comparison | Earlier take | Answers "did I improve?" |
+| P8 | Runway comparison | Deferred | V1 uses timestamped evidence within a single clip |
 | P9 | Retention | 7 days + banner | Privacy trust |
 | P10 | Abstention | Inline card | Preserves partial value |
 | P11 | Visual | Solid baseline | Platform fidelity and legibility |
 | P12 | Name | Fashyy | User-selected |
+| P13 | 3D | Android + Windows v1 target | Approximate inspection; research and validation required |
+| P14 | Navigation | Android floating capsule; Windows Wardrobe/Mirror/Runway, Settings bottom | Approved desktop navigation change |
+| P15 | Saved looks | Missing alert, replace/remove or resolve set; full builder Android only | Preserve look and avoid silently deleting pieces |
+| P16 | Cancellation | Cancel garment/3D/runway processing with safe cleanup | No orphaned assets or misleading completion |
 
 # Appendix B — Glossary
 

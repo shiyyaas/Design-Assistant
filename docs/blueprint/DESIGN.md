@@ -1,9 +1,9 @@
 # Fashyy — Design Blueprint
 
-**Status:** v1.0 for approval · **Date:** 16 December 2026
+**Status:** v1 scope updated · **Date:** 27 December 2026
 **Companion documents:** [PRODUCT.md](PRODUCT.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [Design system](../../Design.md)
 
-This document covers the screen-by-screen experience, navigation, component states, and interaction rules for Fashyy on Android. The Windows companion reuses the same information architecture with a sidebar and detail pane; it has no live mirror.
+This document covers Android and Windows. The [Stitch inventory](UI-INVENTORY.md) records the supplied 25 mobile and 26 desktop frames. The scope is approved; detailed visual QA and export/token extraction remain pending. The existing wireframes below are behavioral references, not exact replicas of the Stitch screens.
 
 The visual direction is a **solid native baseline**: a quiet neutral canvas, opaque sheets, and platform controls. Glass is optional and only on floating control groups where the OS supports it. The garment photography carries the colour.
 
@@ -57,7 +57,9 @@ Modal flows
 - Three persistent destinations: **Wardrobe**, **Mirror**, **Runway**.
 - Wardrobe contains Clothes, Looks, and the Needs-anchors filter.
 - Add is a modal flow, not a fourth tab.
-- The mirror is full-screen; the navigation bar hides while live.
+- Android uses a floating rounded capsule; hide it during focused editing, processing and live/fullscreen viewing.
+- Windows uses a collapsible sidebar: Wardrobe, Mirror, Runway, with Settings anchored separately at the far bottom. On focused tasks provide a clear return/stop action.
+- 3D is reached from Garment Detail; no extra primary tab.
 - Back restores the previous search, scroll position, and selection.
 
 ## 4.3 Navigation map
@@ -76,9 +78,11 @@ Modal flows
 [Runway] ──► [Upload] ──► [Progress] ──► [Review] ──► [Library]
 ```
 
-**Phone.** Floating labelled navigation above the safe area. **Wide screen.** Leading sidebar; selected item in a neighbouring pane. **Focused task** (import review, anchor editor, live mirror, runway review): replace navigation with task controls and a clear return action.
+**Phone.** Floating labelled navigation above the safe area. **Wide screen.** Collapsible leading sidebar (Wardrobe, Mirror, Runway; Settings far bottom); selected item in a neighbouring pane. **Focused task** (import review, anchor editor, live mirror, runway review): replace navigation with task controls and a clear return action.
 
 ## 4.4 Screen inventory
+
+The earlier logical flow table below is supplemented by the authoritative [51-frame Stitch inventory](UI-INVENTORY.md), including separate permission, processing, editing, 3D, saved-look repair and system state boards.
 
 | # | Screen | Purpose | States | Primary actions |
 |---|---|---|---|---|
@@ -223,6 +227,8 @@ Modal flows
 ```
 
 - **Texture** is primary; **Original** is a toggle in the overflow or a segmented control.
+- **Edit garment** includes name/category, replace photo, anchors and delete; replacement invalidates anchors and 3D. Warn before discarding unsaved changes.
+- **Create/View in 3D** opens setup or a valid cached viewer.
 - **Preview** is disabled with an explanation when the category is unsupported or anchors are unverified.
 - **Delete** opens a confirmation sheet: "This removes the original photo and the cutout. It cannot be undone." Primary action is destructive.
 - **Missing file** state: a neutral placeholder, "The cutout is missing," **Delete record**.
@@ -369,7 +375,7 @@ Modal flows
 │  ✓ Uploaded                         │
 │  ✓ Read the clip                    │
 │  ● Locating the body                │
-│  ○ Comparing with 10 Dec            │
+│  ○ Analysing movement            │
 │                                     │
 │  This usually takes 10–30 seconds.  │
 │                                     │
@@ -378,7 +384,7 @@ Modal flows
 ```
 
 - Stages are plain language, not percentages.
-- Cancel returns to the library and deletes the partial run.
+- Cancel returns to the library and cleans up partial work; if backend cancellation is not yet supported, implement and verify the contract before enabling the control.
 - Failure: "We couldn't read that clip." **Try another**; keep the file.
 
 ### 4.5.11 Runway review (timeline + chips)
@@ -394,8 +400,8 @@ Modal flows
 │          arm    lean     turn       │
 │                                     │
 │  00:06.4–00:07.1                    │
-│  More lateral movement than your    │
-│  take on 10 Dec.                    │
+│  Lateral movement increased in      │
+│  this part of the clip.                    │
 │                                     │
 │  [ Replay ]   [ Mark unseen ]       │
 │                                     │
@@ -426,6 +432,14 @@ design targets.
 - **Data.** **Delete all garments** (typed confirmation).
 - **Licences.** Model and library attributions.
 - **About.** Version, build, support link.
+
+### 4.5.13 3D garment setup, processing and viewer
+
+From detail, select a supported template, align the source photo and optionally add a back photo when supported. Allow cancellation/retry. The viewer supports orbit/zoom/pan, front/back/side presets, reset, fullscreen and original photo. Label approximate geometry and unseen surfaces; no physical fit claims. If generation fails or the device is unsupported, retain access to the original photo. Validate asset cleanup.
+
+### 4.5.14 Saved look repair
+
+Both clients show a missing-item alert with affected slots and options to replace, remove or resolve the whole set. Confirm before persisting; keep unaffected items and pins unless the user explicitly changes them. Windows supports repair, not a full Look Builder.
 
 ## 4.6 Component states
 
@@ -464,7 +478,7 @@ design targets.
 
 ### Colour
 
-Use the palette in [Design.md](../../Design.md). Light is the default; dark follows the system setting. Never recolour a garment for dark mode.
+Use the palette extracted from the final Stitch exports when available. The existing palette in [Design.md](../../Design.md) is a provisional fallback; do not assume it matches the new designs. Light is the default; dark follows the system setting. Never recolour a garment for dark mode.
 
 | Role | Light | Dark |
 |---|---|---|
@@ -483,7 +497,7 @@ Use the palette in [Design.md](../../Design.md). Light is the default; dark foll
 | Control | 15 / 20 | Semibold |
 | Supporting | 13 / 18 | Regular |
 
-Use the platform system font. Android: `sp` for type, `dp` for layout. Desktop: logical pixels and display scaling.
+Extract approved typography from the final exports; use platform system fonts as fallback. Android: `sp` for type, `dp` for layout. Desktop: logical pixels and display scaling.
 
 ### Spacing and shape
 
@@ -511,9 +525,12 @@ Use the platform system font. Android: `sp` for type, `dp` for layout. Desktop: 
 
 ## 4.10 Desktop adaptation (Windows companion)
 
-- **Sidebar** with Wardrobe and Runway; selected item in a neighbouring pane.
+- **Sidebar** with Wardrobe, Mirror, Runway in that order; Settings anchored far bottom. Collapsible with labels/tooltips and accessible focus. Selected item in a neighbouring pane.
+- **Desktop reference** 1440 px wide (provided frames mostly 1024 px high); adapt to resizable windows, scaling and smaller widths.
+- **Mirror** webcam selection/permissions, body calibration, live camera workspace with contextual garment picker, stop and reduced-quality/unsupported states. Never start camera until explicit entry/permission; release on exit.
+- **3D** large inspection viewport with mouse and keyboard controls, collapsible details, original-photo fallback.
 - **Wardrobe** grid expands; detail pane opens beside it.
-- **Look builder** remains Android-only in this scope.
+- **Look builder** remains Android-only; Windows has saved looks and scoped missing-item repair.
 - **Runway review** places the event list beside the player.
 - **Keyboard.** Arrow keys switch garments; Space plays/pauses; `[` and `]` step frames; `Esc` closes the active dialog.
 - **Window resize** must preserve text wrapping and image aspect ratio.
@@ -543,7 +560,7 @@ Use the platform system font. Android: `sp` for type, `dp` for layout. Desktop: 
 
 ## 4.13 Handoff notes
 
-- The design system in [Design.md](../../Design.md) remains the source for tokens; this document adds Fashyy-specific screens and rules.
+- The Stitch export is the target visual source. [Design.md](../../Design.md) contains provisional tokens; update after export and accessibility review.
 - The API contract is in [ARCHITECTURE.md](ARCHITECTURE.md) §5.8. Any UI state that depends on an error code must use the code, not the message.
 - The mirror's ghost outline and alignment pill are driven by pose confidence and framing; the thresholds are in ARCHITECTURE §5.4.
 - The runway timeline uses event `start`/`end` seconds directly; no client-side re-timing.

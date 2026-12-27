@@ -1,6 +1,6 @@
 ---
 name: Fashyy
-status: proposal
+status: provisional-tokens
 colors:
   canvas: "#F7F7F5"
   surface: "#FFFFFF"
@@ -22,7 +22,7 @@ colors:
 
 **Give the clothes the clearest part of the screen.** A model preparing for a casting should be able to find a particular jacket, compare two looks and review a walk without losing sight of the garment. Use a quiet photographic surface for that work. Float a small set of controls above it.
 
-This is a design proposal for Android and desktop. [Screen specifications](docs/design.md) describe the interactions. [Wardrobe research](docs/research/wardrobe/README.md) records the evidence and open questions.
+The latest Stitch UI is the target visual reference; the palette and type tokens below are provisional until exported and verified. See [current UI inventory](docs/blueprint/UI-INVENTORY.md). Android uses floating capsule navigation; Windows uses Wardrobe, Mirror, Runway in a collapsible sidebar with Settings at the far bottom. [Screen specifications](docs/design.md) describe the interactions. [Wardrobe research](docs/research/wardrobe/README.md) records the evidence and open questions.
 
 ## The visual direction
 

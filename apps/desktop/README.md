@@ -1,7 +1,6 @@
 # Fashyy Desktop
 
-The Windows companion is a WinUI 3 wardrobe and runway client. It talks to the
-hosted FastAPI service and does not include the live camera mirror.
+The current WinUI 3 app has wardrobe and runway foundations and talks to the hosted FastAPI service. Windows webcam Mirror and 3D garment viewing are now v1 design targets, not implemented features. See [UI inventory](../../docs/blueprint/UI-INVENTORY.md) and [plan](../../docs/blueprint/PLAN.md) for independent hardware gates.
 
 ## Projects
 
@@ -43,7 +42,7 @@ The **Runway** button uploads a walking clip to `/runway/analyze` and shows the
 result, abstention reason, summary, flagged moments, and delete action. The
 result downloads the authenticated clip, plays it in `MediaPlayerElement`, and
 seeks when a timeline button is clicked. Replay and **Mark unseen** are not
-implemented yet. The client never receives live camera frames. Runway clips
+implemented yet. The current client has no live camera pipeline. Runway clips
 expire after seven days.
 
 ## Build

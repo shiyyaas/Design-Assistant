@@ -16,9 +16,17 @@ tested, and linked here.
 | 8. Android mirror alpha | Not started | Depends on Steps 5 and 7 |
 | 9. Android runway | In verification | `apps/android/` runway upload/review, Media3 playback, timeline chips, and click-to-seek; Android CI run `50102327963`; device validation pending |
 | 10. Windows runway | In verification | `apps/desktop/` runway upload/review, `MediaPlayerElement` playback, and click-to-seek; Windows CI run `50102328012`; manual validation pending |
-| 11. Android Looks, polish, and accessibility | Not started | Depends on Steps 5, 6, 8, 9, and 10 |
+| 7W. Windows Mirror measurement | Not started | New v1 target; no measured webcam results |
+| 8W. Windows Mirror integration | Not started | Depends on 7W passing |
+| 10A. 3D research and renderer gate | Not started | Research plan exists; benchmarks pending |
+| 10B. 3D integration | Not started | Depends on 10A |
+| 11. Saved Looks, polish, and accessibility | Not started | Depends on relevant client steps and capability gates |
 | 12. Release-candidate validation | Not started | Depends on Step 11 |
 | 13. Final release | Not started | Depends on Step 12 |
+
+## Design handoff
+
+The supplied Stitch inventory covers 51 frames across Android and Windows. This is design scope only; exported screenshots, visual QA, UI implementation and hardware validation remain pending. See [UI-INVENTORY.md](UI-INVENTORY.md).
 
 ## Step 2 evidence
 

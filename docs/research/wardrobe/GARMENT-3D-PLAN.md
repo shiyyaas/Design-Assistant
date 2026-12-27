@@ -3,6 +3,8 @@
 **Date:** 26 December 2026 · **Status:** proposed plan; experiments pending  
 **Companion:** [3D viewer research](GARMENT-3D.md) · [Wardrobe research](README.md) · [Target clients](../../../apps/README.md)
 
+**Scope update (27 December 2026):** 3D inspection is now a v1 target for Android and Windows. Research/benchmark and implementation selection gates remain open; no tested claims or production implementation are implied.
+
 ## Objective
 
 Determine the best practical way for a user to open a shirt, trousers or another owned garment in Fashyy and inspect a real rotatable 3D representation. Evaluate whether photo-conditioned reconstruction creates enough value beyond category templates to justify its computation, fidelity risks and complexity. A viewer is separate from the Android live Mirror and from the runway analyzer.
@@ -90,6 +92,6 @@ After passing hard gates, weight proposed decision criteria (not measured scores
 
 ## Planned repository outputs
 
-Keep all research under the existing Wardrobe research library and link results from its guide. Suggested new artefacts are a product/SDK comparison, GitHub capability/licence matrix, experiment manifest, scoped sample fixture assets with permissions, per-device benchmark CSVs and final decision report. A later implementation spike belongs in an isolated branch/folder, not the released app until the research gates pass. Add only tested measurements to RESULTS.md and record their evidence type in EVIDENCE.md. Update formal product/design/architecture/step plan only once the chosen feature scope is approved.
+Keep all research under the existing Wardrobe research library and link results from its guide. Suggested new artefacts are a product/SDK comparison, GitHub capability/licence matrix, experiment manifest, scoped sample fixture assets with permissions, per-device benchmark CSVs and final decision report. A later implementation spike belongs in an isolated branch/folder, not the released app until the research gates pass. Add only tested measurements to RESULTS.md and record their evidence type in EVIDENCE.md. Formal product/design/architecture/step plan now records the approved target; update implementation details only after the research gate selects a renderer and preparation method.
 
 **Current recommendation:** template plus photo mapping is a practical baseline (not a predetermined winner). The research succeeds when it establishes the best feasible candidate on actual hardware, shows where it fails, and supports a reproducible implementation decision.

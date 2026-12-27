@@ -6,19 +6,19 @@ Two clients, one service.
 | --- | --- | --- |
 | Status | Production wardrobe and runway shell in [`android/`](android/README.md); device install in Step 5 | WinUI 3 wardrobe and runway in [`desktop/`](desktop/README.md); playback and timeline seek implemented |
 | Language | Kotlin | C#/.NET 8 (WinUI 3) |
-| Camera | CameraX | Not in the first Windows release |
-| Pose | MediaPipe Tasks, GPU delegate | Not in the first Windows release |
+| Camera | CameraX | Webcam capture candidate; not implemented |
+| Pose | MediaPipe Tasks, GPU delegate | Local inference candidate; measure first |
 | Render | OpenGL ES 3 | WinUI 3 |
 | Service | remote over HTTPS | remote over HTTPS |
-| Mirror | gated by Step 7 | deferred |
+| Mirror | gated by Step 7 | v1 target, gated by Step 7W |
+| 3D | v1 target, validation pending | v1 target, validation pending |
 
 Both consume the same contract: [API-CONTRACT.md](../docs/API-CONTRACT.md).
 
 The Android mirror is gated by the Step 7 measurement on both Android phones. If
 the Vivo Y50 passes and the Vivo Y30 falls short, the mirror is gated by device
 capability; the Y30 keeps Wardrobe + Runway. If the Y50 fails, the mirror moves
-to a later experiment. The Windows client is a wardrobe and runway companion;
-it does not promise a live mirror. See [PLAN.md](../docs/blueprint/PLAN.md),
+to a later experiment. Windows Mirror is now a v1 target, independently gated by Step 7W; no performance promise. See [PLAN.md](../docs/blueprint/PLAN.md),
 [PRODUCT.md](../docs/blueprint/PRODUCT.md), and
 [ARCHITECTURE.md](../docs/blueprint/ARCHITECTURE.md).
 
@@ -32,8 +32,7 @@ it does not promise a live mirror. See [PLAN.md](../docs/blueprint/PLAN.md),
 
 ## Shared requirements
 
-Android provides Wardrobe, Live Mirror and Runway. Windows provides Wardrobe and
-Runway. Both clients use the same contract and keep live camera frames on the
+Both clients target Wardrobe, Live Mirror, 3D and Runway; live Mirror and 3D remain subject to device gates. Both clients use the same contract and keep live camera frames on the
 device. Once models and a garment are cached, test the Android mirror with the
 service disconnected.
 
@@ -47,9 +46,9 @@ Test CameraX, MediaPipe Tasks and OpenGL ES. Measure preview delay during sustai
 
 ### Windows scope
 
-The first Windows release is a WinUI 3 wardrobe and runway companion. It talks
-to the hosted API and does not bundle Python or the model files. A Windows live
-mirror is a separate decision; if it is pursued, evaluate MediaCapture,
+The current Windows app has WinUI 3 wardrobe and runway foundations. It talks
+to the hosted API and does not bundle the Python service. For the planned Windows live
+mirror, evaluate MediaCapture,
 MediaFrameReader, native MediaPipe and Direct3D against a WebView2 fallback on
 the target laptop.
 

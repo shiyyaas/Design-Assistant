@@ -14,7 +14,9 @@ Fashyy is a BCA final-year project exploring garment organisation, live outfit p
 
 ## Project status
 
-**Android is the reference client; the Windows companion is built in the same release plan.** The step-based [plan](docs/blueprint/PLAN.md) makes both clients required release artifacts: every `v*` tag must produce a signed Android APK and a Windows x64 download. An M0 Android spike now exists at [`apps/android-m0-spike/`](apps/android-m0-spike/README.md). It measures the mirror pipeline on the two target phones (Vivo Y50 primary, Vivo Y30 floor); native performance is not yet measured because the spike has not run on either phone. The Android mirror is gated by that measurement. If the Y50 passes and the Y30 falls short, the mirror is gated by device capability; if the Y50 fails, Android ships the wardrobe and runway modules and the mirror becomes a later experiment. The Windows client starts as a wardrobe and runway companion; a Windows live mirror is not promised. Its WinUI 3 shell now lives at [`apps/desktop/`](apps/desktop/README.md); wardrobe and runway features arrive in Steps 6 and 10. Current [mirror research](docs/research/mirror/NATIVE-MIRROR.md) explores on-device pose tracking, garment warping and latency. The earlier browser prototype has been removed. Its [algorithm](docs/research/mirror/MIRROR-ALGORITHM.md) is a reference for future experiments.
+**Android and Windows are both required release artifacts.** Android was designed first, followed by Windows desktop adaptation. The [Stitch UI inventory](docs/blueprint/UI-INVENTORY.md) contains 25 Android and 26 Windows frames (51 total, including state boards). Designs are ready for export and implementation review, not proof of implemented features.
+
+The existing native Android and WinUI 3 Windows clients have wardrobe and runway foundations; device validation is pending. The [step plan](docs/blueprint/PLAN.md) now targets 3D garment viewing and live Mirror on both platforms, gated by measured hardware capability. Android M0 ([spike](apps/android-m0-spike/README.md)) is not yet measured on Vivo Y50/Y30; the target Windows laptop likewise needs a webcam and 3D benchmark. No FPS or fidelity claims are implied by designs. Every release tag must produce a signed APK and Windows x64 download.
 
 The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stores garments with six warp anchors and analyses uploaded runway clips. See [Results](docs/RESULTS.md) for existing measurements and open evaluation questions. Native performance remains unmeasured.
 
@@ -24,7 +26,7 @@ The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stor
 
 - Make personal garments easier to photograph, catalogue and retrieve.
 - Let a model see a chosen garment replace the one they are wearing, live in the camera preview.
-- Help a model review specific moments in a recorded runway walk against a permitted reference recorded under comparable conditions.
+- Help a model review specific moments in a recorded runway walk within a single clip; session comparison is deferred.
 
 ## Core features
 
@@ -32,7 +34,28 @@ The [FastAPI backend](docs/DEPLOYMENT.md) is available now. It extracts and stor
 | --- | --- | --- |
 | Smart Digital Wardrobe | Upload a garment photo, flat-lay or worn, remove the background, suggest a category, and place six warp anchors before saving. | One garment per image, a small category set, manual correction of both category and anchors. |
 | Live Garment Replacement | Open the camera, select a saved garment, and see the garment you are wearing replaced by it in the preview. | One person, front-facing, upper-body garments with a roughly fitted silhouette. Composited, not generated. |
-| AI Runway Walk Analyzer | Upload a runway video, select a professional reference, and review timestamped observations on posture, stride, balance, arm movement and turns. | Single-person, fixed-camera clips. Observable movement proxies; sections the view cannot support are reported as unassessable. |
+| 3D Garment Viewer | Inspect an approximate 3D garment from the wardrobe with orbit, zoom and preset views. | V1 target on both platforms: template/texture workflow, GLB validation, original photo fallback; not fit simulation. |
+| AI Runway Walk Analyzer | Upload a runway video and review timestamped observations on visible posture, movement, arm swing and changes of direction. | Single-person, fixed-camera clips. Observable movement proxies; sections the view cannot support are reported as unassessable. |
+
+## UI previews
+
+Selected **Stitch design concepts**, not screenshots of the implemented application. Image links are placeholders; export the PNGs using the exact filenames in [screenshot upload guide](docs/screenshots/README.md). See the [full 51-frame inventory](docs/blueprint/UI-INVENTORY.md).
+
+### Android
+
+| Wardrobe | Mirror | Runway | 3D garment viewer |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/android/wardrobe.png" alt="Android Wardrobe" width="200"> | <img src="docs/screenshots/android/live-mirror.png" alt="Android Live Mirror" width="200"> | <img src="docs/screenshots/android/runway-review.png" alt="Android Runway Review" width="200"> | <img src="docs/screenshots/android/garment-3d-viewer.png" alt="Android 3D Garment Viewer" width="200"> |
+
+### Windows
+
+| Wardrobe | Live Mirror |
+| :---: | :---: |
+| <img src="docs/screenshots/windows/desktop-wardrobe.png" alt="Windows Wardrobe" width="420"> | <img src="docs/screenshots/windows/desktop-live-mirror.png" alt="Windows Live Mirror" width="420"> |
+
+| Runway Review | 3D Garment Viewer |
+| :---: | :---: |
+| <img src="docs/screenshots/windows/desktop-runway-review.png" alt="Windows Runway Review" width="420"> | <img src="docs/screenshots/windows/desktop-3d-viewer.png" alt="Windows 3D Garment Viewer" width="420"> |
 
 ## Proposed live preview
 
@@ -64,6 +87,9 @@ The Python backend uses FastAPI and SQLite for wardrobe storage, garment prepara
 
 ## Documentation
 
+- [UI screen inventory and navigation](docs/blueprint/UI-INVENTORY.md)
+- [Screenshot upload guide](docs/screenshots/README.md)
+- [3D garment viewer research and implementation plan](docs/research/wardrobe/GARMENT-3D-PLAN.md)
 - [Product blueprint](docs/blueprint/PRODUCT.md)
 - [Step plan](docs/blueprint/PLAN.md)
 - [Design blueprint](docs/blueprint/DESIGN.md)

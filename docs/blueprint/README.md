@@ -1,6 +1,6 @@
 # Fashyy — engineering blueprint
 
-**Status:** v1.0, approved 16 December 2026.
+**Status:** v1 scope updated 27 December 2026; implementation/evidence tracked separately.
 
 This folder is the single source of truth for what Fashyy v1 is, how it looks, and how it is built. It supersedes the proposal language in `docs/design.md` where the two disagree. The research library remains the evidence base.
 
@@ -10,6 +10,7 @@ This folder is the single source of truth for what Fashyy v1 is, how it looks, a
 | [PLAN.md](PLAN.md) | Step plan, dependencies, gates, verification, risks | The order of work and the evidence required for each step |
 | [PROGRESS.md](PROGRESS.md) | Step state and evidence | Which steps are done, in verification, or blocked |
 | [BASELINE.md](BASELINE.md) | Step 1 baseline, route list, contract gaps | The state the plan started from |
+| [UI-INVENTORY.md](UI-INVENTORY.md) | 25 Android + 26 Windows Stitch frames | Design handoff, decisions, screenshot paths and QA |
 | [DESIGN.md](DESIGN.md) | 4 UI/UX Planning | Screens, states, navigation, interaction rules, accessibility |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 5 Technical Architecture | Platforms, models, mirror and runway pipelines, data, API, performance, privacy, CI/CD |
 

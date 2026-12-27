@@ -1,6 +1,6 @@
 # Fashyy — Technical Architecture
 
-**Status:** v1.0 for approval · **Date:** 16 December 2026
+**Status:** v1 scope updated · **Date:** 27 December 2026
 **Companion documents:** [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md) · [API contract](../API-CONTRACT.md) · [Research library](../research/README.md)
 
 This document covers platforms, models, the mirror and runway pipelines, the backend, data, API contracts, performance budgets, privacy, and the GitHub Actions release pipeline. The technical decisions below are mine to make; the table is for your approval, not a menu.
@@ -13,11 +13,11 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 
 | # | Area | Decision | Evidence / reason |
 |---|---|---|---|
-| T1 | Platform order | **Android reference client; Windows companion. Both are required release artifacts.** | The mirror is a camera product measured on the Android phones; Windows is a wardrobe and runway companion. Both clients build and publish from the same tag. |
-| T2 | Windows runtime | **WinUI 3 + C#/.NET 8** for the wardrobe/runway companion. C++/WinRT + native MediaPipe only if a Windows mirror is approved later. | Microsoft recommends C# WinUI 3 unless C++ performance or no-GC requirements apply. The first Windows release has no camera pipeline. |
+| T1 | Platform order | **Android first; Windows desktop adaptation. Both are required release artifacts.** | Mirror has independent hardware gates on Android phones and Windows webcam. Both clients build and publish from the same tag. |
+| T2 | Windows runtime | **WinUI 3 + C#/.NET 8**; evaluate native webcam capture/inference/rendering interop in Steps 7W–8W. | Microsoft recommends C# WinUI 3 unless C++ performance or no-GC requirements apply. No Windows camera runtime is selected or measured yet. |
 | T3 | Mirror scope | **Tops and fitted outerwear only.** | The warp cannot supply hidden arms or loose silhouettes. |
 | T4 | Mirror pipeline | **CameraX zero-copy → 500 px analysis → Pose Lite + Selfie Multiclass → six anchors → smoothing → TPS 20×28 → GLES 3 → one blend.** No second restoration pass. | `OCCLUSION.md` found the archived second pass painted the old shirt back; 500 px is the measured useful analysis width. |
-| T5 | Mirror gate | **Step 7 measurement on both phones.** Y50 passes + Y30 falls short → **device-gated mirror**; Y50 fails → Android ships Wardrobe + Runway. | No phone FPS target has been validated; the two phones span two hardware tiers. |
+| T5 | Mirror gate | **Step 7 measurement on both phones; Step 7W on Windows.** Y50 passes + Y30 falls short → **device-gated mirror**; Y50 fails → Android ships Wardrobe + Runway. | No phone FPS target has been validated; the two phones span two hardware tiers. |
 | T6 | Data topology | **One hosted FastAPI + SQLite, single user; device cache; no sync.** | Two-device sync adds conflict and privacy work v1 cannot absorb. |
 | T7 | Auth | **Bearer token on the hosted demo; no accounts.** | Keeps a public demo from being an open wardrobe without building identity. |
 | T8 | API contract | **Code is the source of truth.** Decode errors 422; unsupported format 415; missing assets 404; add runway status/delete and garment pagination. | `API-CONTRACT.md` says this, but it has drifted from `validation.py`, `ingest.py`, and `garments.py`. |
@@ -27,7 +27,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | T12 | Phase detection | Keep the reversal heuristic; label **detected change of direction**; allow a manual mark. | `WALK-14.md` shows a torso shift can trigger it. |
 | T13 | Category | **Suggest + confirm; hide confidence.** | The 0.25 softmax has no wardrobe-category meaning. |
 | T14 | Anchors | **Mirror requires `anchors_verified = true`.** | Auto-anchors land on sleeve tips. |
-| T15 | Generation | **Out of v1.** | 80 s/image, provider privacy, non-commercial licences. |
+| T15 | Generation | **Generative try-on out of v1; approximate 3D garment inspection in v1 target.** | 80 s/image, provider privacy, non-commercial licences. |
 | T16 | Looks | **`looks` + `look_items`**, name, garment IDs, pins; no planner. | The casting journey needs a saved set. |
 | T17 | Search | **Server pagination + client-side text.** | Small wardrobes; no search service. |
 | T18 | Visual baseline | **Solid platform surfaces; glass only on floating controls.** | Legibility and platform fidelity. |
@@ -60,8 +60,8 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
                ▼
 ┌──────────────────────────────┐
 │ Windows companion (WinUI 3)  │
-│  Wardrobe + Runway           │
-│  No live mirror in this scope│
+│  Wardrobe + Runway + 3D      │
+│  Mirror: local webcam gate   │
 └──────────────────────────────┘
 ```
 
@@ -80,7 +80,8 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | Networking | Retrofit + OkHttp | HTTPS only; bearer token |
 | Local cache | Room | Textures, anchors, last results, model metadata |
 | Windows | WinUI 3 + C#/.NET 8 | Windows 10 1809+; i5-4310U is the target |
-| Windows camera | Deferred | No Windows live mirror in this scope |
+| Windows camera | Candidate MediaCapture/MediaFrameReader; local inference/rendering spike | Device gate before enablement |
+| Standalone 3D | GLB templates; Android native viewer / Windows viewer candidate | Select renderer after benchmarks; no physical simulation |
 | Backend | Python 3.13 + FastAPI | Single uvicorn worker |
 | Database | SQLite | WAL mode; one writer |
 | Media | FFmpeg / ffprobe | Sampling and probe |
@@ -95,7 +96,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 
 The Y50 is the device the product is designed for. The Y30 is the stress test: if the mirror works there, it works on most budget Android phones. If the Y30 falls short while the Y50 passes, the mirror is **gated by device capability** rather than dropped; the Y30 keeps Wardrobe + Runway and the app explains why. If the Y50 fails, the mirror moves to a later Android experiment and the Android app ships Wardrobe + Runway.
 
-**Windows hardware reality.** The i5-4310U is a 2-core/4-thread Haswell CPU with Intel HD Graphics 4400 and 12 GB RAM. Windows 11 is not officially supported on this CPU; assume Windows 10 64-bit. The Windows client is a wardrobe/runway companion; a live mirror is not part of this scope.
+**Windows hardware reality.** The i5-4310U is a 2-core/4-thread Haswell CPU with Intel HD Graphics 4400 and 12 GB RAM. Windows 11 is not officially supported on this CPU; assume Windows 10 64-bit. Windows Mirror is in the target scope but remains unimplemented and must pass its independent measurement gate. The 3D renderer and preparation pipeline also require separate benchmarks.
 
 ## 5.3 Model registry
 
@@ -225,7 +226,7 @@ POST /runway/analyze
   ├─ phases (strongest lateral reversal)
   ├─ compare:
   │    self: median ± 2σ within the clip
-  │    earlier take: banded DTW against the chosen run
+  │    earlier take/DTW: legacy research, deferred from v1 UI
   ├─ events: thresholded runs ≥8 frames
   ├─ drop events inside the turn ±1.0 s
   └─ result: ok / abstained
@@ -254,7 +255,7 @@ POST /runway/analyze
 - Label the turn **Detected change of direction** in the UI.
 - Allow a manual mark; a torso shift can trigger the heuristic.
 
-### 5.5.3 Alignment
+### 5.5.3 Alignment (deferred comparison research)
 
 - Banded DTW with a 0.25 band.
 - Cost is the mean absolute difference over shared, non-NaN channels.
@@ -529,6 +530,16 @@ The contract below is the **target** state after T8. The current service differs
 
 **Migration from the current code.** `unreadable_image`, `unreadable_video`, and `no_video_stream` move from 415 to 422; `texture_missing` and `original_missing` move from 410 to 404. The client is written against the target, and the code changes in Step 4.
 
+### 5.8.5 New UI-driven requirements (not running endpoints)
+
+Before implementation, reconcile these requirements against the running [API contract](../API-CONTRACT.md). Extend only as needed: garment name/photo replacement preserving ID and invalidating anchors/3D; job cancellation and cleanup for garment/3D/runway (no late-result resurrection); runway library/status and settings bulk deletion; missing-look repair with transactional replacement/removal; 3D asset provenance, source revision, template ID, format/version and lifecycle if persistence is necessary. Confirm exact schemas/error codes, write tests and update the running contract only after implementation. Existing comparison capability does not require a v1 UI.
+
+### 5.8.6 3D and Windows webcam integration boundaries
+
+Use the [3D research plan](../research/wardrobe/GARMENT-3D-PLAN.md) and [step plan](PLAN.md). Baseline: original/licensed UV-authored templates, photo alignment, compact GLB and local rendering; label approximation and unknown surfaces. Separate preparation from rendering performance. Keep the source photo available, invalidate derived assets when the photo changes and clean up local/server assets on deletion. No fit simulation or deep reconstruction promise.
+
+Windows webcam capture, pose/segmentation, TPS warping and rendering must stay local; evaluate native interop and WebView2 candidates on the target hardware. Request permission only on entry, select the webcam, calibrate and stop/release it when leaving. Do not transmit frames. Unsupported/slow devices get clear fallback states, not frozen overlays.
+
 ## 5.9 Storage, caching, offline
 
 ### Server
@@ -580,7 +591,7 @@ The contract below is the **target** state after T8. The current service differs
 | Android mirror — Y30 | ≥15 fps on the ladder; p95 age ≤150 ms | Floor; if missed, mirror disabled on that device |
 | Android memory | <250 MB above baseline | Models + textures + buffers |
 | Android thermal | No recurring stall in 10 min | Step down before throttling |
-| Windows companion | Cold start and API latency measured; no mirror FPS promise | i5-4310U / HD 4400 |
+| Windows | Cold start/API latency; webcam and 3D frame time, latency, memory and recovery measured independently; no FPS promise | i5-4310U / HD 4400 |
 | Backend extraction | <2 s warm on the demo host | 512 × 768 fixture measured 1.19 s via HTTP |
 | Backend runway | <15 s for a 20 s clip | 15 fps sampling |
 | API p95 | <300 ms excluding model work | Single user |
@@ -661,7 +672,7 @@ job creates the GitHub Release after both builds pass.
 | Vivo Y30 cannot sustain the mirror | Device-gated mirror; degradation ladder; Y30 keeps Wardrobe + Runway |
 | Vivo Y50 misses 24 fps | Step 7 gate; mirror moves to a later Android experiment; Android ships Wardrobe + Runway |
 | MediaPipe segmentation is the bottleneck | Separate mask rate; reduce analysis size; fade when stale |
-| Windows runtime parity | WinUI 3 C# companion; no Windows mirror; measure before promising |
+| Windows runtime parity | WinUI 3 shell; local webcam spike, independent gate; disable unsupported feature |
 | Delete orphans files | Tombstone + cleanup queue |
 | Runway events disagree with reviewers | Descriptive output; **Unseen**; validation study |
 | SQLite contention | Single worker; WAL; short transactions |
@@ -678,7 +689,9 @@ job creates the GitHub Release after both builds pass.
 | ADR-004 | One-blend compositor; no second restoration pass | Accepted |
 | ADR-005 | No score or numeric confidence in the runway UI | Accepted |
 | ADR-006 | The API contract is generated from the code | Accepted |
-| ADR-007 | Android reference client; Windows companion; both are release artifacts | Accepted |
+| ADR-007 | Android reference client; Windows desktop adaptation; both are release artifacts | Accepted |
+| ADR-008 | Windows local Mirror and cross-platform 3D are v1 targets, independently benchmarked | Scope accepted; runtime/renderer selection pending |
+| ADR-009 | Standalone runway analysis; comparison deferred | Accepted |
 | ADR-008 | Hosted single-user service; no sync in v1 | Accepted |
 | ADR-009 | One GitHub Actions release workflow publishes both clients | Accepted |
 | ADR-010 | Minimal Looks, not a planner | Accepted |
