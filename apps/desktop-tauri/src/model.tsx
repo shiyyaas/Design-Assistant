@@ -32,7 +32,7 @@ export default function Model({app}:{app:App}){
   const model=app.template==='Trousers'?'trousers':app.template==='Dress'?'dress':'shirt'
   return <><Heading title="3D garment viewer" meta={g.name} back={app.back}>
     <Button onClick={()=>setOriginal(!original)}>{original?'View model':'Original photo'}</Button>
-    <Button onClick={()=>setHide(!hide)}>Inspector</Button>
+    <Button onClick={()=>setHide(!hide)}>{hide?'Show inspector':'Hide inspector'}</Button>
   </Heading>
   <div ref={box} className={'model '+(full?'full':'')}>
     <div className="stack">{original?photo:issue?<Empty title={issue}>{photo}<Button onClick={()=>{fail('');retry(version+1);app.inspect('viewer')}}>Retry</Button></Empty>:

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {Monitor,Server,ShieldCheck,Database,Eye} from 'lucide-react'
 import type {App} from './app'
-import {Button,Heading,Panel,Progress,Empty} from './ui'
+import {Button,Heading,Panel,Progress,Dialog} from './ui'
 import {reviewBuild} from './frames'
 import {address,connect} from './repository'
 
@@ -81,6 +81,9 @@ function Settings({app}:{app:App}){
           <div className="row">{(['garments','runs'] as const).map(key=><Button key={key} disabled={!app.data[key].length} onClick={()=>app.confirm('Delete all '+key+'?','Remove these records from the active collection?',()=>{
             app.task(async()=>{for(const g of app.data[key])await app.library!.remove(g.id,key==='runs')},()=>app.save({...app.data,[key]:[]},()=>app.setStatus('Removed')))
           },'Delete all')}>Delete all {key}</Button>)}</div>
+        </Panel>
+        <Panel title="About & licenses"><small>Fashyy · Tauri preview 0.1.0</small>
+          <div className="row">{['inter','jetbrains'].map(name=><Button key={name} onClick={()=>app.task(async()=>await (await fetch('/fonts/'+name+'_license.txt')).text(),text=>app.setDialog(<Dialog title={name+' license'} close={()=>app.setDialog(undefined)}><p className="whitespace-pre-wrap">{text}</p></Dialog>))}>{name} license</Button>)}</div>
         </Panel></>}
     </div></div></>
 }

@@ -36,8 +36,8 @@ export const title = (route: Route) => frames.find(f => f[0] === route)![1]
 export const boards = {
   wardrobeStates: ['Empty wardrobe','Loading wardrobe','No matches','Extraction failed','Needs anchors','Delete garment'],
   viewerStates: ['Loading model','Unsupported garment','Generation failed','Graphics unavailable','Missing asset'],
-  runwayStates: ['No sessions','Loading sessions','Unsupported clip','Analysis failed','Expired clip','Insufficient visibility'],
-  generalStates: ['Offline','Service unavailable','Cancel processing','Discard edits','Delete all garments','Saved','Connection failed'],
+  runwayStates: ['No sessions','Loading sessions','Unsupported clip','Analysis failed','Expired clip','Insufficient visibility','Delete session'],
+  generalStates: ['Offline','Service unavailable','Cancel processing','Discard edits','Delete all garments','Delete all videos','Saved','Connection failed'],
   mirrorStates: ['No webcam','Permission denied','Low light','Multiple people','Tracking lost','Reduced performance']
 } as const
 export const reviewBuild = import.meta.env?.VITE_REVIEW === 'true'

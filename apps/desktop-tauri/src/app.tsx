@@ -111,6 +111,8 @@ function useApp(){
     if(state==='Discard edits')confirm('Discard changes?','Your edits will be lost.',()=>inspect('wardrobe'),'Discard')
     if(state==='Cancel processing')confirm('Cancel processing?','Stop preparing this example?',()=>inspect('setup'),'Cancel job')
     if(state==='Delete all garments')confirm('Delete all garments?','Remove demo garments and their photos?',()=>save({...data,garments:[]},()=>inspect('wardrobe')),'Delete all')
+    if(state==='Delete all videos')confirm('Delete all runway videos?','Remove the clips and their observations?',()=>save({...data,runs:[]},()=>inspect('runway')),'Delete all')
+    if(state==='Delete session')confirm('Delete this practice session?','Remove the clip and its observations?',()=>inspect('runway'),'Delete now')
     if(state==='Saved')setStatus('Garment saved')
     if(state==='Offline'||state==='Service unavailable'||state==='Connection failed')setError(state==='Offline'?'Network unavailable. Your demo collection remains available offline.':'Service unavailable. Check the connection and retry.')
   }
@@ -142,7 +144,16 @@ export function Application(){
   useEffect(()=>{
     const keyboard=(event:KeyboardEvent)=>{
       if(dialog||event.defaultPrevented)return
-      if(event.key==='Escape'&&route!=='choose')app.back()
+      if(event.key==='Escape'&&route!=='choose'&&!document.fullscreenElement)app.back()
+      if(event.ctrlKey&&route==='wardrobe'&&event.key.toLowerCase()==='k'){
+        event.preventDefault();document.querySelector<HTMLInputElement>('.search input')?.focus()
+      }
+      if(event.ctrlKey&&route==='wardrobe'&&event.key.toLowerCase()==='n'){
+        event.preventDefault();app.setFile(undefined);app.go('import')
+      }
+      if(event.ctrlKey&&route==='runway'&&event.key.toLowerCase()==='u'){
+        event.preventDefault();app.setFile(undefined);app.go('upload')
+      }
       if(event.ctrlKey&&['1','2','3','4'].includes(event.key)&&library){
         event.preventDefault();app.go((['wardrobe','mirror','runway','settings'] as const)[Number(event.key)-1],true)
       }

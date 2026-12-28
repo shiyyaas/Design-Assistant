@@ -3,6 +3,7 @@ import {frames,boards} from '../src/frames'
 const button=(p:Page,name:string|RegExp)=>p.getByRole('button',{name,exact:typeof name==='string'})
 async function demo(p:Page){
   await p.goto('/')
+  await p.locator('.splash').waitFor({state:'detached'})
   await button(p,'Open demo').click()
   await expect(p.locator('.tile').getByText('Ivory Shirt')).toBeVisible()
 }
@@ -19,11 +20,13 @@ test('31 Windows references and all state boards',async({page:p},info)=>{
     await inspect(p,name)
     await expect(p.locator('main h1,main h2').first()).toBeVisible()
     await p.evaluate(()=>document.fonts.ready)
+    await p.locator('.page').evaluate(el=>Promise.all(el.getAnimations().map(x=>x.finished)))
     await p.screenshot({path:info.outputPath(route+'.png')})
     if(route in boards)for(const state of boards[route as keyof typeof boards]){
       await inspect(p,name)
       await button(p,state).click()
       await expect(p.getByText('Demo · '+state,{exact:false})).toBeVisible()
+      if(await p.getByRole('dialog').count())await button(p,'Close dialog').click()
     }
   }
   expect(errors).toEqual([])
@@ -46,6 +49,7 @@ test('filters, back, import, edit and isolation',async({page:p})=>{
   await button(p,'Edit garment').click()
   await p.getByLabel('Garment name').fill('Studio jacket')
   await button(p,'Save changes').click()
+  await expect(p.getByRole('heading',{name:'Studio jacket'})).toBeVisible()
   await p.reload()
   await expect(p.locator('.tile').getByText('Studio jacket')).toBeVisible()
   await button(p,'Settings').click()
