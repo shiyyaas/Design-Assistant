@@ -31,6 +31,8 @@ tested, and linked here.
 
 The [Tauri preview](../../apps/desktop-tauri/README.md) has its own data namespace, 31-frame checklist and [build workflow](../../.github/workflows/tauri-windows.yml). It is under review alongside WinUI. The candidate does not change the production release gates.
 
+[Preview CI run 52308864138](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138) passed for `e6bcce3`. Nine browser tests covered all 31 frames and the state inspector. The Windows job passed one Rust test, built the x64 NSIS installer and kept the packaged executable running for eight seconds. [Installer and checksum](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056880127) · [Browser screenshots and report](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056970087). Physical installation, webcam, GPU, DPI and Hosted integration remain pending.
+
 ## Frontend CI evidence
 
 Commit `5d6bc03` passed [Android CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447383), [Windows CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447324) and [backend CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447353). The debug APK and Windows ZIP are available as workflow artifacts. The Windows smoke test verifies configuration startup. The UI launch, interaction and visual checks remain pending.
