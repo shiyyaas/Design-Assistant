@@ -97,3 +97,9 @@ The backend suite currently contains 24 tests; all pass.
 | Frame storage calculation | Current 15 fps, 120 s frame materialization can retain 2.61 GiB landscape or 8.24 GiB portrait RGB bytes; not process memory measurement | Arithmetic | 1,800 RGB frames at 960×540 / 960×1706 | width × height × 3 × 1800 / 2^30 | [Runway portability risk](shared/LOCAL-HOSTED-MODES.md#runway--most-critical-portability-risk) |
 | Android local challenge protocol | Model checkpoints vs download sizes; bounded memory, sampling cost, thermal and ABI/page-size compatibility | Source review + arithmetic | Upstream vendor docs and repository code only | [C1–C8](shared/ANDROID-LOCAL-CHALLENGES.md#8-proposed-research-test-matrix), no device runs | [ANDROID-LOCAL-CHALLENGES](shared/ANDROID-LOCAL-CHALLENGES.md) |
 | Existing local solutions comparison | Comparable implementations and vendor/research limitations; external model weight, timing and memory figures are not Fashyy benchmarks | Source review | Public docs, repositories, store listings and academic papers; 27 Dec 2026 | [Shortlist and source links](shared/EXISTING-LOCAL-SOLUTIONS.md#5-implementation-shortlist-and-follow-up-experiments); C1–C8 pending | [EXISTING-LOCAL-SOLUTIONS](shared/EXISTING-LOCAL-SOLUTIONS.md) |
+
+## Windows Tauri migration research
+
+| Artefact | What it supports | Kind | Run on / input | Reproduce | Reported in |
+| --- | --- | --- | --- | --- | --- |
+| Tauri migration scoping | Tauri React/Vite, WebView2, custom chrome, sidecars and scoped capabilities are documented candidates; existing Fashyy algorithm and mode research reused | Source review + proposed plan (no device measurements) | Fashyy commit `cb9e944`, upstream Tauri/Microsoft/Google/Three.js documentation and candidate repositories | Linked sources and T0–T8 experiment plan; all runtime gates pending | [TAURI-MIGRATION-PLAN](shared/TAURI-MIGRATION-PLAN.md) |
