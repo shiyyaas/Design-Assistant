@@ -1,6 +1,6 @@
 # Fashyy — Windows Tauri migration: research scoping and execution plan
 
-**Status:** proposed research plan; source review completed, experiments not started.  
+**Status:** preliminary experiments underway; see [findings and pending gates](TAURI-MIGRATION-FINDINGS.md). No production migration approved.  
 **Baseline:** `cb9e944ad592671a394b12cbd2c29c8a16d7b97f`, regular release [v0.1.5](https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.5).  
 **Date:** 28 December 2026.  
 **Decision boundary:** investigate a Windows-only migration from WinUI 3 to Tauri 2 + React/Vite/TypeScript + Tailwind + Framer Motion (Motion for React). Keep Android Kotlin/Compose and the existing Python/FastAPI service. Do not change production code, remove the WinUI app, switch release workflows or mark any capability validated on the basis of this plan.

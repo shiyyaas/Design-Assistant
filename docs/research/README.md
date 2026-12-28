@@ -11,6 +11,7 @@
 | [Local / hosted operating modes](shared/LOCAL-HOSTED-MODES.md) | Standalone Android and Windows feasibility, existing API audit, mode chooser, privacy, model/decode risks and validation plan |
 | [Problem evidence](shared/PROBLEM-EVIDENCE.md) | Published evidence on wardrobe under-use, try-on trust and privacy; what it does and does not establish |
 | [Windows Tauri migration research plan](shared/TAURI-MIGRATION-PLAN.md) | Preliminary source review, migration-specific gaps, UI, media, local worker, security, benchmarks, packaging and decision gates |
+| [Windows Tauri migration preliminary results](shared/TAURI-MIGRATION-FINDINGS.md) | Isolated browser spike, screen parity inventory, legacy data audit and remaining Windows gates |
 | [Evidence index](EVIDENCE.md) | Which claims are measured, simulated, arithmetic or source review, and how to reproduce each |
 
 Each topic has its own reading guide. Keep new studies with their topic and link them from its guide. Separate observations from proposals, cite sources and identify the decision each study informs.

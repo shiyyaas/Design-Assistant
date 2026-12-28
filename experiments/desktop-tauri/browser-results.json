@@ -1,0 +1,13 @@
+{
+  "environment": "Linux Chromium, synthetic camera, browser build (not Tauri WebView2)",
+  "checks": {
+    "sample_garments": 9,
+    "search_filter_refresh": "pass",
+    "viewports_both_themes": "4 viewports \u00d7 2 themes; no horizontal overflow",
+    "glb": "GLB rendered \u2022 41 ms first draw (single run, diagnostic)",
+    "video_seek_seconds": 4,
+    "camera": "fake camera explicit start, stop & route exit; all tracks ended",
+    "page_errors": []
+  },
+  "browser_version": "158.0.8127.0"
+}

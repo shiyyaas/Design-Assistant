@@ -14,3 +14,5 @@
 - [Existing local AI, fashion and motion-analysis solutions](EXISTING-LOCAL-SOLUTIONS.md)
 
 - [Windows Tauri migration: research scoping and plan](TAURI-MIGRATION-PLAN.md)
+
+- [Windows Tauri migration: preliminary experiment findings](TAURI-MIGRATION-FINDINGS.md)
