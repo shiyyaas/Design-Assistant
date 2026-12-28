@@ -40,4 +40,4 @@ export const boards = {
   generalStates: ['Offline','Service unavailable','Cancel processing','Discard edits','Delete all garments','Saved','Connection failed'],
   mirrorStates: ['No webcam','Permission denied','Low light','Multiple people','Tracking lost','Reduced performance']
 } as const
-export const reviewBuild = import.meta.env.VITE_REVIEW === 'true'
+export const reviewBuild = import.meta.env?.VITE_REVIEW === 'true'

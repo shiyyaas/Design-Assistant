@@ -32,6 +32,7 @@ function useApp(){
   const [busy,setBusy]=useState(false)
   const [dirty,setDirty]=useState(false)
   const [sim,setSim]=useState('')
+  const [preview,setPreview]=useState(false)
   const [capture,setCapture]=useState('flat')
   const [template,setTemplate]=useState('Shirt')
   const job=useRef(0)
@@ -59,7 +60,7 @@ function useApp(){
     else if(busy)confirm('Cancel processing?','Stop waiting for this job and leave the screen?',action,'Cancel job')
     else action()
   }
-  function go(next:Route,root=false){leave(()=>move(root?[next]:[...stack,next]))}
+  function go(next:Route,root=false){leave(()=>{if(root)setPreview(false);move(root?[next]:[...stack,next])})}
   function back(){leave(()=>move(stack.length>1?stack.slice(0,-1):[library?'wardrobe':'choose']))}
   async function task<T>(work:()=>Promise<T>,done:(result:T)=>void){
     const ticket=++job.current
@@ -70,6 +71,7 @@ function useApp(){
     }catch(err){if(ticket===job.current){setError(String(err));setBusy(false)}}
   }
   function activate(mode:Mode,url=''){
+    setPreview(false)
     const repo=new Library(mode,url)
     task(()=>repo.load(),value=>{
       setLibrary(repo);setData(value);setQuery('');setCategory('All')
@@ -93,6 +95,7 @@ function useApp(){
     },'Reset demo')
   }
   function inspect(next:Route,state=''){
+    setPreview(true)
     const fixture=samples()
     const g=data.garments.find(x=>x.id==='blazer')??fixture.garments[1]
     setItem(['live','permission','calibration'].includes(next)?fixture.garments[0]:g)
@@ -117,7 +120,7 @@ function useApp(){
       <div className="inspector">{frames.map(([key,name])=><Button key={key} onClick={()=>inspect(key)}>{name}</Button>)}</div>
     </Dialog>)
   }
-  return {route,library,data,item,look,run,file,query,category,theme,dialog,status,error,busy,demo,sim,capture,template,
+  return {route,library,data,item,look,run,file,query,category,theme,dialog,status,error,busy,demo,sim,capture,template,preview,
     setTheme,setDialog,setStatus,setError,setItem,setLook,setRun,setFile,setQuery,setCategory,setDirty,setCapture,setTemplate,
     go,back,move,task,save,activate,reset,confirm,inspect,inspector,cancel}
 }

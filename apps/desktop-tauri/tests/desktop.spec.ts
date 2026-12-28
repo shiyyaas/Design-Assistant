@@ -4,7 +4,7 @@ const button=(p:Page,name:string|RegExp)=>p.getByRole('button',{name,exact:typeo
 async function demo(p:Page){
   await p.goto('/')
   await button(p,'Open demo').click()
-  await expect(p.getByText('Ivory Shirt')).toBeVisible()
+  await expect(p.locator('.tile').getByText('Ivory Shirt')).toBeVisible()
 }
 async function inspect(p:Page,name:string){
   await button(p,/Demo · Inspector/).click()
@@ -47,7 +47,7 @@ test('filters, back, import, edit and isolation',async({page:p})=>{
   await p.getByLabel('Garment name').fill('Studio jacket')
   await button(p,'Save changes').click()
   await p.reload()
-  await expect(p.getByText('Studio jacket')).toBeVisible()
+  await expect(p.locator('.tile').getByText('Studio jacket')).toBeVisible()
   await button(p,'Settings').click()
   await button(p,'Switch mode').click()
   await button(p,'Continue with Local').click()

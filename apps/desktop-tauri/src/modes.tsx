@@ -54,7 +54,7 @@ function Local({app}:{app:App}){
   return <><Heading title="Local setup" meta="Step 2 of 3" back={app.back}/><div className="split">
     <Panel title="System readiness"><h2>Manual wardrobe · Ready</h2><p>Private storage and clip playback available offline.</p>
       <p>Automatic processing requires the future bundled worker. No separate software setup is required for manual use.</p>
-      <Button primary onClick={()=>app.demo?app.move(['wardrobe']):app.activate('Local')}>Continue to wardrobe</Button></Panel>
+      <Button primary onClick={()=>app.preview?app.move(['wardrobe']):app.activate('Local')}>Continue to wardrobe</Button></Panel>
     <Panel title="AI model packs">{['Wardrobe cutout & anchors','Mirror pose & overlay','Runway walk analysis'].map((name,i)=><div className="piece" key={i}><strong>{name}</strong><small>{i?'Optional':'Required'} · {[220,240,180][i]} MB · Not installed</small></div>)}
       {app.demo&&<Button onClick={()=>app.go('download')}>Simulate model setup</Button>}
     </Panel></div></>
