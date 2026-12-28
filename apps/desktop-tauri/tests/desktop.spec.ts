@@ -171,3 +171,16 @@ test('anchor controls, cancellation, demo reset and keyboard navigation', async 
   await expect(p.locator('.tile')).toHaveCount(9)
   await expect(p.locator('.tile').getByText('Outerwear · Needs anchors')).toBeVisible()
 })
+
+test('each bundled model renders with a local GLB', async ({ page: p }) => {
+  await demo(p)
+  for (const label of ['Shirt', 'Dress', 'Trousers', 'Blazer']) {
+    await inspect(p, '3D Garment Setup')
+    await button(p, label).click()
+    await button(p, 'Prepare example').click()
+    await expect(p.getByText('Model ready')).toBeVisible({ timeout: 15000 })
+    await button(p, 'Side').click()
+    await button(p, 'Zoom in').click()
+    await expect(p.locator('canvas')).toHaveCount(1)
+  }
+})

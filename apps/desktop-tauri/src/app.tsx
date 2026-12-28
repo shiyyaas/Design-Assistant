@@ -186,7 +186,7 @@ function useApp() {
       confirm(
         'Delete this garment?',
         'The garment will be marked missing in saved looks.',
-        () => inspect('wardrobe'),
+        () => save({ ...data, garments: data.garments.filter((x) => x.id !== g.id) }, () => inspect('wardrobe')),
         'Delete',
       )
     if (state === 'Discard edits')
@@ -211,7 +211,7 @@ function useApp() {
       confirm(
         'Delete this practice session?',
         'Remove the clip and its observations?',
-        () => inspect('runway'),
+        () => save({ ...data, runs: data.runs.slice(1) }, () => inspect('runway')),
         'Delete now',
       )
     if (state === 'Saved') setStatus('Garment saved')

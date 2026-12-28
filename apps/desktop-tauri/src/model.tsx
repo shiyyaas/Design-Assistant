@@ -19,6 +19,22 @@ export default function Model({ app }: { app: App }) {
     document.addEventListener('fullscreenchange', change)
     return () => document.removeEventListener('fullscreenchange', change)
   }, [])
+  useEffect(() => {
+    if (app.route !== 'preparing' || app.demo) return
+    const controller = new AbortController()
+    fetch('/fixtures/' + app.template.toLowerCase() + '.glb', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw Error('Example model unavailable')
+        return res.arrayBuffer()
+      })
+      .then(() => {
+        if (!controller.signal.aborted) app.move(['wardrobe', 'detail', 'viewer'])
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) fail(String(error))
+      })
+    return () => controller.abort()
+  }, [app.route])
   const photo = (
     <div className="preview">
       <img src={g.photo} alt={g.name} />
@@ -69,10 +85,13 @@ export default function Model({ app }: { app: App }) {
       </>
     )
   }
+  if (app.route === 'preparing' && failure)
+    return <Empty title={failure}><Button onClick={app.back}>Back to setup</Button></Empty>
   if (app.route === 'preparing')
     return (
       <Progress
         title="Preparing 3D example"
+        simulate={app.demo}
         steps={['Load template', 'Prepare material', 'Open viewer']}
         cancel={app.back}
         finish={() => app.move(['wardrobe', 'detail', 'viewer'])}
@@ -83,7 +102,7 @@ export default function Model({ app }: { app: App }) {
     (['Graphics unavailable', 'Unsupported garment', 'Generation failed', 'Missing asset'].includes(app.sim)
       ? app.sim
       : '')
-  const model = app.template === 'Trousers' ? 'trousers' : app.template === 'Dress' ? 'dress' : 'shirt'
+  const model = app.template.toLowerCase()
   return (
     <>
       <Heading title="3D garment viewer" meta={g.name} back={app.back}>
@@ -101,7 +120,7 @@ export default function Model({ app }: { app: App }) {
                 onClick={() => {
                   fail('')
                   retry(version + 1)
-                  app.inspect('viewer')
+                  if (app.sim) app.inspect('viewer')
                 }}
               >
                 Retry

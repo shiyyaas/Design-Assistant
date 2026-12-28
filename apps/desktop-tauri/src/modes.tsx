@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Monitor, Server, ShieldCheck, Database, Eye } from 'lucide-react'
+import { Monitor, Server, Eye } from 'lucide-react'
 import type { App } from './app'
 import { Button, Heading, Panel, Progress, Dialog } from './ui'
 import { reviewBuild } from './frames'
@@ -14,7 +14,7 @@ function Hosted({ app }: { app: App }) {
     app.task(
       async () => {
         const value = address(url)
-        if (app.demo) {
+        if (app.demo && app.preview) {
           if (app.sim === 'Connection failed') throw Error('Simulated connection failure')
           return value
         }
@@ -22,7 +22,7 @@ function Hosted({ app }: { app: App }) {
       },
       (value) => {
         if (!save) setVerified(true)
-        else if (app.demo) app.move(['wardrobe'])
+        else if (app.demo && app.preview) app.move(['wardrobe'])
         else app.activate('Hosted', value)
       },
     )
@@ -35,6 +35,7 @@ function Hosted({ app }: { app: App }) {
           <label>
             Server URL
             <input
+              disabled={app.busy}
               type="url"
               value={url}
               placeholder="https://studio.example"
@@ -49,7 +50,8 @@ function Hosted({ app }: { app: App }) {
             <div className="row">
               <input
                 type={visible ? 'text' : 'password'}
-                autoComplete="off"
+                disabled={app.busy}
+              autoComplete="off"
                 value={token}
                 onChange={(e) => {
                   setToken(e.target.value)
@@ -71,7 +73,7 @@ function Hosted({ app }: { app: App }) {
           </div>
         </Panel>
         <Panel title="Verification results">
-          {app.demo && <small>Simulation · no requests sent</small>}
+          {app.demo && app.preview && <small>Simulation · no requests sent</small>}
           {verified ? (
             <>
               <h2>Reachable</h2>

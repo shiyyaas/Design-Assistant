@@ -13,7 +13,7 @@ Select **Open demo** on the first screen. The **Demo · Inspector** button in th
 - `src/app.tsx` owns route history, confirmation dialogs, job identity and mode selection. `shell.tsx` owns the title bar, sidebar and shortcuts. `ui.tsx` and `style.css` provide shared controls and theme tokens.
 - `wardrobe.tsx`, `mirror.tsx`, `runway.tsx`, `model.tsx` and `modes.tsx` contain the feature views. `viewer.tsx` loads local GLB templates on demand and disposes its renderer when closed.
 - `domain.ts` defines records and repository methods. `repository.ts` uses separate IndexedDB collections for Demo, Local and each Hosted URL. The webview stores the selected mode and theme. Rust handles HTTPS, Windows credentials, and restricted API methods. The webview receives no filesystem or shell permission. The fixed camera overlay runs locally.
-- The nine garment photos come from the repository's Stitch samples. The runway clip is an animated crop of the Studio Walk image from Stitch. Its observations are illustrative. The shirt comes from the existing Tauri experiment. The original dress and trousers are simplified geometry. Model selection demonstrates inspection only.
+- The nine garment photos come from the repository's Stitch samples. The runway clip is an animated crop of the Studio Walk image from Stitch. Its observations are illustrative. The shirt comes from the existing Tauri experiment. The original blazer, dress and trousers are simplified geometry. Model selection demonstrates inspection only.
 
 ## Windows checklist
 
