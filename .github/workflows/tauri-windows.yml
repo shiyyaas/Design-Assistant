@@ -1,0 +1,86 @@
+name: tauri-windows-preview
+on:
+  push:
+    paths:
+      - apps/desktop-tauri/**
+      - .github/workflows/tauri-windows.yml
+  pull_request:
+    paths:
+      - apps/desktop-tauri/**
+      - .github/workflows/tauri-windows.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  VITE_REVIEW: "true"
+  CARGO_TERM_COLOR: never
+defaults:
+  run:
+    working-directory: apps/desktop-tauri
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop-tauri/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fashyy-browser-review
+          path: |
+            apps/desktop-tauri/test-results/
+            apps/desktop-tauri/playwright-report/
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop-tauri/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop-tauri/src-tauri
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm run tauri -- build --bundles nsis --target x86_64-pc-windows-msvc -- --locked
+      - name: Check x64 installer and run packaged startup smoke test
+        shell: pwsh
+        run: |
+          $dir = 'src-tauri/target/x86_64-pc-windows-msvc/release'
+          $setup = @(Get-ChildItem "$dir/bundle/nsis/*.exe")
+          if ($setup.Count -ne 1 -or $setup[0].Length -lt 1MB) { throw 'Missing NSIS installer' }
+          Copy-Item $setup[0].FullName Fashyy-Tauri-Preview-Setup-x64.exe
+          $hash = Get-FileHash Fashyy-Tauri-Preview-Setup-x64.exe
+          "$($hash.Hash)  Fashyy-Tauri-Preview-Setup-x64.exe" | Set-Content SHA256SUMS.txt
+          $exe = Resolve-Path "$dir/fashyy-preview.exe"
+          $proc = Start-Process -FilePath $exe -PassThru
+          try {
+            Start-Sleep -Seconds 8
+            if ($proc.HasExited) { throw "Application exited with $($proc.ExitCode)" }
+            Write-Host 'Packaged executable remained running for eight seconds.'
+          } finally {
+            if (!$proc.HasExited) { Stop-Process -Id $proc.Id }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fashyy-Tauri-Preview-Setup-x64
+          path: |
+            apps/desktop-tauri/Fashyy-Tauri-Preview-Setup-x64.exe
+            apps/desktop-tauri/SHA256SUMS.txt
+          if-no-files-found: error
