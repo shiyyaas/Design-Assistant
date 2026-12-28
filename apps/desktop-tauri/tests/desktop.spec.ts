@@ -8,7 +8,7 @@ async function demo(p:Page){
 }
 async function inspect(p:Page,name:string){
   await button(p,/Demo · Inspector/).click()
-  await button(p,name).click()
+  await p.getByRole("dialog").getByRole("button",{name,exact:true}).click()
 }
 test('31 Windows references and all state boards',async({page:p},info)=>{
   const errors:string[]=[]

@@ -21,7 +21,10 @@ function Catalogue({app}:{app:App}){
   const list=sim==='Empty wardrobe'||sim==='No matches'?[]:filter(data.garments,query,category)
   const add=()=>{app.setFile(undefined);go('import')}
   const refresh=()=>app.task(()=>app.library!.load(),items=>{app.setQuery('');app.setCategory('All');app.move(['wardrobe']);app.setStatus('Wardrobe refreshed');app.save(items,()=>{})})
+  const selected=list.find(g=>g.id===app.item?.id)??list.find(g=>!g.verified)??list[0]
   const empty=!data.garments.length||sim==='Empty wardrobe'
+  if(sim==='Extraction failed')return <Empty title="Garment extraction failed"><p>Try a plain contrasting surface with even light.</p><Button onClick={add}>Retake photo</Button></Empty>
+  if(sim==='Needs anchors')return <Empty title="Preview unavailable"><p>Confirm all six anchor points before previewing.</p><Button onClick={()=>go('anchors')}>Verify anchors</Button></Empty>
   return <>
     <Heading title="Wardrobe" meta={data.garments.length+' pieces · '+data.garments.filter(g=>!g.verified).length+' need anchors'}>
       <div className="tabs"><Button active>Clothes</Button><Button onClick={()=>go('looks')}>Looks</Button></div>
@@ -29,7 +32,12 @@ function Catalogue({app}:{app:App}){
     </Heading>
     <Filters app={app}/>
     {sim==='Loading wardrobe'||app.busy?<div className="grid-list" role="status">{Array.from({length:8},(_,i)=><div className="skeleton" key={i}/>)}</div>:
-      list.length?<div className="grid-list">{list.map(g=><Tile key={g.id} g={g} choose={()=>{app.setItem(g);go('detail')}}/>)}</div>:
+      list.length?<div className="catalogue"><div className="grid-list">{list.map(g=><Tile key={g.id} g={g} selected={selected===g} choose={()=>{app.setItem(g);go('detail')}}/>)}</div>
+      <aside className="inspector-panel"><Panel title="Garment inspector"><div className="photo"><img src={selected.photo} alt=""/></div>
+        <h2>{selected.name}</h2><small>{selected.category} · {selected.verified?'Verified':'Needs anchors'}</small>
+        <Button primary onClick={()=>{app.setItem(selected);go('detail')}}>Open detail</Button>
+        <Button onClick={()=>{app.setItem(selected);go('edit')}}>Edit garment</Button>
+      </Panel></aside></div>:
       <Empty title={empty?'Your wardrobe is empty':'No matching pieces'}><Button onClick={empty?add:()=>{app.setQuery('');app.setCategory('All');app.move(['wardrobe'])}}>{empty?'Add first garment':'Clear filters'}</Button></Empty>}
   </>
 }

@@ -13,6 +13,9 @@ function remove(app:App,run:Run){
 function History({app}:{app:App}){
   const list=app.sim==='No sessions'?[]:app.data.runs
   const upload=()=>{app.setFile(undefined);app.go('upload')}
+  if(['Expired clip','Unsupported clip','Analysis failed','Insufficient visibility'].includes(app.sim))return <Empty title={app.sim}>
+    <p>{app.sim==='Expired clip'?'This clip exceeded the seven-day retention period.':'Choose a steady clip with one person fully visible.'}</p>
+    <Button onClick={upload}>Choose another video</Button><Button onClick={()=>app.inspect('runway')}>Retry</Button></Empty>
   return <><Heading title="Runway" meta={list.length+' sessions · 7-day retention'}><Button primary onClick={upload}><Upload/>Upload video</Button></Heading>
     {app.sim==='Loading sessions'?<div className="skeleton"/>:!list.length?<Empty title="No practice sessions yet"><Button onClick={upload}>Upload clip</Button></Empty>:
       list.map((run,i)=><section key={run.id}>{i<2&&<h2>{i?'Previous sessions':'Latest analysis'}</h2>}

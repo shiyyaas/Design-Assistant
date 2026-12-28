@@ -78,6 +78,10 @@ function Camera({app}:{app:App}){
     </Panel></div></>
 }
 export default function Mirror({app}:{app:App}){
+  if(app.sim){
+    const messages:Record<string,string>={'No webcam':'Connect a webcam and retry.','Permission denied':'Allow camera access in Windows privacy settings.','Low light':'Use even front lighting.','Multiple people':'Keep one person in frame.','Tracking lost':'Step back until your shoulders and waist are visible.','Reduced performance':'Use a lower quality preview.'}
+    return <Empty title={app.sim}><p>{messages[app.sim]}</p><Button onClick={()=>app.inspect('permission')}>Retry camera</Button><Button onClick={()=>app.inspect('mirror')}>Back to garments</Button></Empty>
+  }
   if(app.route!=='mirror')return <Camera app={app}/>
   const list=filter(app.data.garments,app.query,app.category)
   const ready=list.filter(eligible)

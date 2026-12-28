@@ -104,6 +104,12 @@ function useApp(){
       ['live','permission','calibration'].includes(next)?'mirror':
       ['mode','local','download','hosted','choose'].includes(next)?'settings':'wardrobe'
     move(next===parent?[next]:[parent,next],state)
+    if(state==='Delete garment')confirm('Delete this garment?','The garment will be marked missing in saved looks.',()=>inspect('wardrobe'),'Delete')
+    if(state==='Discard edits')confirm('Discard changes?','Your edits will be lost.',()=>inspect('wardrobe'),'Discard')
+    if(state==='Cancel processing')confirm('Cancel processing?','Stop preparing this example?',()=>inspect('setup'),'Cancel job')
+    if(state==='Delete all garments')confirm('Delete all garments?','Remove demo garments and their photos?',()=>save({...data,garments:[]},()=>inspect('wardrobe')),'Delete all')
+    if(state==='Saved')setStatus('Garment saved')
+    if(state==='Offline'||state==='Service unavailable'||state==='Connection failed')setError(state==='Offline'?'Network unavailable. Your demo collection remains available offline.':'Service unavailable. Check the connection and retry.')
   }
   function inspector(){
     setDialog(<Dialog title="Demo screen inspector" close={()=>setDialog(undefined)}>
@@ -120,7 +126,7 @@ function Board({app}:{app:App}){
   const names:readonly string[]=boards[board]
   const target:Record<keyof typeof boards,Route>={wardrobeStates:'wardrobe',runwayStates:'runway',mirrorStates:'mirror',viewerStates:'viewer',generalStates:'settings'}
   return <div className="stack"><h1>{frames.find(f=>f[0]===board)?.[1]}</h1>
-    <div className="inspector">{names.map(name=><Button key={name} onClick={()=>app.inspect(target[board],name)}>{name}</Button>)}</div>
+    <div className="inspector">{names.map(name=><Button key={name} onClick={()=>app.inspect(name==='Connection failed'?'hosted':target[board],name)}>{name}</Button>)}</div>
     <Button onClick={app.inspector}>All screens</Button></div>
 }
 export function Application(){

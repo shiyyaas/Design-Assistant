@@ -123,3 +123,9 @@ dialog::backdrop{background:#0007}
 @media(max-width:1050px){.shell:not(.setup){grid-template-columns:68px minmax(0,1fr)}.sidebar button span,.sidebar small{display:none}.sidebar button{justify-content:center;padding:10px}.split,.model,.settings{grid-template-columns:minmax(0,1fr)}.grid-list{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}main{padding:16px}}
 @media(max-width:780px){.center>.split,.session{grid-template-columns:minmax(0,1fr)}.heading{align-items:flex-start}h1{font-size:26px}.btn{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.catalogue{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:24px}
+.inspector-panel{position:sticky;top:0}
+.catalogue .grid-list{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+@media(max-width:1180px){.catalogue{display:block}.inspector-panel{display:none}}
+@media(min-width:1550px){.catalogue .grid-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
