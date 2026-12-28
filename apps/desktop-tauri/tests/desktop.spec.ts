@@ -137,6 +137,7 @@ test('responsive layout and dark contrast', async ({ page: p }, info) => {
   await button(p, 'Settings').click()
   await button(p, 'dark').click()
   await button(p, 'Wardrobe').click()
+  await p.locator('.page').evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)))
   for (const [width, height] of [
     [720, 520],
     [900, 700],

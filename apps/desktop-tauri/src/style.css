@@ -279,7 +279,8 @@ header .btn {
   color: inherit;
 }
 .compact .sidebar button span,
-.compact .sidebar small {
+.compact .sidebar small,
+.compact .sidebar > div > small {
   display: none;
 }
 .compact .sidebar button {
@@ -693,7 +694,8 @@ dialog::backdrop {
     grid-template-columns: 68px minmax(0, 1fr);
   }
   .sidebar button span,
-  .sidebar small {
+  .sidebar small,
+  .sidebar > div > small {
     display: none;
   }
   .sidebar button {
@@ -716,6 +718,12 @@ dialog::backdrop {
   .center > .split,
   .session {
     grid-template-columns: minmax(0, 1fr);
+  }
+  header small {
+    max-width: 230px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .heading {
     align-items: flex-start;
@@ -753,9 +761,7 @@ dialog::backdrop {
   .inspector-panel {
     display: none;
   }
-}
-@media (min-width: 1550px) {
   .catalogue .grid-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
   }
 }
