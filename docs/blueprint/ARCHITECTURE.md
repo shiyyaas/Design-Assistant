@@ -32,7 +32,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 | T17 | Search | **Server pagination + client-side text.** | Small wardrobes; no search service. |
 | T18 | Visual baseline | **Solid platform surfaces; glass only on floating controls.** | Legibility and platform fidelity. |
 | T19 | Validation | **24 photos, 35 garments, 12 walkers, 2 reviewers, 8–10 usability participants.** | Feasible for one term. |
-| T20 | Build/release | **GitHub Actions; one release workflow; signed APK; Windows zip; assets on GitHub Releases.** | Reproducible, examiner-friendly, and atomic: both clients land in one release. |
+| T20 | Build/release | **GitHub Actions; one release workflow; signed APK; Windows installer and zip; assets on GitHub Releases.** | Reproducible, examiner-friendly, and atomic: both clients land in one release. |
 
 ## 5.1 System context
 
@@ -595,12 +595,13 @@ Windows webcam capture, pose/segmentation, TPS warping and rendering must stay l
 | Workflow | Trigger | Runner | Output |
 |---|---|---|---|
 | `backend-ci.yml` | PR, push to main | `ubuntu-latest` | `pytest` |
-| `release.yml` | tag `v*`; manual test run | `ubuntu-latest` + `windows-latest` | signed APK, Windows zip, `SHA256SUMS.txt` |
+| `release.yml` | tag `v*`; manual test run | `ubuntu-latest` + `windows-latest` | signed APK, Windows installer and zip, `SHA256SUMS.txt` |
 | `backend-image.yml` | tag `v*` | `ubuntu-latest` | Docker image (optional) |
 
 ### Release assets
 
 - `Fashyy-<version>.apk`
+- `Fashyy-Setup-x64.exe`
 - `Fashyy-Windows-x64.zip`
 - `SHA256SUMS.txt`
 
@@ -621,8 +622,7 @@ job creates the GitHub Release after both builds pass.
   with `WindowsPackageType=None` and `WindowsAppSDKSelfContained=true`.
 - Zip the publish folder as `Fashyy-Windows-x64.zip`; it contains
   `Fashyy.Desktop.exe` and its dependencies.
-- A single-file `.exe` is optional only after the launch test passes; WinUI 3
-  single-file publishing extracts dependencies at first launch.
+- The Inno Setup installer contains the same complete publish folder. Install per user without admin, provide Start Menu/optional desktop shortcuts, keep application data outside install directory; CI verifies installed-file hashes, smoke and uninstall. Authenticode signing and interactive upgrade validation remain pending.
 - Current release talks to the hosted API and does not bundle Python/model files. Accepted target adds a managed bundled Python/FastAPI worker and FFmpeg/dependencies, model readiness, secure loopback and clean-machine lifecycle tests (Step 6A).
 - Run a `--smoke-test` on `windows-latest` before publishing.
 - Test on the i5-4310U Windows 10 laptop.

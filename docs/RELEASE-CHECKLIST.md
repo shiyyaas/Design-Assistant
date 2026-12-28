@@ -1,6 +1,6 @@
 # Release checklist
 
-Use this after downloading the APK and Windows zip from the GitHub Release.
+Use this after downloading the APK and Windows installer or zip from the GitHub Release.
 Record the result against the step in [`blueprint/PROGRESS.md`](blueprint/PROGRESS.md).
 
 ## Assets
@@ -8,8 +8,9 @@ Record the result against the step in [`blueprint/PROGRESS.md`](blueprint/PROGRE
 | Asset | Expected |
 | --- | --- |
 | `Fashyy-<version>.apk` | Signed release APK, version matches the tag |
+| `Fashyy-Setup-x64.exe` | Per-user Windows installer; currently unsigned |
 | `Fashyy-Windows-x64.zip` | Self-contained `win-x64` Windows companion |
-| `SHA256SUMS.txt` | Hashes for both assets |
+| `SHA256SUMS.txt` | Hashes for all three downloadable binaries |
 
 Verify the download before installing:
 
@@ -36,7 +37,9 @@ sha256sum -c SHA256SUMS.txt
 
 ## Windows
 
-- [ ] Unzip `Fashyy-Windows-x64.zip` and run `Fashyy.Desktop.exe`.
+- [ ] Install `Fashyy-Setup-x64.exe`, launch via Start Menu, verify optional desktop shortcut and normal-user permissions.
+- [ ] Upgrade an earlier installer build and confirm personal wardrobe/settings remain intact; uninstall and verify app binaries/shortcuts removed while user data remains.
+- [ ] Also verify the portable ZIP independently. Unzip `Fashyy-Windows-x64.zip` and run `Fashyy.Desktop.exe`.
 - [ ] Set the service URL and bearer token, then connect.
 - [ ] Wardrobe: add, filter, edit category and anchors, and delete a garment.
 - [ ] Runway: upload a clip. The result dialog shows a player and a timeline.

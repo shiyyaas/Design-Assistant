@@ -86,7 +86,17 @@ dotnet publish apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj `
 ```
 
 `publish/Fashyy.Desktop.exe` and its dependencies are the release payload. The
-release workflow packages them as `Fashyy-Windows-x64.zip`.
+release workflow packages them as `Fashyy-Windows-x64.zip` (portable) and `Fashyy-Setup-x64.exe` (recommended installer).
+
+### Windows installer
+
+Install the official Inno Setup 6 compiler on a developer Windows machine, publish as above, then run from the repository root:
+
+```powershell
+./apps/desktop/installer/build-installer.ps1 -Version 0.1.4-frontend.2
+```
+
+Output: `installer-dist/Fashyy-Setup-x64.exe`. The build script packages the complete publish directory including PRI, DLLs, fonts and runtime assets. CI passes `-VerifyInstall` on a disposable Windows runner to test the installed payload, smoke test, and uninstall; do not use this switch on a PC with an existing Fashyy installation. The installer installs per user, adds a Start Menu shortcut and optional desktop shortcut, and preserves `%LOCALAPPDATA%\Fashyy` on uninstall. The installer is not Authenticode-signed yet; code signing and clean-machine interactive/upgrade validation remain pending. It does not yet include the planned Python worker or AI models.
 
 ### Build rule: `resources.pri` is mandatory
 

@@ -15,9 +15,9 @@ Fashyy ships two native clients offering Local and Hosted modes; see the [accept
 | Client | Scope | Release artifact |
 | --- | --- | --- |
 | **Android** | Wardrobe, Looks/Look Builder, 3D viewer, device-gated live mirror, runway review | Signed `Fashyy-<version>.apk` |
-| **Windows** | Wardrobe, saved looks/repair, 3D viewer, device-gated webcam Mirror, runway review | `Fashyy-Windows-x64.zip` containing `Fashyy.Desktop.exe` |
+| **Windows** | Wardrobe, saved looks/repair, 3D viewer, device-gated webcam Mirror, runway review | `Fashyy-Setup-x64.exe` (recommended) and `Fashyy-Windows-x64.zip` (portable) |
 
-Every `v*` tag must produce one GitHub Release containing both artifacts and a
+Every new `v*` tag must produce one GitHub Release containing the Android APK, Windows installer and portable ZIP, and a
 single `SHA256SUMS.txt`. A release with only one client is an incomplete
 release.
 
@@ -41,7 +41,7 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 
 - Runway session comparison (earlier take or external reference).
 - Play Store and Microsoft Store listings.
-- MSIX packaging. A zip is the baseline Windows download; MSIX is later.
+- MSIX packaging. An Inno Setup installer and portable ZIP are the Windows downloads; MSIX is later.
 - Accounts, multi-user tenancy, and cross-device sync.
 - Generative try-on, size/fit estimation, and three-dimensional measurement.
 - Full rewrite of the existing Python backend in C#; embedding a Python/FastAPI server in Android. Local Mirror inference assets remain independently evaluated.
@@ -76,7 +76,7 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 | D2 | Windows client is **WinUI 3 + C#/.NET 8**, unpackaged and self-contained for `win-x64`. | WinUI remains the UI shell; isolate and benchmark the webcam/inference/rendering implementation before choosing interop. |
 | D3 | Windows Mirror is a v1 target; benchmark native capture/inference/rendering and alternatives in Steps 7W–8W. | The i5-4310U is a 2-core Haswell CPU; no FPS promise until measured. |
 | D4 | One `release.yml` builds Android and Windows and publishes once. | Multiple jobs creating the same release can race. One publish point makes the asset set atomic. |
-| D5 | Windows baseline is a zip containing the executable and its dependencies. A single-file `.exe` is optional only after a launch test passes. | WinUI 3 single-file publishing has extra requirements and extracts dependencies at first launch. |
+| D5 | Windows ships an Inno Setup per-user `.exe` installer and portable ZIP of the same complete self-contained payload. | Install/launch/uninstall verified in CI; signing and interactive upgrades require further validation. |
 | D6 | Version comes from the `v*` tag; both clients use the same version string. | One release must not contain files with different versions. |
 | D7 | Android release must be signed; missing signing secrets fail the release. | An unsigned APK is not a release artifact. |
 | D8 | Android mirror policy is decided by measurement per device, not by an allowlist. | Test a growing device cohort; gate features by measured capability, not phone model. |

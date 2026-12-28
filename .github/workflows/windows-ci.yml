@@ -19,7 +19,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Check out
@@ -104,9 +104,15 @@ jobs:
           }
           Compress-Archive -Path publish/* -DestinationPath Fashyy-Windows-x64.zip -CompressionLevel Optimal
 
+      - name: Build and smoke-test Windows installer
+        shell: pwsh
+        run: |
+          ./apps/desktop/installer/build-installer.ps1 -Version "0.0.0-ci.${{ github.run_number }}" -VerifyInstall
+          Copy-Item Fashyy-Windows-x64.zip installer-dist/
+
       - name: Upload CI artifact
         uses: actions/upload-artifact@v4
         with:
           name: fashyy-windows-ci
-          path: Fashyy-Windows-x64.zip
+          path: installer-dist/*
           if-no-files-found: error

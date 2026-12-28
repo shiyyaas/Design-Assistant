@@ -229,11 +229,19 @@ jobs:
           }
           Compress-Archive -Path publish/* -DestinationPath Fashyy-Windows-x64.zip -CompressionLevel Optimal
 
+      - name: Build and smoke-test Windows installer
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          ./apps/desktop/installer/build-installer.ps1 -Version $env:VERSION -VerifyInstall
+          Copy-Item Fashyy-Windows-x64.zip installer-dist/
+
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: fashyy-windows
-          path: Fashyy-Windows-x64.zip
+          path: installer-dist/*
           if-no-files-found: error
 
   publish:
@@ -267,8 +275,9 @@ jobs:
         run: |
           apk="dist/Fashyy-${VERSION}.apk"
           zip="dist/Fashyy-Windows-x64.zip"
+          installer="dist/Fashyy-Setup-x64.exe"
 
-          for asset in "${apk}" "${zip}"; do
+          for asset in "${apk}" "${zip}" "${installer}"; do
             if [[ ! -s "${asset}" ]]; then
               echo "::error::Missing or empty release asset: ${asset}"
               exit 1
@@ -280,7 +289,7 @@ jobs:
 
           (
             cd dist
-            sha256sum "Fashyy-${VERSION}.apk" "Fashyy-Windows-x64.zip" > SHA256SUMS.txt
+            sha256sum "Fashyy-${VERSION}.apk" "Fashyy-Windows-x64.zip" "Fashyy-Setup-x64.exe" > SHA256SUMS.txt
             sha256sum -c SHA256SUMS.txt
           )
 
@@ -292,6 +301,7 @@ jobs:
           files: |
             dist/Fashyy-${{ needs.version.outputs.version }}.apk
             dist/Fashyy-Windows-x64.zip
+            dist/Fashyy-Setup-x64.exe
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true
           generate_release_notes: true

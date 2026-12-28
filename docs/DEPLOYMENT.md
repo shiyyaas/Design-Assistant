@@ -140,8 +140,9 @@ release containing:
 | Asset | Built from |
 | --- | --- |
 | `Fashyy-<version>.apk` | Production Android app in `apps/android/` |
-| `Fashyy-Windows-x64.zip` | Windows companion |
-| `SHA256SUMS.txt` | Both assets |
+| `Fashyy-Setup-x64.exe` | Windows per-user installer (recommended) |
+| `Fashyy-Windows-x64.zip` | Portable Windows companion |
+| `SHA256SUMS.txt` | All three downloadable binaries |
 
 Build jobs upload workflow artifacts; one publish job creates the release after
 both builds pass. A release with only one client is incomplete. This is
@@ -160,7 +161,7 @@ See [`SIGNING.md`](SIGNING.md) for generation and local verification. The
 Windows job uses the project at
 `apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. `release.yml` publishes an
 unpackaged, self-contained `win-x64` build, runs `Fashyy.Desktop.exe
---smoke-test`, and zips the publish folder as `Fashyy-Windows-x64.zip`. Windows
+--smoke-test`, and zips the publish folder as `Fashyy-Windows-x64.zip`. Inno Setup packages the same entire folder into `Fashyy-Setup-x64.exe` with per-user installation, Start Menu shortcut, optional desktop shortcut and uninstaller. CI checks installed payload hashes, installed app smoke test and uninstall before uploading. The installer is currently unsigned; Windows may show a trust warning. End-user install, upgrade and visual verification are separate. Windows
 CI also runs the console smoke harness from
 `apps/desktop/Fashyy.Desktop.SmokeTest/` so configuration and `/healthz` checks
 work when the hosted runner cannot host the WinUI process.
@@ -173,7 +174,7 @@ silent early exit cannot pass. See
 [`apps/desktop/README.md`](../apps/desktop/README.md#build-rule-resourcespri-is-mandatory).
 
 A manual `workflow_dispatch` run without a tag builds a debug APK and the
-Windows zip as workflow artifacts only. A tag run publishes both clients and
+Windows zip and installer as workflow artifacts only. A tag run publishes both clients and
 `SHA256SUMS.txt` in one release. After downloading a release, use
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) for the device and laptop checks.
 
