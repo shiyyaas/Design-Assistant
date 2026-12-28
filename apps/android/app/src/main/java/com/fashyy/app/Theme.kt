@@ -14,6 +14,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.painterResource
 
 private val Inter = FontFamily(
     Font(R.font.inter_400), Font(R.font.inter_600, FontWeight.SemiBold),
@@ -31,15 +35,27 @@ val Line @Composable get() = MaterialTheme.colorScheme.outlineVariant
 fun FashyyTheme(theme: String, content: @Composable () -> Unit) {
     val dark = theme == "Dark" || theme == "System" && isSystemInDarkTheme()
     val colors = if (dark) darkColorScheme(
-        primary = Color.White, onPrimary = Color.Black, background = Color.Black,
-        surface = Color.Black, onSurface = Color.White, surfaceVariant = Color(0xff202020),
-        onSurfaceVariant = Color(0xffbdbdbd), outlineVariant = Color(0xff444444),
-        outline = Color.White, secondary = Color.White
+        primary = Color.White, onPrimary = Color.Black, background = Color(0xff101012),
+        surface = Color(0xff101012), onSurface = Color(0xfff4f4f5), surfaceVariant = Color(0xff242427),
+        onSurfaceVariant = Color(0xffc4c4ca), outlineVariant = Color(0xff44444b),
+        outline = Color(0xff929299), secondary = Color(0xffd4d4d8),
+        onSecondary = Color(0xff171719), secondaryContainer = Color(0xff303034), onSecondaryContainer = Color(0xfff4f4f5),
+        primaryContainer = Color(0xff303034), onPrimaryContainer = Color.White,
+        tertiary = Color(0xffd4d4d8), onTertiary = Color(0xff171719),
+        tertiaryContainer = Color(0xff303034), onTertiaryContainer = Color.White,
+        surfaceTint = Color.Transparent, surfaceContainer = Color(0xff1b1b1e),
+        surfaceContainerHigh = Color(0xff242427), surfaceContainerHighest = Color(0xff303034),
+        surfaceContainerLow = Color(0xff161618), surfaceContainerLowest = Color(0xff0c0c0e)
     ) else lightColorScheme(
         primary = Color.Black, onPrimary = Color.White, background = Color.White,
         surface = Color.White, onSurface = Color.Black, surfaceVariant = Color(0xfff5f5f5),
         onSurfaceVariant = Color(0xff666666), outlineVariant = Color(0xffe5e5e5),
-        outline = Color.Black, secondary = Color.Black
+        outline = Color(0xff777777), secondary = Color(0xff242424),
+        onSecondary = Color.White, secondaryContainer = Color(0xffededed), onSecondaryContainer = Color.Black,
+        primaryContainer = Color(0xffededed), onPrimaryContainer = Color.Black,
+        tertiary = Color(0xff444444), onTertiary = Color.White,
+        tertiaryContainer = Color(0xffededed), onTertiaryContainer = Color.Black,
+        surfaceTint = Color.Transparent
     )
     val body = androidx.compose.ui.text.TextStyle(fontFamily = Inter, fontSize = 14.sp, lineHeight = 21.sp)
     MaterialTheme(colorScheme = colors, typography = Typography(bodyMedium = body, bodyLarge = body, titleMedium = body.copy(
@@ -68,12 +84,14 @@ fun Hint(value: String, modifier: Modifier = Modifier) {
 @Composable
 fun Action(value: String, modifier: Modifier = Modifier, filled: Boolean = false,
            enabled: Boolean = true, click: () -> Unit) {
-    val background = if (filled) Ink else Paper
+    val background = if (filled && enabled) Ink else Panel
     Surface(onClick = click, enabled = enabled, modifier = modifier.heightIn(min = 48.dp),
-        shape = Corner, color = background, contentColor = if (filled) Paper else Ink,
-        border = BorderStroke(1.dp, if (enabled) Ink else Line)) {
+        shape = Corner, color = background, contentColor = if (filled && enabled) MaterialTheme.colorScheme.onPrimary else Ink,
+        border = BorderStroke(1.dp, if (filled && enabled) Ink else Line)) {
         Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-            Label(value, color = if (enabled) Color.Unspecified else Muted)
+            Text(value.uppercase(), fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                lineHeight = 15.sp, letterSpacing = 0.48.sp, textAlign = TextAlign.Center,
+                color = if (enabled) Color.Unspecified else Muted)
         }
     }
 }
@@ -86,7 +104,7 @@ fun Field(value: String, title: String, change: (String) -> Unit) {
 
 @Composable
 fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().border(1.dp, Line, Corner).padding(16.dp),
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, Corner).border(1.dp, Line, Corner).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Label(title)
         content()
@@ -117,11 +135,26 @@ fun Page(title: String, back: (() -> Unit)? = null, content: @Composable ColumnS
 }
 
 @Composable
-fun Brand() {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(28.dp).background(Ink, Corner), contentAlignment = Alignment.Center) {
-            Label("F", color = Paper)
+fun ActionRow(content: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically, content = content)
+}
+
+@Composable
+fun StartupSplash(onFinished: () -> Unit) {
+    val alpha = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        alpha.animateTo(1f, tween(280))
+        delay(340)
+        alpha.animateTo(0f, tween(260))
+        onFinished()
+    }
+    Surface(Modifier.fillMaxSize(), color = Paper) {
+        Column(Modifier.alpha(alpha.value), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center) {
+            Image(painterResource(R.drawable.fashyy_icon), contentDescription = null, modifier = Modifier.size(112.dp))
+            Spacer(Modifier.height(16.dp))
+            Text("Fashyy", fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp)
         }
-        Label("Fashyy")
     }
 }

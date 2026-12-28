@@ -63,17 +63,18 @@ fun RunwayScreen(app: AppState) {
             val active = runs - expired.toSet()
             if (active.isEmpty()) Section("No practice sessions yet") {
                 Text("Upload a full-body runway walk clip to review your movement.")
-                Action("Upload clip") { app.input = null; app.open(PageId.Upload) }
             }
             active.forEachIndexed { index, id ->
                 if (index < 2) Label(if (index == 0) "Latest analysis" else "Previous sessions")
                 val date = data.prefs.getLong("run/$id",0)
                 Section(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(date))) {
                     Hint("Expires in ${(WEEK - now + date + 86399999) / 86400000} days")
-                    Action("Review",Modifier.fillMaxWidth(),true,!app.busy) {
+                    ActionRow {
+                    Action("Review",Modifier.weight(1f),true,!app.busy) {
                         app.task({ app.studio.result(id) }) { app.run = it; app.open(PageId.Review) }
                     }
-                    DeleteRun(app,id)
+                    DeleteRun(app,id,Modifier.weight(1f))
+                    }
                 }
             }
             Text("Clips delete after 7 days.")
@@ -106,8 +107,10 @@ fun RunwayScreen(app: AppState) {
                 Text(if (data.local) "Copying video" else "Uploading and analyzing this clip. Waiting for server results.")
                 Action("Cancel") { app.back() }
             } else {
-                Action("Retry") { app.retry?.invoke() }
-                Action("Choose another video") { app.back() }
+                ActionRow {
+                    Action("Retry",Modifier.weight(1f),filled = true) { app.retry?.invoke() }
+                    Action("Choose another video",Modifier.weight(1f)) { app.back() }
+                }
             }
         }
         else -> Review(app)
@@ -115,8 +118,8 @@ fun RunwayScreen(app: AppState) {
 }
 
 @Composable
-private fun DeleteRun(app: AppState, id: String) {
-    Action("Delete now",enabled = !app.busy) {
+private fun DeleteRun(app: AppState, id: String, modifier: Modifier = Modifier) {
+    Action("Delete now",modifier,enabled = !app.busy) {
         app.ask("Delete clip?", "This removes the clip and its analysis.", "Delete") {
             app.task({ removeRun(app.data!!,id) }) {
                 app.run = null

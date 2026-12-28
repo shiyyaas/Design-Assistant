@@ -104,7 +104,8 @@ public sealed partial class MainWindow
                 ct.ThrowIfCancellationRequested();
                 cards.Add(card);
             }
-            Clothes();
+            if (route == "Mirror") Mirror();
+            else Clothes();
         });
     }
 
@@ -114,11 +115,9 @@ public sealed partial class MainWindow
     private void Catalogue(bool mirror)
     {
         Page(mirror ? "Mirror" : "Wardrobe");
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        tabs.Children.Add(Button(mirror ? "Camera setup" : "+ Add garment", mirror ? CameraSetup : Import, true));
-        tabs.Children.Add(Button("Saved looks", SavedLooks));
-        tabs.Children.Add(Button("Refresh", Refresh));
-        Body.Children.Add(tabs);
+        AddAction(Body, Button(mirror ? "Camera setup" : "Add garment", mirror ? CameraSetup : Import, true));
+        AddAction(Body, Button("Refresh", Refresh));
+        AddAction(Body, Button("Saved looks", SavedLooks));
         var search = new TextBox { PlaceholderText = "Search wardrobe", Text = query };
         var filter = new ComboBox { ItemsSource = new[] { "All", "Needs anchors", "tops", "bottoms", "outerwear", "dresses", "shoes", "other", "uncategorized" }, SelectedItem = category };
         Body.Children.Add(search);
@@ -165,18 +164,18 @@ public sealed partial class MainWindow
         Body.Children.Add(Split(picture, editor));
         editor.Children.Add(Text(NameOf(card), 24, true));
         editor.Children.Add(Text(card.Garment.Category + " · " + card.Subtitle));
-        editor.Children.Add(Button("Original", () => Work(async ct =>
+        AddAction(editor, Button("Original", () => Work(async ct =>
         {
             picture.Source = await Picture(api == null ? File.ReadAllBytes(FileFor(card.Id, ".photo"))
                 : await api.GetOriginalAsync(card.Id, ct));
         })));
-        editor.Children.Add(Button("Cutout", () => picture.Source = card.Image));
-        editor.Children.Add(Button("Edit garment", () => Edit(card, false), true));
-        editor.Children.Add(Button("Edit anchors", () => Anchors(card)));
-        editor.Children.Add(Button("Create 3D model", ModelSetup));
-        if (Eligible(card.Garment)) editor.Children.Add(Button("Preview", CameraSetup));
+        AddAction(editor, Button("Cutout", () => picture.Source = card.Image));
+        AddAction(editor, Button("Edit garment", () => Edit(card, false), true));
+        AddAction(editor, Button("Edit anchors", () => Anchors(card)));
+        AddAction(editor, Button("Create 3D model", ModelSetup));
+        if (Eligible(card.Garment)) AddAction(editor, Button("Preview", CameraSetup));
         else editor.Children.Add(Text("Mirror requires a verified top or outerwear piece."));
-        editor.Children.Add(Button("Delete garment", () => Confirm("Delete garment?", "Remove this photo and cutout? Saved looks will show a missing item.", () => Work(async ct =>
+        AddAction(editor, Button("Delete garment", () => Confirm("Delete garment?", "Remove this photo and cutout? Saved looks will show a missing item.", () => Work(async ct =>
         {
             await Remove(card, ct);
             selected = null;
@@ -209,7 +208,7 @@ public sealed partial class MainWindow
             Page("Preparing garment", Import);
             Body.Children.Add(new ProgressBar { IsIndeterminate = true });
             var cancel = Button("Cancel", Import, cancel: true);
-            Body.Children.Add(cancel);
+            AddAction(Body, cancel);
             Work(async ct =>
             {
                 Garment item;
@@ -233,7 +232,7 @@ public sealed partial class MainWindow
             });
         }, true);
         next.IsEnabled = false;
-        Body.Children.Add(Button("Browse files", () => Work(async ct =>
+        AddAction(Body, Button("Browse files", () => Work(async ct =>
         {
             var pick = await Pick(false);
             if (pick == null) return;
@@ -245,7 +244,7 @@ public sealed partial class MainWindow
         Body.Children.Add(preview);
         Body.Children.Add(mode);
         Body.Children.Add(Text("Use even light and a plain background. Keep the whole garment in frame."));
-        Body.Children.Add(next);
+        AddAction(Body, next);
     }
 
     private void SaveLocal(Garment item) => File.WriteAllText(FileFor(item.Id, ".garment"), System.Text.Json.JsonSerializer.Serialize(item));
@@ -254,20 +253,20 @@ public sealed partial class MainWindow
     {
         Page(review ? "Import review" : "Edit garment", Detail);
         var image = new Image { Source = card.Image, Height = 280 };
-        var photo = new Border { Child = image, Background = white };
+        var photo = new Border { Child = image, Background = panelSurface };
         Body.Children.Add(photo);
         var display = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        display.Children.Add(Button("Original", () => Work(async ct =>
+        AddAction(display, Button("Original", () => Work(async ct =>
         {
             image.Source = await Picture(api == null ? File.ReadAllBytes(FileFor(card.Id, ".photo"))
                 : await api.GetOriginalAsync(card.Id, ct));
         })));
-        display.Children.Add(Button("Light", () => { photo.Background = white; image.Source = card.Image; }));
-        display.Children.Add(Button("Dark", () => { photo.Background = black; image.Source = card.Image; }));
+        AddAction(display, Button("Light", () => { photo.Background = white; image.Source = card.Image; }));
+        AddAction(display, Button("Dark", () => { photo.Background = black; image.Source = card.Image; }));
         Body.Children.Add(display);
         if (!review && local)
         {
-            Body.Children.Add(Button("Replace photo", () => Confirm("Replace original?", "This will reset all six anchors.", () => Work(async ct =>
+            AddAction(Body, Button("Replace photo", () => Confirm("Replace original?", "This will reset all six anchors.", () => Work(async ct =>
             {
                 var replacement = await Pick(false);
                 if (replacement == null) return;
@@ -287,14 +286,14 @@ public sealed partial class MainWindow
         var categoryBox = new ComboBox { Header = "Category", ItemsSource = options, SelectedItem = card.Garment.Category };
         Body.Children.Add(name);
         Body.Children.Add(categoryBox);
-        Body.Children.Add(Button("Edit anchors", () => Anchors(card)));
-        if (review) Body.Children.Add(Button("Retake / replace", () => Confirm("Discard import?", "Remove this garment and choose a new photo?", () => Work(async ct =>
+        AddAction(Body, Button("Edit anchors", () => Anchors(card)));
+        if (review) AddAction(Body, Button("Retake / replace", () => Confirm("Discard import?", "Remove this garment and choose a new photo?", () => Work(async ct =>
         {
             await Remove(card, ct);
             selected = null;
             Import();
         }))));
-        Body.Children.Add(Button(review ? "Save to wardrobe" : "Save changes", () => Work(async ct =>
+        AddAction(Body, Button(review ? "Save to wardrobe" : "Save changes", () => Work(async ct =>
         {
             if (string.IsNullOrWhiteSpace(name.Text)) throw new ArgumentException("Enter a garment name.");
             var item = card.Garment with { Category = (string)categoryBox.SelectedItem };
@@ -313,7 +312,7 @@ public sealed partial class MainWindow
         var points = new[] { a?.ShoulderLeft, a?.ShoulderRight, a?.WaistLeft, a?.WaistRight, a?.HemLeft, a?.HemRight };
         var labels = new[] { "Left shoulder", "Right shoulder", "Left waist", "Right waist", "Left hem", "Right hem" };
         var inputs = new List<(NumberBox X, NumberBox Y)>();
-        var canvas = new Canvas { Height = 350, Background = new SolidColorBrush(Microsoft.UI.Colors.WhiteSmoke) };
+        var canvas = new Canvas { Height = 350, Background = panelSurface };
         var preview = new Image { Source = card.Image, Stretch = Stretch.Fill };
         canvas.Children.Add(preview);
         var markers = new List<Button>();
@@ -368,7 +367,7 @@ public sealed partial class MainWindow
             canvas.Children.Add(marker);
             Body.Children.Add(pair);
         }
-        Body.Children.Add(Button("Reset", () =>
+        AddAction(Body, Button("Reset", () =>
         {
             for (int i = 0; i < inputs.Count; i++)
             {
@@ -376,7 +375,7 @@ public sealed partial class MainWindow
                 inputs[i].Y.Value = .2 + (i / 2) * .35;
             }
         }));
-        Body.Children.Add(Button("Save anchors", () => Work(async ct =>
+        AddAction(Body, Button("Save anchors", () => Work(async ct =>
         {
             var p = inputs.Select(v => new AnchorPoint(v.X.Value,v.Y.Value)).ToArray();
             if (p.Any(v => !double.IsFinite(v.X) || !double.IsFinite(v.Y))) throw new ArgumentException("Enter all six points.");

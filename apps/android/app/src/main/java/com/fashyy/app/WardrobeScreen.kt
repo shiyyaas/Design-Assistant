@@ -168,6 +168,7 @@ fun WardrobeApp() {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val app = remember { AppState(context, scope, SettingsStore(context)) }
+    var starting by remember { mutableStateOf(true) }
     LaunchedEffect(app) { if (app.data != null) app.refresh() }
     BackHandler(app.stack.size > 1 || app.page !in listOf(PageId.Choose, PageId.Clothes)) { app.back() }
     FashyyTheme(app.theme) {
@@ -178,7 +179,9 @@ fun WardrobeApp() {
             bars.isAppearanceLightStatusBars = !dark
             bars.isAppearanceLightNavigationBars = !dark
         }
-        Surface(Modifier.fillMaxSize()) {
+        if (starting) {
+            StartupSplash { starting = false }
+        } else Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().imePadding()) {
                 if (app.data?.studio?.simulated == true && app.page != PageId.Live) {
                     Hint("Development · local sample data and simulated setup", Modifier.padding(8.dp))
@@ -240,16 +243,16 @@ private fun Navigation(app: AppState) {
         Triple(PageId.Mirror, "Mirror", Icons.Outlined.PhotoCamera),
         Triple(PageId.Runs, "Runway", Icons.Outlined.DirectionsWalk)
     )
-    Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-        Surface(Modifier.widthIn(max = 320.dp), shape = CircleShape, color = Paper.copy(alpha = .95f),
+    Box(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 22.dp), contentAlignment = Alignment.Center) {
+        Surface(Modifier.widthIn(max = 320.dp), shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
             border = BorderStroke(1.dp, Line), shadowElevation = 6.dp) {
             Row(Modifier.padding(4.dp)) {
                 buttons.forEach { (page, title, icon) ->
                     val chosen = page == active
-                    Column(Modifier.weight(1f).clip(CircleShape).background(if (chosen) Ink else Paper)
+                    Column(Modifier.weight(1f).clip(CircleShape).background(if (chosen) Ink else Color.Transparent)
                         .selectable(chosen, enabled = !app.busy) { app.root(page) }.padding(vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        val color = if (chosen) Paper else Muted
+                        val color = if (chosen) MaterialTheme.colorScheme.onPrimary else Muted
                         Icon(icon, null, Modifier.size(18.dp), tint = color)
                         Label(title, color = color)
                     }
@@ -260,17 +263,16 @@ private fun Navigation(app: AppState) {
 }
 
 @Composable
-fun Header(app: AppState, title: String, action: String, click: () -> Unit) {
+fun Header(app: AppState, title: String, action: String, refresh: Boolean = false, click: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Brand()
-        Spacer(Modifier.weight(1f))
+        Heading(title, Modifier.weight(1f))
         IconButton({ app.open(PageId.Settings) }, enabled = !app.busy) {
             Icon(Icons.Outlined.Settings, "Settings")
         }
     }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Heading(title, Modifier.weight(1f))
-        Action(action, filled = true, enabled = !app.busy, click = click)
+    ActionRow {
+        Action(action, Modifier.weight(1f), filled = true, enabled = !app.busy, click = click)
+        if (refresh) Action("Refresh", Modifier.weight(1f), enabled = !app.busy) { app.refresh() }
     }
     HorizontalDivider(color = Line)
 }

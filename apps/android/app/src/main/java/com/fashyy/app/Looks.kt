@@ -22,7 +22,7 @@ fun Looks(app: AppState) {
     if (app.page == PageId.Looks) {
         Column(Modifier.padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Header(app,"Wardrobe","+ New look") {
+            Header(app,"Wardrobe","New look", refresh = true) {
                 app.draft = Look("","",emptyList())
                 app.open(PageId.Builder)
             }
@@ -115,12 +115,14 @@ fun Looks(app: AppState) {
                 }
             }
         }
-        Action("Undo",enabled = undo != null) { app.draft = undo; undo = null }
-        Action("Save look",Modifier.fillMaxWidth(),true, name.isNotBlank() && name.length <= 120 && missing.isEmpty() && !app.busy) {
+        ActionRow {
+        Action("Undo",Modifier.weight(1f),enabled = undo != null) { app.draft = undo; undo = null }
+        Action("Save look",Modifier.weight(1f),true, name.isNotBlank() && name.length <= 120 && missing.isEmpty() && !app.busy) {
             app.task({ app.studio.saveLook(draft.copy(name = name.trim())) }) {
                 app.root(PageId.Looks)
                 app.refresh()
             }
+        }
         }
     }
 }

@@ -23,12 +23,12 @@ public sealed partial class MainWindow
         var template = new ComboBox { Header = "Template", ItemsSource = new[] { "Blazer", "Jacket", "Coat" }, SelectedIndex = 1 };
         Body.Children.Add(template);
         Body.Children.Add(Text("Demonstration geometry only. Photo mapping and back views require a preparation provider."));
-        Body.Children.Add(Button("Prepare demo", () =>
+        AddAction(Body, Button("Prepare demo", () =>
         {
             Page("3D processing", ModelSetup);
             var progress = new ProgressBar { Maximum = 100 };
             Body.Children.Add(progress);
-            Body.Children.Add(Button("Cancel", ModelSetup));
+            AddAction(Body, Button("Cancel", ModelSetup));
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
             timer.Tick += (_, _) =>
             {
@@ -44,7 +44,7 @@ public sealed partial class MainWindow
     {
         Page("3D garment viewer", Detail);
         Body.Children.Add(Text("Approximate demo · use the original photo for garment details."));
-        var canvas = new Canvas { Height = 420, Background = new SolidColorBrush(Microsoft.UI.Colors.WhiteSmoke) };
+        var canvas = new Canvas { Height = 420, Background = panelSurface };
         Body.Children.Add(canvas);
         double angle = 0, zoom = 1, x = 0, y = 0;
         void Draw()
@@ -71,7 +71,7 @@ public sealed partial class MainWindow
                     var a = i * Math.PI / 16;
                     var b = a + Math.PI / 16;
                     var depth = Math.Sin((a+b)/2-radians) - part * 3 * Math.Sin(radians);
-                    var shade = (byte)(75 - 40 * Math.Clamp(depth, -1, 1));
+                    var shade = (byte)(125 - 45 * Math.Clamp(depth, -1, 1));
                     var fill = new SolidColorBrush(Windows.UI.Color.FromArgb(255, shade, shade, shade));
                     for (int row = 0; row < rings.Length - 1; row++)
                     {
@@ -115,11 +115,11 @@ public sealed partial class MainWindow
         };
         var controls = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         foreach (var (name, value) in new[] { ("Front",0),("Side",90),("Back",180),("3/4",45) })
-            controls.Children.Add(Button(name, () => { angle = value; Draw(); }));
-        controls.Children.Add(Button("+", () => { zoom = Math.Min(3,zoom+.25); Draw(); }));
-        controls.Children.Add(Button("−", () => { zoom = Math.Max(.5,zoom-.25); Draw(); }));
-        controls.Children.Add(Button("Reset", () => { angle = x = y = 0; zoom = 1; Draw(); }));
+            AddAction(controls, Button(name, () => { angle = value; Draw(); }));
+        AddAction(controls, Button("+", () => { zoom = Math.Min(3,zoom+.25); Draw(); }));
+        AddAction(controls, Button("−", () => { zoom = Math.Max(.5,zoom-.25); Draw(); }));
+        AddAction(controls, Button("Reset", () => { angle = x = y = 0; zoom = 1; Draw(); }));
         Body.Children.Add(controls);
-        Body.Children.Add(Button("Original photo", Detail));
+        AddAction(Body, Button("Original photo", Detail));
     }
 }

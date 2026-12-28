@@ -46,9 +46,11 @@ fun ModelScreen(app: AppState) {
                 Slider(offsetY,{ app.model = config.copy(y = it) },valueRange = -50f..50f)
                 Hint("Scale · ${(scale*100).toInt()}%")
                 Slider(scale,{ app.model = config.copy(scale = it) },valueRange = .5f..1.5f)
-                Action("Reset") { app.model = DemoConfig(template) }
                 Text("Adjust the position and scale of the demo. Photo mapping and additional views require a preparation provider.")
-                Action("Prepare demo",Modifier.fillMaxWidth(),true) { app.open(PageId.Preparing) }
+                ActionRow {
+                    Action("Reset",Modifier.weight(1f)) { app.model = DemoConfig(template) }
+                    Action("Prepare demo",Modifier.weight(1f),true) { app.open(PageId.Preparing) }
+                }
             }
         }
         PageId.Preparing -> Page("3D processing",app::back) {
@@ -102,7 +104,7 @@ fun ModelScreen(app: AppState) {
                         }
                     }
                     faces.sortedBy { it.first }.forEach { (depth,path) ->
-                        drawPath(path,Color(0xff343434).copy(alpha = .65f+depth.coerceIn(-1f,1f)*.25f))
+                        drawPath(path,Color(0xff818185).copy(alpha = .85f+depth.coerceIn(-1f,1f)*.12f))
                     }
                 }
                 Hint("Drag to rotate · pinch to zoom · ${angle.toInt()}° · ${"%.1f".format(zoom)}×")

@@ -31,10 +31,7 @@ fun Modes(app: AppState) {
             var local by remember { mutableStateOf(true) }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Brand()
-                    Hint("No account needed")
-                }
+                Hint("No account needed")
                 Heading("Choose operating mode")
                 Text("Select how Fashyy processes your garments and runway clips. You can switch modes later in Settings.", color = Muted)
                 listOf("Local","Hosted").forEachIndexed { index, name ->
@@ -123,8 +120,10 @@ fun Modes(app: AppState) {
                 }
             }
             if (app.packs < 640) {
-                Action(if (paused) "Resume" else "Pause") { paused = !paused }
-                Action("Cancel") { app.packs = 0; back() }
+                ActionRow {
+                    Action(if (paused) "Resume" else "Pause",Modifier.weight(1f)) { paused = !paused }
+                    Action("Cancel",Modifier.weight(1f)) { app.packs = 0; back() }
+                }
             }
             Action("Continue to wardrobe", Modifier.fillMaxWidth(), true, app.packs == 640) { app.activate("Local") }
         }
@@ -160,7 +159,6 @@ private fun HostedForm(app: AppState) {
     var verified by remember { mutableStateOf<String?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
     Page("Hosted server", app::back) {
-        Action("Use local", enabled = !app.busy) { app.open(PageId.Local) }
         OutlinedTextField(url, { url = it; verified = null; failure = null }, Modifier.fillMaxWidth(),
             label = { Text("Server URL") }, singleLine = true, enabled = !app.busy, shape = Corner)
         OutlinedTextField(token, { token = it; verified = null; failure = null }, Modifier.fillMaxWidth(),
@@ -189,10 +187,13 @@ private fun HostedForm(app: AppState) {
             }
         }
         Text("Only imports you initiate are sent to this server. Camera previews stay on this device.")
-        Action("Connect and continue", Modifier.fillMaxWidth(), true, verified != null && !app.busy) {
+        ActionRow {
+        Action("Use local", Modifier.weight(1f), enabled = !app.busy) { app.open(PageId.Local) }
+        Action("Connect and continue", Modifier.weight(1f), true, verified != null && !app.busy) {
             runCatching { app.store.save(validateServer(url), token) }.onSuccess {
                 app.activate("Hosted")
             }.onFailure { failure = it.message }
+        }
         }
     }
 }
@@ -225,15 +226,17 @@ private fun Settings(app: AppState) {
         Section("Storage management") {
             Text("${app.garments.size} garments · ${app.looks.size} saved looks")
             Text("${data.files.listFiles()?.sumOf { it.length() }?.div(1024) ?: 0} KB on this device")
-            Action("Delete all garments", enabled = app.garments.isNotEmpty() && !app.busy) {
+            ActionRow {
+            Action("Delete all garments", Modifier.weight(1f), enabled = app.garments.isNotEmpty() && !app.busy) {
                 app.ask("Delete all garments?", "This removes the original photos and cutouts. Saved looks will show missing garments.", "Delete all") {
                     app.task({ app.garments.forEach(data::remove) }) { app.refresh() }
                 }
             }
-            Action("Delete all runway clips", enabled = !app.busy) {
+            Action("Delete all runway clips", Modifier.weight(1f), enabled = !app.busy) {
                 app.ask("Delete all clips?", "Remove all clips and analyses in this device’s history for this mode?", "Delete all") {
                     app.task({ history(data).forEach { removeRun(data, it) } }) { app.message = "Clips removed" }
                 }
+            }
             }
         }
         Section("About Fashyy") {

@@ -55,7 +55,7 @@ public sealed partial class MainWindow
                 items.Add(piece with { GarmentId = replacement.Id });
             };
             panel.Children.Add(choices);
-            panel.Children.Add(Button("Remove", () =>
+            AddAction(panel, Button("Remove", () =>
             {
                 items.RemoveAll(p => p == piece || p.Slot == piece.Slot && !look.Items.Contains(p));
                 panel.Visibility = Visibility.Collapsed;
@@ -63,8 +63,8 @@ public sealed partial class MainWindow
         }
         if (missing.Count > 0)
         {
-            Body.Children.Add(Button("Remove all missing items", () => SaveRepair(look, look.Items.Except(missing).ToList())));
-            Body.Children.Add(Button("Save repair", () => SaveRepair(look, items), true));
+            AddAction(Body, Button("Remove all missing items", () => SaveRepair(look, look.Items.Except(missing).ToList())));
+            AddAction(Body, Button("Save repair", () => SaveRepair(look, items), true));
         }
     }
 

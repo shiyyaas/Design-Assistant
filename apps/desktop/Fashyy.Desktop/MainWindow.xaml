@@ -9,12 +9,11 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Border BorderBrush="#E5E5E5" BorderThickness="0,0,0,1">
+        <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" Spacing="12" Padding="12,4">
                 <Button x:Name="Toggle" Click="Toggle_Click" AutomationProperties.Name="Toggle navigation">
                     <FontIcon Glyph="&#xE700;" FontSize="16"/>
                 </Button>
-                <TextBlock Text="FASHYY" FontWeight="Bold" VerticalAlignment="Center"/>
                 <TextBlock x:Name="Caption" FontFamily="Consolas" VerticalAlignment="Center"/>
             </StackPanel>
         </Border>
@@ -23,7 +22,7 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border x:Name="Sidebar" BorderThickness="0,0,1,0" BorderBrush="#E5E5E5" Width="220">
+            <Border x:Name="Sidebar" BorderThickness="0,0,1,0" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Width="220">
                 <Grid Padding="12">
                     <StackPanel x:Name="Navigation" Spacing="8"/>
                     <StackPanel x:Name="Bottom" VerticalAlignment="Bottom" Spacing="12"/>
@@ -34,5 +33,13 @@
             </ScrollViewer>
         </Grid>
         <InfoBar x:Name="Notice" Grid.Row="2" IsOpen="False" IsClosable="True"/>
+        <Grid x:Name="Startup" Grid.RowSpan="3" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+            <StackPanel x:Name="SplashBrand" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Opacity="0">
+                <Border Width="108" Height="108" CornerRadius="24" Background="#101012">
+                    <Path Fill="White" Data="M32,23 H79 V36 H46 V49 H73 V62 H46 V85 H32 Z"/>
+                </Border>
+                <TextBlock Text="Fashyy" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

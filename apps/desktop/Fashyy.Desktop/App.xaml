@@ -4,6 +4,24 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#19191B"/>
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#353538"/>
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#4A4A4E"/>
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="White"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="White"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#F4F4F5"/>
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#DCDCE0"/>
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#BDBDC3"/>
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#101012"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#101012"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#101012"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>

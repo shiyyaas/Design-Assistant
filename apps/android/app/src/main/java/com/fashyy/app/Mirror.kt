@@ -30,7 +30,7 @@ fun Mirror(app: AppState) {
     val item = app.mirrorSelection
     when (app.page) {
         PageId.Mirror -> Column(Modifier.padding(horizontal = 16.dp),verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Header(app,"Mirror","Open mirror") {
+            Header(app,"Mirror","Open mirror", refresh = true) {
                 if (item?.eligible == true) app.open(PageId.Permission)
                 else app.message = "Choose a verified top or outerwear piece."
             }
@@ -47,16 +47,20 @@ fun Mirror(app: AppState) {
             Section("Allow camera for live Mirror") {
                 Text("Use the front camera for a placement preview. Camera frames stay on this device and are never saved.")
                 Text("Tracking is unavailable. The preview uses a fixed garment overlay.")
-                if (!context.packageManager.hasSystemFeature("android.hardware.camera.front")) {
+                val supported = context.packageManager.hasSystemFeature("android.hardware.camera.front")
+                if (!supported) {
                     Text("Unsupported device · a front camera is required.")
-                } else Action("Continue",Modifier.fillMaxWidth(),true) { permission.launch(Manifest.permission.CAMERA) }
+                }
+                ActionRow {
+                    Action("Not now", Modifier.weight(1f)) { app.back() }
+                    if (supported) Action("Continue",Modifier.weight(1f),true) { permission.launch(Manifest.permission.CAMERA) }
+                }
                 if (denied) {
                     Text("Camera permission denied.")
                     Action("Open settings") {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+context.packageName)))
                     }
                 }
-                Action("Not now") { app.back() }
             }
         }
         else -> LiveMirror(app)

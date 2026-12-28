@@ -26,7 +26,7 @@ public sealed partial class MainWindow
         var picker = new ComboBox { Header = "Webcam" };
         Body.Children.Add(picker);
         var devices = new List<DeviceInformation>();
-        Body.Children.Add(Button("Refresh cameras", () => Work(async ct =>
+        AddAction(Body, Button("Refresh cameras", () => Work(async ct =>
         {
             var found = await DeviceInformation.FindAllAsync(DeviceClass.VideoCapture);
             ct.ThrowIfCancellationRequested();
@@ -36,12 +36,12 @@ public sealed partial class MainWindow
             if (devices.Count == 0) throw new IOException("No webcam detected. Connect a camera and retry.");
             picker.SelectedIndex = 0;
         })));
-        Body.Children.Add(Button("Allow webcam and calibrate", () =>
+        AddAction(Body, Button("Allow webcam and calibrate", () =>
         {
             if (picker.SelectedIndex < 0) Show("Refresh cameras and select a webcam.", true);
             else Calibrate(devices[picker.SelectedIndex]);
         }, true));
-        Body.Children.Add(Button("Camera settings", async () => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-webcam"))));
+        AddAction(Body, Button("Camera settings", async () => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-webcam"))));
     }
 
     private void Calibrate(DeviceInformation device)
@@ -50,13 +50,13 @@ public sealed partial class MainWindow
         Body.Children.Add(Text(device.Name));
         Body.Children.Add(Text("Stand centered with shoulders level. Keep the waist in view and use even lighting."));
         Body.Children.Add(Text("Check alignment manually before starting. No automated tracking is active."));
-        Body.Children.Add(Button("Start live preview", () => Live(device), true));
+        AddAction(Body, Button("Start live preview", () => Live(device), true));
     }
 
     private void Live(DeviceInformation device)
     {
         Page("Live Mirror", Mirror);
-        Body.Children.Add(Button("Stop", Mirror, true));
+        AddAction(Body, Button("Stop", Mirror, true));
         Body.Children.Add(Text("Placement preview · fixed overlay · processed on this device"));
         Work(async ct =>
         {
@@ -80,7 +80,7 @@ public sealed partial class MainWindow
             preview.Children.Add(overlay);
             Body.Children.Add(preview);
             foreach (var card in cards.Where(c => Eligible(c.Garment)))
-                Body.Children.Add(Button(NameOf(card), () => { selected = card; overlay.Source = card.Image; }));
+                AddAction(Body, Button(NameOf(card), () => { selected = card; overlay.Source = card.Image; }));
             player.Play();
         });
     }

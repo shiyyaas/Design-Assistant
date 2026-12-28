@@ -37,15 +37,15 @@ public sealed partial class MainWindow
         packs.Children.Add(Text("Mirror Pose & Overlay · 240 MB · Optional"));
         packs.Children.Add(Text("Runway Walk Analysis · 180 MB · Optional"));
 #if DEBUG
-        packs.Children.Add(Button("Simulate setup", Download));
-        packs.Children.Add(Button("Load development sample wardrobe", () =>
+        AddAction(packs, Button("Simulate setup", Download));
+        AddAction(packs, Button("Load development sample wardrobe", () =>
         {
             Activate("Local");
             SeedSamples();
             Refresh();
         }));
 #endif
-        Body.Children.Add(Button("Continue to wardrobe", () => Activate("Local"), true));
+        AddAction(Body, Button("Continue to wardrobe", () => Activate("Local"), true));
     }
 
     private void Download()
@@ -58,8 +58,8 @@ public sealed partial class MainWindow
         Body.Children.Add(status);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
         var pause = Button("Pause", () => { if (timer.IsEnabled) timer.Stop(); else timer.Start(); });
-        Body.Children.Add(pause);
-        Body.Children.Add(Button("Cancel", LocalSetup));
+        AddAction(Body, pause);
+        AddAction(Body, Button("Cancel", LocalSetup));
         timer.Tick += (_, _) =>
         {
             progress.Value += 10;
@@ -68,7 +68,7 @@ public sealed partial class MainWindow
             {
                 timer.Stop();
                 pause.IsEnabled = false;
-                Body.Children.Add(Button("Continue to wardrobe", () => Activate("Local"), true));
+                AddAction(Body, Button("Continue to wardrobe", () => Activate("Local"), true));
             }
         };
         timer.Start();
@@ -103,7 +103,7 @@ public sealed partial class MainWindow
         }
         url.TextChanged += (_, _) => Reset();
         password.PasswordChanged += (_, _) => Reset();
-        Body.Children.Add(Button("Test connection", () => Work(async ct =>
+        AddAction(Body, Button("Test connection", () => Work(async ct =>
         {
             Reset();
             var target = AppSettings.FromValues(url.Text, password.Password);
@@ -122,8 +122,8 @@ public sealed partial class MainWindow
             save.IsEnabled = true;
         })));
         Body.Children.Add(verified);
-        Body.Children.Add(save);
-        Body.Children.Add(Button("Use Local", LocalSetup));
+        AddAction(Body, save);
+        AddAction(Body, Button("Use Local", LocalSetup));
     }
 
     private void Activate(string mode)
@@ -153,9 +153,9 @@ public sealed partial class MainWindow
             Page("Operating mode", Settings);
             Body.Children.Add(Text("Active mode · " + state));
             Body.Children.Add(Text("Local and Hosted collections stay separate. Switching never transfers your data."));
-            Body.Children.Add(Button("Manage local models", LocalSetup));
-            Body.Children.Add(Button("Test connection / edit server", Hosted));
-            Body.Children.Add(Button("Switch mode", Choose, true));
+            AddAction(Body, Button("Manage local models", LocalSetup));
+            AddAction(Body, Button("Test connection / edit server", Hosted));
+            AddAction(Body, Button("Switch mode", Choose, true));
         }));
         var appearance = Section("Appearance");
         var theme = new ComboBox { Header = "Theme", ItemsSource = new[] { "System", "Light", "Dark" },
@@ -171,12 +171,12 @@ public sealed partial class MainWindow
         privacy.Children.Add(Button("Camera settings", async () => await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-webcam"))));
         var storage = Section("Storage management");
         storage.Children.Add(Text($"{cards.Count} garments · {looks.Count} looks · {History().Count()} clips"));
-        storage.Children.Add(Button("Delete all garments", () => Confirm("Delete all garments?", "Photos will be removed. Saved looks will show missing pieces.", () => Work(async ct =>
+        AddAction(storage, Button("Delete all garments", () => Confirm("Delete all garments?", "Photos will be removed. Saved looks will show missing pieces.", () => Work(async ct =>
         {
             foreach (var card in cards.ToArray()) await Remove(card, ct);
             Refresh();
         }))));
-        storage.Children.Add(Button("Delete all clips", () => Confirm("Delete all clips?", "Remove all clips and analyses in this history?", () => Work(async ct =>
+        AddAction(storage, Button("Delete all clips", () => Confirm("Delete all clips?", "Remove all clips and analyses in this history?", () => Work(async ct =>
         {
             foreach (var id in History().ToArray()) await RemoveClip(id, ct);
             Settings();

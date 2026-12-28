@@ -39,7 +39,7 @@ val Garment.eligible get() = category in listOf("tops", "outerwear") && anchorsV
 fun Wardrobe(app: AppState) {
     when (app.page) {
         PageId.Clothes -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Header(app,"Wardrobe","+ Add") {
+            Header(app,"Wardrobe","Add garment", refresh = true) {
                 app.input = null
                 app.open(PageId.Import)
             }
@@ -53,8 +53,10 @@ fun Wardrobe(app: AppState) {
             Hint(if (app.data!!.local) "Saving original photo" else "Uploading · preparing cutout and anchors")
             if (app.busy) Action("Cancel") { app.back() }
             else {
-                Action("Retry") { app.retry?.invoke() }
-                Action("Retake photo") { app.back() }
+                ActionRow {
+                    Action("Retry", Modifier.weight(1f), filled = true) { app.retry?.invoke() }
+                    Action("Retake photo", Modifier.weight(1f)) { app.back() }
+                }
             }
         }
         PageId.Edit, PageId.Confirm -> Edit(app)
@@ -76,9 +78,7 @@ fun ColumnScope.Catalogue(app: AppState, mirror: Boolean) {
         Section(if (app.garments.isEmpty()) "Your wardrobe is empty" else "No matching pieces") {
             if (app.garments.isEmpty()) {
                 Text("Photograph a garment on a plain background.")
-                Action("Add first garment") { app.input = null; app.open(PageId.Import) }
             } else Action("Clear filters") { app.category = "All"; app.query = "" }
-            Action("Refresh") { app.refresh() }
         }
         return
     }
@@ -116,9 +116,6 @@ fun ColumnScope.Catalogue(app: AppState, mirror: Boolean) {
                     if (!garment.anchorsVerified) Hint("Needs anchors",Modifier.padding(horizontal = 8.dp))
                 }
             }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Action("Refresh", enabled = !app.busy) { app.refresh() }
         }
     }
 }
@@ -265,16 +262,20 @@ private fun Detail(app: AppState) {
         }
         if (!garment.eligible) Text(if (garment.category in listOf("tops","outerwear"))
             "Verify six anchors to preview this garment." else "Only tops and outerwear support Mirror.")
-        Action("Edit garment",Modifier.fillMaxWidth()) { app.item = garment; app.open(PageId.Edit) }
-        Action("Edit anchors",Modifier.fillMaxWidth()) { app.item = garment; app.open(PageId.Anchors) }
-        Action("Create 3D model",Modifier.fillMaxWidth()) { app.model = DemoConfig(); app.open(PageId.Setup) }
-        DeleteButton(app,garment)
+        ActionRow {
+            Action("Edit garment",Modifier.weight(1f)) { app.item = garment; app.open(PageId.Edit) }
+            Action("Edit anchors",Modifier.weight(1f)) { app.item = garment; app.open(PageId.Anchors) }
+        }
+        ActionRow {
+            Action("Create 3D model",Modifier.weight(1f)) { app.model = DemoConfig(); app.open(PageId.Setup) }
+            DeleteButton(app,garment,Modifier.weight(1f))
+        }
     }
 }
 
 @Composable
-fun DeleteButton(app: AppState, garment: Garment) {
-    Action("Delete garment", enabled = !app.busy) {
+fun DeleteButton(app: AppState, garment: Garment, modifier: Modifier = Modifier) {
+    Action("Delete garment", modifier, enabled = !app.busy) {
         app.ask("Delete this garment?", "The original and cutout will be removed. Saved looks will show a missing piece.", "Delete") {
             app.task({ app.data!!.remove(garment) }) {
                 app.root(PageId.Clothes)

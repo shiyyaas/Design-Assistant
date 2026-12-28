@@ -27,6 +27,7 @@ VersionInfoProductTextVersion={#AppVersionText}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile={#PayloadDir}\Assets\Fashyy.ico
 UninstallDisplayIcon={app}\Fashyy.Desktop.exe
 CloseApplications=yes
 RestartApplications=no

@@ -16,7 +16,7 @@ public sealed partial class MainWindow
     private void Runs()
     {
         Page("Runway");
-        Body.Children.Add(Button("Upload video", UploadVideo, true));
+        AddAction(Body, Button("Upload video", UploadVideo, true));
         Body.Children.Add(Text("Clips delete after seven days."));
         if (!History().Any()) Body.Children.Add(Text("No practice sessions yet. Upload a full-body walk."));
         foreach (var id in History())
@@ -34,8 +34,8 @@ public sealed partial class MainWindow
                     continue;
                 }
             }
-            else session.Children.Add(Button("Open review", () => Review(id)));
-            session.Children.Add(Button("Delete now", () => DeleteClip(id)));
+            else AddAction(session, Button("Open review", () => Review(id)));
+            AddAction(session, Button("Delete now", () => DeleteClip(id)));
         }
     }
 
@@ -44,7 +44,7 @@ public sealed partial class MainWindow
         Page("Upload runway video", Runs);
         Body.Children.Add(Text("Use a fixed camera. Keep one person in frame from head to toe through the turn."));
         Body.Children.Add(Text("MP4 or MOV · 200 MB · 120 seconds maximum"));
-        Body.Children.Add(Button("Browse files", () => Work(async ct =>
+        AddAction(Body, Button("Browse files", () => Work(async ct =>
         {
             var file = await Pick(true);
             if (file == null) return;
@@ -53,8 +53,8 @@ public sealed partial class MainWindow
                 throw new IOException("Choose a valid video up to 120 seconds and 200 MB.");
             Page("Upload runway video", Runs);
             Body.Children.Add(Text(file.Name));
-            Body.Children.Add(Button(local ? "Save clip" : "Start analysis", () => Analyze(file), true));
-            Body.Children.Add(Button("Choose another video", UploadVideo));
+            AddAction(Body, Button(local ? "Save clip" : "Start analysis", () => Analyze(file), true));
+            AddAction(Body, Button("Choose another video", UploadVideo));
         })));
     }
 
@@ -64,8 +64,8 @@ public sealed partial class MainWindow
         Body.Children.Add(new ProgressBar { IsIndeterminate = true });
         Body.Children.Add(Text(file.Name));
         var cancel = Button("Cancel", Runs, cancel: true);
-        Body.Children.Add(cancel);
-        Body.Children.Add(Button("Retry", () => Analyze(file)));
+        AddAction(Body, cancel);
+        AddAction(Body, Button("Retry", () => Analyze(file)));
         Work(async ct =>
         {
             string id;
@@ -108,9 +108,9 @@ public sealed partial class MainWindow
     private void Review(string id)
     {
         Page("Runway review", Runs);
-        Body.Children.Add(Button("Delete now", () => DeleteClip(id)));
+        AddAction(Body, Button("Delete now", () => DeleteClip(id)));
+        AddAction(Body, Button("Retry playback", () => Review(id)));
         Body.Children.Add(Text("Clips delete after seven days."));
-        Body.Children.Add(Button("Retry playback", () => Review(id)));
         Work(async ct =>
         {
             var result = api == null ? null : await api.GetRunAsync(id, ct);
@@ -133,9 +133,9 @@ public sealed partial class MainWindow
                 if (api != null) File.Delete(path);
             };
             var session = player.PlaybackSession;
-            Body.Children.Add(Button("−5 seconds", () => session.Position = TimeSpan.FromSeconds(Math.Max(0,session.Position.TotalSeconds - 5))));
-            Body.Children.Add(Button("+5 seconds", () => session.Position += TimeSpan.FromSeconds(5)));
-            Body.Children.Add(Button("Toggle 0.75× speed", () => session.PlaybackRate = session.PlaybackRate == 1 ? .75 : 1));
+            AddAction(Body, Button("−5 seconds", () => session.Position = TimeSpan.FromSeconds(Math.Max(0,session.Position.TotalSeconds - 5))));
+            AddAction(Body, Button("+5 seconds", () => session.Position += TimeSpan.FromSeconds(5)));
+            AddAction(Body, Button("Toggle 0.75× speed", () => session.PlaybackRate = session.PlaybackRate == 1 ? .75 : 1));
             if (result?.Status != "ok")
             {
                 Body.Children.Add(Text(result?.Message ?? "Local playback only. Analysis requires a processing provider."));
@@ -158,9 +158,9 @@ public sealed partial class MainWindow
                 panel.Children.Add(Text(moment.Direction));
                 var label = Text(unseen.Contains(key) ? "Unseen" : "Observed");
                 panel.Children.Add(label);
-                panel.Children.Add(Button("Seek", () => { loop = null; session.Position = TimeSpan.FromSeconds(moment.Start); }));
-                panel.Children.Add(Button("Replay", () => { loop = moment; session.Position = TimeSpan.FromSeconds(moment.Start); player.Play(); }));
-                panel.Children.Add(Button("Mark unseen / undo", () =>
+                AddAction(panel, Button("Seek", () => { loop = null; session.Position = TimeSpan.FromSeconds(moment.Start); }));
+                AddAction(panel, Button("Replay", () => { loop = moment; session.Position = TimeSpan.FromSeconds(moment.Start); player.Play(); }));
+                AddAction(panel, Button("Mark unseen / undo", () =>
                 {
                     if (!unseen.Add(key)) unseen.Remove(key);
                     File.WriteAllLines(file, unseen);

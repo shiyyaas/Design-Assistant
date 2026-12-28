@@ -33,7 +33,7 @@ fun Edit(app: AppState) {
     var eraseBounds by remember { mutableStateOf<Rect?>(null) }
     var rect by remember { mutableStateOf<Rect?>(null) }
     Page(if (review) "Import review" else "Edit garment", app::back) {
-        Photo(app, original, Modifier.fillMaxWidth().height(270.dp), photo, if (dark) Color.Black else Panel) { bitmap ->
+        Photo(app, original, Modifier.fillMaxWidth().height(270.dp), photo, if (dark) Color.Black else Color(0xfff5f5f5)) { bitmap ->
             if (erase) Canvas(Modifier.fillMaxSize().pointerInput(bitmap) {
                 var start = Offset.Zero
                 detectDragGestures(onDragStart = { start = it; rect = null }) { change, _ ->
@@ -111,10 +111,11 @@ fun Edit(app: AppState) {
                 }
             }
         }
-        Action("Edit anchors · " + if (original.anchorsVerified) "Verified" else "Review") {
+        ActionRow {
+        Action("Edit anchors · " + if (original.anchorsVerified) "Verified" else "Review", Modifier.weight(1f)) {
             app.open(PageId.Anchors)
         }
-        Action(if (review) "Save" else "Save changes",Modifier.fillMaxWidth(),true,name.isNotBlank() && !app.busy) {
+        Action(if (review) "Save" else "Save changes",Modifier.weight(1f),true,name.isNotBlank() && !app.busy) {
             val saved = if (original.category == "shoes" && !app.data!!.local) original.copy(category = "other") else original
             app.task({ app.studio.update(saved) }) {
                 app.data!!.prefs.edit().putString("name/"+it.id,name.trim()).apply()
@@ -127,6 +128,7 @@ fun Edit(app: AppState) {
                 app.open(PageId.Detail)
                 app.refresh()
             }
+        }
         }
         if (!review) DeleteButton(app, original)
     }
@@ -183,8 +185,9 @@ fun Anchors(app: AppState) {
             Action("Up") { move(point.x,point.y-.01) }
             Action("Down") { move(point.x,point.y+.01) }
         }
-        Action("Reset") { points = defaults.filterNotNull() }
-        Action("Save",Modifier.fillMaxWidth(),true,!app.busy) {
+        ActionRow {
+        Action("Reset",Modifier.weight(1f)) { points = defaults.filterNotNull() }
+        Action("Save",Modifier.weight(1f),true,!app.busy) {
             val updated = item.copy(anchors = GarmentAnchors(points[0],points[1],points[2],points[3],points[4],points[5]),anchorsVerified = true)
             if (app.stack.getOrNull(app.stack.lastIndex-1) == PageId.Detail) {
                 app.task({ app.studio.update(updated) }) { app.selected = it; app.back(); app.refresh() }
@@ -193,6 +196,7 @@ fun Anchors(app: AppState) {
                 app.stack.removeAt(app.stack.lastIndex)
                 app.dirty = true
             }
+        }
         }
     }
 }
