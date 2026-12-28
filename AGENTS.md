@@ -16,8 +16,8 @@ This applies to all research across Fashyy, including product comparisons, UI/UX
 
 All official Fashyy builds must run remotely through GitHub Actions, including Android APKs, Windows executables/installers, research build artifacts, automated build validation, and releases. Do not compile or package applications on the owner's local laptop.
 
-- Use the local checkout and Codex CLI for source editing, Stitch MCP access, and Git operations. Commit and push changes to GitHub, then trigger or monitor the appropriate remote workflow.
+- Use the local checkout for source editing, design access, and Git operations. Commit and push changes to GitHub, then trigger or monitor the appropriate remote workflow.
 - Configure or extend GitHub Actions when a new stack or artifact needs a build. Use a Windows runner for Windows-native compilation and packaging; retain existing Android and Windows workflows until an approved migration.
 - Download remote build artifacts to the owner's devices for manual installation, UI, camera, GPU, performance, and compatibility testing. Distinguish remote CI success from physical-device validation.
 - Check remote build results and logs before claiming a build passed. Fix failures in source or workflow, push, and rerun remotely. Do not publish a production release just to test a research or development build; use CI artifacts unless the owner requests a release.
-- Apply this workflow to future implementation plans and Codex prompts.
+- Apply this workflow to future implementation plans and agent instructions.
