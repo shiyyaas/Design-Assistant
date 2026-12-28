@@ -27,6 +27,10 @@ tested, and linked here.
 | 12. Release-candidate validation | Not started | Depends on Step 11 |
 | 13. Final release | Not started | Depends on Step 12 |
 
+## Windows candidate
+
+The [Tauri preview](../../apps/desktop-tauri/README.md) has its own data namespace, 31-frame checklist and [build workflow](../../.github/workflows/tauri-windows.yml). It is under review alongside WinUI. The candidate does not change the production release gates.
+
 ## Frontend CI evidence
 
 Commit `5d6bc03` passed [Android CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447383), [Windows CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447324) and [backend CI](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447353). The debug APK and Windows ZIP are available as workflow artifacts. The Windows smoke test verifies configuration startup. The UI launch, interaction and visual checks remain pending.

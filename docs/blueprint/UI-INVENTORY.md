@@ -17,6 +17,10 @@ The [Stitch project](https://stitch.withgoogle.com/projects/18070653611072899440
 | Backend | Extend as necessary; running contract remains authoritative until changes are implemented/tested. |
 
 
+## Windows Tauri candidate
+
+See the [Tauri checklist](../../apps/desktop-tauri/README.md#windows-checklist) for the separate React routes, state previews and verification. The original Windows entries below describe WinUI.
+
 ## Native coverage
 
 The CI results refer to commit `5d6bc03` and cover builds and automated tests. See [progress](PROGRESS.md) for artifact links.

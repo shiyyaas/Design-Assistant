@@ -125,7 +125,7 @@ async fn media(session: State<'_, Session>, kind: String, key: String) -> Result
         "video" => format!("runway/{}/video",id(&key)?),
         _ => return Err("Invalid media type".into())
     };
-    let bytes = s.send(Method::GET,&path,None,None,if kind=="video" {200} else {24} *1024*1024).await?;
+    let bytes = s.send(Method::GET,&path,None,None,(if kind=="video" {200} else {24}) *1024*1024).await?;
     Ok(Response::new(bytes))
 }
 #[tauri::command]
