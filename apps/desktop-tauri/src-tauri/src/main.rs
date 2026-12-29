@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod worker;
 use reqwest::{Client, Method, Url};
 use serde_json::{json, Value};
 use std::sync::Mutex;
@@ -148,8 +149,12 @@ async fn upload(request: Request<'_>, session: State<'_, Session>) -> Result<Val
     serde_json::from_slice(&result).map_err(|_| "Invalid response".into())
 }
 fn main() {
-    tauri::Builder::default().manage(Session::default())
-        .invoke_handler(tauri::generate_handler![connect,resume,disconnect,record,media,upload])
+    tauri::Builder::default()
+        .manage(Session::default())
+        .manage(worker::Supervisor::default())
+        .invoke_handler(tauri::generate_handler![
+            connect, resume, disconnect, record, media, upload, worker::local_worker
+        ])
         .run(tauri::generate_context!()).expect("Failed to launch Fashyy");
 }
 

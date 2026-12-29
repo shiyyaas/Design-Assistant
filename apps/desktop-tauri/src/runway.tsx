@@ -139,7 +139,7 @@ function SelectVideo({ app }: { app: App }) {
             </Button>
           )}
           <Button primary disabled={!ready} onClick={() => app.go('analysis')}>
-            {app.library?.mode === 'Local' ? 'Save clip' : 'Start analysis'}
+            {app.library?.mode === 'Local' && !app.engine?.ready ? 'Save clip' : 'Start analysis'}
           </Button>
         </Panel>
       </div>
@@ -172,14 +172,16 @@ function Analysis({ app }: { app: App }) {
         <Button onClick={app.back}>Choose another clip</Button>
       </Empty>
     )
-  const local = app.library?.mode === 'Local'
+  const local = app.library?.mode === 'Local' && !app.engine?.ready
   return (
     <Progress
       title={local ? 'Saving clip' : 'Analyzing walk'}
       steps={
         local
           ? ['Store video', 'Open playback']
-          : ['Uploading video', 'Reading footage', 'Detecting landmarks', 'Analyzing movement']
+          : app.library?.mode === 'Local'
+            ? ['Reading footage', 'Detecting landmarks', 'Analyzing movement']
+            : ['Uploading video', 'Reading footage', 'Detecting landmarks', 'Analyzing movement']
       }
       simulate={app.demo}
       finish={analyze}

@@ -4,6 +4,7 @@ import type { App } from './app'
 import { Button, Heading, Panel, Progress, Dialog } from './ui'
 import { reviewBuild } from './frames'
 import { address, connect } from './repository'
+import { label, type Readiness as ReadinessState } from './local'
 
 function Hosted({ app }: { app: App }) {
   const [url, setUrl] = useState(app.library?.url || '')
@@ -144,31 +145,95 @@ function Choose({ app }: { app: App }) {
     </div>
   )
 }
+const size = (bytes: number) => Math.round(bytes / 1_000_000) + ' MB'
+
+function Readiness({ app }: { app: App }) {
+  const state = app.engine
+  if (state === undefined) return <p>Checking local processing…</p>
+  if (state === null)
+    return (
+      <>
+        <h2>Manual wardrobe · Ready</h2>
+        <p>Private storage and clip playback work offline.</p>
+        <p>
+          Automatic cutouts and analysis run in a worker this build did not start, so new photos save as they
+          are and runway clips stay playback only.
+        </p>
+        <Button onClick={app.refreshEngine}>Check again</Button>
+      </>
+    )
+  const missing = state.models.filter((model) => !model.ready)
+  const running = state.install.state === 'running'
+  if (state.ready)
+    return (
+      <>
+        <h2>Local processing · Ready</h2>
+        <p>Cutouts, anchors, category suggestions and runway notes are computed on this device.</p>
+        {!state.tools.ffmpeg && <p>Video analysis needs FFmpeg, which was not found. Photos still process.</p>}
+      </>
+    )
+  return (
+    <>
+      <h2>{running ? 'Downloading models…' : 'Setup required'}</h2>
+      <p>
+        {running
+          ? 'Keep the app open while the model files download. Photos can be added by hand until this finishes.'
+          : `Automatic processing needs ${missing.length} model files (${size(
+              missing.reduce((total, model) => total + model.minimum, 0),
+            )}). Download them once; after that everything works offline.`}
+      </p>
+      {state.install.state === 'failed' && <p role="alert">{state.install.error}</p>}
+      {!running && (
+        <Button primary onClick={app.setupModels}>
+          Download models
+        </Button>
+      )}
+      {!running && <Button onClick={app.refreshEngine}>Check again</Button>}
+    </>
+  )
+}
+
+function Packs({ app }: { app: App }) {
+  const state = app.engine as ReadinessState | null | undefined
+  if (!state)
+    return (
+      <>
+        {['Wardrobe cutout & anchors', 'Runway walk analysis', 'Mirror pose & overlay'].map((name, i) => (
+          <div className="piece" key={i}>
+            <strong>{name}</strong>
+            <small>{i < 2 ? 'Required for Local processing' : 'Optional'} · not installed</small>
+          </div>
+        ))}
+      </>
+    )
+  return (
+    <>
+      {state.models.map((model) => (
+        <div className="piece" key={model.key}>
+          <strong>{label(model.key)}</strong>
+          <small>
+            {model.ready ? 'Installed' : model.key === state.install.key ? 'Downloading' : 'Not installed'} ·{' '}
+            {size(model.ready ? model.bytes : model.minimum)}
+          </small>
+        </div>
+      ))}
+    </>
+  )
+}
+
 function Local({ app }: { app: App }) {
   return (
     <>
       <Heading title="Local setup" meta="Step 2 of 3" back={app.back} />
       <div className="split">
         <Panel title="System readiness">
-          <h2>Manual wardrobe · Ready</h2>
-          <p>Private storage and clip playback available offline.</p>
-          <p>
-            Automatic processing requires the future bundled worker. No separate software setup is required
-            for manual use.
-          </p>
+          <Readiness app={app} />
           <Button primary onClick={() => (app.preview ? app.move(['wardrobe']) : app.activate('Local'))}>
             Continue to wardrobe
           </Button>
         </Panel>
         <Panel title="AI model packs">
-          {['Wardrobe cutout & anchors', 'Mirror pose & overlay', 'Runway walk analysis'].map((name, i) => (
-            <div className="piece" key={i}>
-              <strong>{name}</strong>
-              <small>
-                {i ? 'Optional' : 'Required'} · {[220, 240, 180][i]} MB · Not installed
-              </small>
-            </div>
-          ))}
+          <Packs app={app} />
           {app.demo && <Button onClick={() => app.go('download')}>Simulate model setup</Button>}
         </Panel>
       </div>
@@ -198,7 +263,11 @@ function Settings({ app }: { app: App }) {
                 ? app.library!.url
                 : mode === 'Demo'
                   ? 'Isolated samples · simulated processing'
-                  : 'Manual wardrobe · offline ready'}
+                  : app.engine?.ready
+                    ? 'Processing on this device'
+                    : app.engine === null
+                      ? 'Manual wardrobe · offline ready'
+                      : 'Manual wardrobe · model setup required'}
             </p>
             <div className="row">
               <Button onClick={() => app.go('choose')}>Switch mode</Button>
@@ -230,7 +299,16 @@ function Settings({ app }: { app: App }) {
           {manage ? (
             <>
               <Panel title="Local mode">
-                <Button onClick={() => app.go('local')}>Manage local models</Button>
+                <p>
+                  {app.engine === undefined
+                    ? 'Checking local processing…'
+                    : app.engine === null
+                      ? 'Manual wardrobe · processing worker not running'
+                      : app.engine.ready
+                        ? 'Local processing · ready on this device'
+                        : 'Local processing · model setup required'}
+                </p>
+                <Button onClick={() => app.go('local')}>Manage local processing</Button>
               </Panel>
               <Panel title="Hosted server">
                 <Button onClick={() => app.go('hosted')}>Test connection / edit server</Button>

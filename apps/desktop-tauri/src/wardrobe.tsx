@@ -391,6 +391,7 @@ function Processing({ app }: { app: App }) {
       () => app.library!.importFile(app.file!, app.capture),
       (g) => {
         app.setItem(g)
+        app.setStatus(app.library!.note ? 'Saved without processing: ' + app.library!.note : '')
         app.move(['wardrobe', 'review'])
       },
     )
@@ -411,7 +412,9 @@ function Processing({ app }: { app: App }) {
         app.demo
           ? ['Background removal', 'Category detection', 'Anchor detection']
           : app.library?.mode === 'Local'
-            ? ['Read original photo', 'Prepare manual review']
+            ? app.engine?.ready
+              ? ['Background removal', 'Category detection', 'Anchor detection']
+              : ['Read original photo', 'Prepare manual review']
             : ['Uploading photo', 'Waiting for result']
       }
       cancel={() => app.move(['wardrobe', 'import'])}
@@ -430,10 +433,13 @@ function Edit({ app, g }: { app: App; g: Garment }) {
   }
   function save() {
     if (!draft.name.trim()) return
-    const item = replacement ? app.library!.replace(draft, replacement) : draft
     app.task(
-      () => app.library!.update(item),
-      () =>
+      async () => {
+        const item = replacement ? await app.library!.replace(draft, replacement) : draft
+        await app.library!.update(item)
+        return item
+      },
+      (item) =>
         app.save(
           { ...app.data, garments: [item, ...app.data.garments.filter((x) => x.id !== item.id)] },
           () => {

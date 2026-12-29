@@ -7,6 +7,7 @@ import { Button, Dialog, Empty, Splash } from './ui'
 import { frames, boards, preference, type Route } from './frames'
 import { type Collection, type Garment, type Look, type Run, type Mode } from './domain'
 import { Library } from './repository'
+import { engine as worker, install as installModels, readiness, type Readiness } from './local'
 import { Wardrobe } from './wardrobe'
 import { Modes } from './modes'
 import { samples } from './demo'
@@ -34,6 +35,7 @@ function useApp() {
   const [dirty, setDirty] = useState(false)
   const [sim, setSim] = useState('')
   const [preview, setPreview] = useState(false)
+  const [engine, setEngine] = useState<Readiness | null>()
   const [inspection, setInspection] = useState(0)
   const [capture, setCapture] = useState('flat')
   const [template, setTemplate] = useState('Shirt')
@@ -41,6 +43,31 @@ function useApp() {
   const job = useRef(0)
   const route = stack.at(-1)!
   const demo = library?.mode === 'Demo'
+  function refreshEngine() {
+    worker()
+      .then((value) => (value ? readiness() : null))
+      .then((value) => setEngine(value))
+      .catch(() => setEngine(null))
+  }
+  useEffect(() => {
+    refreshEngine()
+  }, [])
+  function setupModels() {
+    task(
+      async () => {
+        let state = await installModels()
+        setEngine(state)
+        while (state.install.state === 'running') {
+          await new Promise((resolve) => setTimeout(resolve, 1500))
+          state = await readiness()
+          setEngine(state)
+        }
+        if (state.install.state === 'failed') throw Error(state.install.error || 'Model setup failed.')
+        return state
+      },
+      () => setStatus('Local processing ready'),
+    )
+  }
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem(preference('theme'), theme)
@@ -328,6 +355,9 @@ function useApp() {
     inspect,
     inspector,
     cancel,
+    engine,
+    refreshEngine,
+    setupModels,
   }
 }
 function Board({ app }: { app: App }) {

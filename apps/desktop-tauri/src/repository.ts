@@ -12,7 +12,8 @@ import {
   type Run,
 } from './domain'
 import { samples } from './demo'
-import {profile} from './frames'
+import { profile } from './frames'
+import { analyse, discardGarment, engine, original as originalBytes, process, texture } from './local'
 
 type ServerGarment = {
   id: string
@@ -20,7 +21,7 @@ type ServerGarment = {
   anchors: Record<string, { x: number; y: number }>
   anchors_verified: boolean
 }
-type Storage = { collection: Collection; files: Record<string, Blob> }
+type Storage = { collection: Collection; files: Record<string, Blob>; originals?: Record<string, Blob> }
 const empty = (): Collection => ({ garments: [], looks: [], runs: [] })
 const record = <T>(action: string, key = '', payload?: unknown) =>
   invoke<T>('record', { action, key, payload })
@@ -57,10 +58,12 @@ async function storage(database: string, key: string, value?: Storage): Promise<
 
 export class Library implements Repository {
   private files: Record<string, Blob> = {}
+  private originals: Record<string, Blob> = {}
   private urls = new Set<string>()
   private names = new Map<string, string>()
   private key: string
   private database: string
+  note = ''
   constructor(
     readonly mode: Mode,
     readonly url = '',
@@ -76,6 +79,10 @@ export class Library implements Repository {
   dispose() {
     this.urls.forEach((url) => URL.revokeObjectURL(url))
     this.urls.clear()
+  }
+  private store(id: string, blob: Blob) {
+    this.files[id] = blob
+    return this.blob(blob)
   }
   private async media(key: string, kind: string) {
     const bytes = await invoke<ArrayBuffer>('media', { key, kind })
@@ -99,6 +106,7 @@ export class Library implements Repository {
     const saved = await storage(this.database, this.key)
     const data = saved?.collection ?? (this.mode === 'Demo' ? samples() : empty())
     this.files = saved?.files ?? {}
+    this.originals = saved?.originals ?? {}
     this.names = new Map(data.garments.map((g) => [g.id, g.name]))
     if (this.mode === 'Hosted') {
       await invoke('resume', { url: this.url })
@@ -111,6 +119,7 @@ export class Library implements Repository {
     data.runs = data.runs.filter((r) => Date.now() - r.created < week)
     data.garments.forEach((g) => {
       if (this.files[g.id]) g.photo = this.blob(this.files[g.id])
+      if (this.originals[g.id]) g.original = this.blob(this.originals[g.id])
     })
     data.runs.forEach((r) => {
       if (this.files[r.id]) r.video = this.blob(this.files[r.id])
@@ -121,6 +130,7 @@ export class Library implements Repository {
   async save(data: Collection) {
     const ids = new Set([...data.garments, ...data.runs].map((g) => g.id))
     const files = Object.fromEntries(Object.entries(this.files).filter(([id]) => ids.has(id)))
+    this.originals = Object.fromEntries(Object.entries(this.originals).filter(([id]) => ids.has(id)))
     const collection = {
       ...data,
       garments: data.garments.map((g) => ({
@@ -136,6 +146,7 @@ export class Library implements Repository {
   async reset() {
     if (this.mode !== 'Demo') throw Error('Demo only')
     this.files = {}
+    this.originals = {}
     const data = samples()
     await this.save(data)
     return data
@@ -153,10 +164,32 @@ export class Library implements Repository {
       return g
     }
     const id = crypto.randomUUID()
-    this.files[id] = file
+    const name = file.name.replace(/\.[^.]+$/, '')
+    if (await engine()) {
+      try {
+        const { result, points } = await process(file, mode)
+        const cutout = await texture(result.garment.id)
+        const source = await originalBytes(result.garment.id).catch(() => file)
+        await discardGarment(result.garment.id)
+        const category = result.suggested_category ?? result.garment.category
+        this.originals[id] = source
+        return {
+          id,
+          name,
+          category: category[0].toUpperCase() + category.slice(1),
+          points,
+          photo: this.store(id, cutout),
+          original: this.blob(source),
+          verified: result.garment.anchors_verified,
+          added: Date.now(),
+        }
+      } catch (error) {
+        this.note = String(error)
+      }
+    }
     return {
       id,
-      name: file.name.replace(/\.[^.]+$/, ''),
+      name,
       category: 'Uncategorized',
       points: defaults(),
       photo: this.blob(file),
@@ -164,13 +197,32 @@ export class Library implements Repository {
       added: Date.now(),
     }
   }
-  replace(g: Garment, file: File) {
+  async replace(g: Garment, file: File, mode = 'flat') {
     if (this.mode === 'Hosted') throw Error('Hosted replacement requires a new import.')
-    this.files[g.id] = file
-    return { ...g, photo: this.blob(file) }
+    if (await engine()) {
+      try {
+        const { result, points } = await process(file, mode)
+        const cutout = await texture(result.garment.id)
+        const source = await originalBytes(result.garment.id).catch(() => file)
+        await discardGarment(result.garment.id)
+        this.originals[g.id] = source
+        return {
+          ...g,
+          points,
+          verified: result.garment.anchors_verified,
+          photo: this.store(g.id, cutout),
+          original: this.blob(source),
+        }
+      } catch (error) {
+        this.note = String(error)
+      }
+    }
+    return { ...g, photo: this.store(g.id, file), original: undefined }
   }
   async original(g: Garment) {
-    return this.mode === 'Hosted' ? this.media(g.id, 'original') : g.photo
+    if (this.mode === 'Hosted') return this.media(g.id, 'original')
+    if (this.originals[g.id]) return this.blob(this.originals[g.id])
+    return g.photo
   }
   async update(g: Garment) {
     if (this.mode === 'Hosted')
@@ -205,13 +257,28 @@ export class Library implements Repository {
       }
     }
     const id = crypto.randomUUID()
-    this.files[id] = file
+    if (await engine()) {
+      try {
+        const result = await analyse(file)
+        return {
+          id,
+          name: file.name,
+          created: Date.now(),
+          unseen: [],
+          video: this.store(id, file),
+          events: result.events ?? [],
+          message: result.message,
+        }
+      } catch (error) {
+        this.note = String(error)
+      }
+    }
     return {
       id,
       name: file.name,
       created: Date.now(),
       unseen: [],
-      video: this.blob(file),
+      video: this.store(id, file),
       sample: false,
       events: [],
       message: 'Local playback only. Analysis requires a processing provider.',

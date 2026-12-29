@@ -32,11 +32,73 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npx playwright install --with-deps chrome
-      - run: npm test -- --grep-invert @production
+      - run: npm test -- --grep-invert '@production|@local'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fashyy-browser-review
+          path: |
+            apps/desktop-tauri/test-results/
+            apps/desktop-tauri/playwright-report/
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop-tauri/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Install media runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg libegl1 libgl1 libgles2 libglib2.0-0
+      - name: Install worker dependencies
+        working-directory: backend
+        run: pip install -r requirements-dev.txt
+      - name: Install processing models
+        working-directory: backend
+        run: python -m app.worker --data-dir /tmp/fashyy-worker --install-models
+      - name: Start the local worker
+        working-directory: backend
+        run: |
+          nohup python -m app.worker --data-dir /tmp/fashyy-worker --port 8765 --token ci-token \
+            > /tmp/worker.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            curl -fsS http://127.0.0.1:8765/healthz && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8765/healthz
+      - run: npm ci
+      - run: npm run check
+      - name: Build against the running worker
+        env:
+          VITE_LOCAL_WORKER_URL: http://127.0.0.1:8765
+          VITE_LOCAL_WORKER_TOKEN: ci-token
+        run: npm run build
+      - run: npx playwright install --with-deps chrome
+      - run: npm test -- --grep @local
+      - name: Upload worker log
+        if: always()
+        run: cp /tmp/worker.log worker.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fashyy-worker-log
+          path: apps/desktop-tauri/worker.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fashyy-local-worker
           path: |
             apps/desktop-tauri/test-results/
             apps/desktop-tauri/playwright-report/
