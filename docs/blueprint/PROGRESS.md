@@ -35,6 +35,12 @@ The owner approved [Tauri 2](../../apps/desktop-tauri/README.md) as the official
 
 [Installer and portable ZIP](https://github.com/shiyyaas/Design-Assistant/actions/runs/52470626698/artifacts/18124310476) · [Checksums](https://github.com/shiyyaas/Design-Assistant/actions/runs/52470626698/artifacts/18124096204) · [Debug APK](https://github.com/shiyyaas/Design-Assistant/actions/runs/52470626698/artifacts/18123123402)
 
+Demo Mode is enabled in the production client. Settings and the first-run screen open the same sample collection, 31 screens, state boards and inspector that review builds used; a Demo Mode label stays in the title bar, and Settings holds Reset Demo Data and Exit Demo Mode. Exiting restores the previous mode and server address. Demo records live in a separate IndexedDB database, so entering, resetting or leaving the demo cannot read or write Local and Hosted collections, and the demo never reaches the Hosted request path. The review label and preview identity still depend on `VITE_REVIEW`.
+
+[Non-publishing release run 52482734342](https://github.com/shiyyaas/Design-Assistant/actions/runs/52482734342) passed for `59d23ee` with version `0.0.0-dev.18`. The Windows job passed type checking, two production browser tests (demo entry from Settings across all 31 screens and state boards, reset, exit, mode restoration and zero external requests, plus Local data left intact), nine review tests and one Rust test. The runner installed the NSIS package, opened both Windows builds, matched the executable hashes and uninstalled with all three data markers intact. The checksum job verified all three binaries and the publish job was skipped. Physical installation and on-device verification remain pending.
+
+[Windows installer and portable ZIP](https://github.com/shiyyaas/Design-Assistant/actions/runs/52482734342/artifacts/18129535367) · [Checksums](https://github.com/shiyyaas/Design-Assistant/actions/runs/52482734342/artifacts/18128124054) · [Debug APK](https://github.com/shiyyaas/Design-Assistant/actions/runs/52482734342/artifacts/18127579625)
+
 The run verifies packaging on a disposable runner. The signed Android tag path, physical Windows upgrade, real webcam, GPU, DPI and live Hosted checks remain separate.
 
 ## Historical preview evidence
