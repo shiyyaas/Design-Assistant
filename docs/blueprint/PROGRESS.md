@@ -29,7 +29,7 @@ tested, and linked here.
 
 ## Windows candidate
 
-The [Tauri preview](../../apps/desktop-tauri/README.md) has its own data namespace, 31-frame checklist and [build workflow](../../.github/workflows/tauri-windows.yml). It is under review alongside WinUI. The candidate does not change the production release gates.
+The [Tauri preview](../../apps/desktop-tauri/README.md) has its own data namespace, 31-frame checklist and [build workflow](../../.github/workflows/tauri-windows.yml). The product owner reviewed the preview and approved proceeding with Tauri on 29 December 2026. Tauri is the selected Windows frontend for further development. This is visual/direction approval, not evidence of physical-device, backend parity or upgrade/rollback validation. Keep WinUI as the existing release and rollback path until the remaining integration and release gates pass. Android remains unchanged; all builds are remote through GitHub Actions.
 
 [Preview CI run 52308864138](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138) passed for `e6bcce3`. Nine browser tests covered all 31 frames and the state inspector. The Windows job passed one Rust test, built the x64 NSIS installer and kept the packaged executable running for eight seconds. [Installer and checksum](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056880127) · [Browser screenshots and report](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056970087). Physical installation, webcam, GPU, DPI and Hosted integration remain pending.
 
