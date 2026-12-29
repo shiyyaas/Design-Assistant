@@ -16,3 +16,5 @@
 - [Windows Tauri migration: research scoping and plan](TAURI-MIGRATION-PLAN.md)
 
 - [Windows Tauri migration: preliminary experiment findings](TAURI-MIGRATION-FINDINGS.md)
+
+- [Application size and runtime optimisation](APPLICATION-SIZE-OPTIMIZATION.md)
