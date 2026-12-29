@@ -53,7 +53,9 @@ class DemoTest {
     @Test
     fun demoSeedWritesOneCatalogueThreeSessionsAndTheirFiles() {
         val written = mutableMapOf<String, ByteArray>()
-        val values = demoSeed(1_700_000_000_000L, { it.toByteArray() }, { name, bytes -> written[name] = bytes })
+        val read = mutableSetOf<String>()
+        val values = demoSeed(1_700_000_000_000L, { name -> read += name; name.toByteArray() },
+            { name, bytes -> written[name] = bytes })
 
         assertEquals(9, values.keys.count { it.startsWith("g/") })
         assertEquals(9, values.keys.count { it.startsWith("time/") })
@@ -62,7 +64,8 @@ class DemoTest {
         assertEquals(1, values.keys.count { it.startsWith("seen/") })
 
         val runs = demoRunNames.indices.map { demoRunId(it) }
-        assertEquals(demoSamples.map { it.id }.toSet() + runs + "walk.mp4", written.keys)
+        assertEquals(demoSamples.map { it.id }.toSet() + runs, written.keys)
+        assertEquals(demoSamples.map { it.id + ".webp" }.toSet() + "walk.mp4", read)
         assertEquals(setOf("2"), values["seen/" + demoRunId(0)])
         val times = runs.map { values["run/$it"] as Long }
         assertEquals(times.sortedDescending(), times)
