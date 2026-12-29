@@ -8,7 +8,7 @@ The Windows app ships a 249 MB installer, a 379 MB portable ZIP and a 1022 MB wo
 
 | Question | Answer | Kind |
 | --- | --- | --- |
-| How big is the download? | 249.0 MiB installer, 379.0 MiB portable ZIP, of which 355 MiB is model weights fetched at install | Measured |
+| How big is the download? | 249.0 MiB installer (379.0 MiB portable ZIP), plus 355.0 MiB of model weights the app fetches when Local mode is set up | Measured |
 | What fills the worker runtime? | `site-packages` 778.0 MB of 1022.3 MB, plus FFmpeg 210.8 MB | Measured |
 | Is the dependency set padded with unused packages? | No. 46 of 60 distributions are imported, and they are 95% of the installed bytes | Measured |
 | Can dependencies simply be removed? | Almost none. Every group except `sounddevice`/`sentencepiece` breaks the pipeline at import time | Measured |
@@ -45,7 +45,7 @@ From release run 52522530673 (version `0.0.0-dev.25`), downloaded and measured:
 | `Fashyy-Windows-x64.zip` (portable) | 397,397,620 | 379.0 |
 | Workflow artifact holding both | 624 MB | — |
 
-The installer is the whole worker runtime compressed, roughly 4.1:1. The portable ZIP is larger because it is not as tightly compressed. The model weights are not in either one; the app fetches them on install ([`readiness.py`](../../../backend/app/readiness.py)).
+The installer is the whole worker runtime compressed, roughly 4.1:1. The portable ZIP is larger because it is not as tightly compressed. The model weights are in neither: the app fetches them the first time Local mode is set up (`setupModels` in [`app.tsx`](../../../apps/desktop-tauri/src/app.tsx) calls the worker's `--install-models`, tracked by [`readiness.py`](../../../backend/app/readiness.py)).
 
 ### 2.2 The Windows worker runtime
 
@@ -155,7 +155,7 @@ Two options cannot be expressed as deletions because they change a dependency. B
 Three conclusions:
 
 1. **`u2netp` is the standout.** 4.4 MB instead of 167.8 MB — a 163 MB saving on the download — 2.3× faster, and IoU 0.99 on both fixtures. Rembg's own documentation warns that `u2net`/`u2netp`/`silueta` give "firmer, blockier edges" than the newer models, so the gate is a visual review on real garments, not the IoU alone.
-2. **INT8 dynamic quantisation is a loss here.** Four times smaller, but 3.1× slower on this CPU: ONNX Runtime's dynamic-quantised MatMul path does not pay off for a 44 M-parameter convolutional encoder without static calibration. Rejecting it is cheaper than tuning it.
+2. **INT8 dynamic quantisation is a loss here.** Four times smaller, but 3.1× slower on this CPU: ONNX Runtime's dynamic-quantised path does not pay off for a U-shaped convolutional encoder of this size without static calibration. Rejecting it is cheaper than tuning it.
 3. **`u2net_human_seg` is the wrong model for flat-lay**, as expected (IoU 0.0001 — it segments a person). It is not an alternative for the flat path.
 
 ## 5. Runtime
@@ -224,12 +224,12 @@ Ship a small app and fetch the worker pack, then the models, on first Local-mode
 
 | Product | Installer | What is downloaded later | Source |
 | --- | ---: | --- | --- |
-| Ollama (Windows) | 745 MB–1.6 GB, all GPU runners bundled | Models into `~/.ollama/models` as content-addressed blobs | [docs](https://docs.ollama.com/windows) |
+| Ollama (Windows) | 745 MB to 1.6 GB reported across versions; the docs ask for 4 GB of space for the binaries | Models into `~/.ollama/models` as content-addressed blobs with SHA-256 verification | [docs](https://docs.ollama.com/windows), [install guide](https://llm-workshop.thalhath.org/v3/before-you-start/install-ollama/) |
 | Jan | 545 MB (0.8.8, engine bundled) | Models, with SHA-256 and size checks; earlier versions fetched the engine on first run | [changelog](https://www.jan.ai/changelog/2026-10-08-jan-v0.8.5), [download](https://www.jan.ai/download) |
 | Upscayl | ~200–400 MB Electron app | ~150 MB of default models on first run | [guide](https://www.linuxfordevices.com/tutorials/how-to-install-upscayl-step-by-step-guide-2025) |
 | ComfyUI Desktop | ~200 MB bundle | Builds a local Python environment (~4.85 GB) and downloads models | [FAQ](https://docs.comfy.org/installation/desktop/faq), [V1 announcement](https://blog.comfy.org/p/comfyui-v1-release) |
 
-The precedent is consistent: the installer carries the engine, the models are fetched. Fashyy already does this for models; extending it to the worker pack (370 MB, fetched on first Local-mode switch) would take the installer from 249 MB to about 5 MB. The costs are real: Local mode stops working offline after a fresh install, corporate proxies must be handled, and a failed download must be recoverable. This is the right option only if download size is a product requirement, and it should be decided after A1–A6, which reduce the pack itself.
+The precedent is consistent: the installer carries the engine, the models are fetched. Fashyy already does this for models; extending it to the worker pack — the 1022 MB runtime compressed, fetched on the first Local-mode switch — would leave an installer of a few megabytes. The costs are real: Local mode stops working offline after a fresh install, corporate proxies must be handled, and a failed download must be recoverable. This is the right option only if download size is a product requirement, and it should be decided after A1–A6, which reduce the pack itself.
 
 ### C. Replace components
 
@@ -262,7 +262,7 @@ The weights are a separate matter from the code. Rembg is MIT, but its README is
 
 Adopt in this order. Each item is independent, and each has a gate that must pass first.
 
-1. **A1, stream the frames.** 396 MiB of peak memory for a five-line change, no behaviour change. Do this first regardless of what else is decided.
+1. **A1, stream the frames.** 396 MiB of peak memory for a small change in `_series_for`, no behaviour change. Do this first regardless of what else is decided.
 2. **A2, defer the heavy imports.** Measure the handshake and idle footprint before and after; the 302 MiB and 0.85 s figures are the baseline.
 3. **A3, headless OpenCV.** 140 MB on Linux, measured; confirm on Windows before quoting it there.
 4. **A4, LGPL shared FFmpeg.** Smaller *and* removes the GPLv3 question, provided the codec matrix passes.
@@ -272,18 +272,18 @@ Adopt in this order. Each item is independent, and each has a gate that must pas
 
 Not recommended: INT8 quantisation (see 4), `--onefile` packaging (see D), and any attempt to trim "unused" distributions (3.1).
 
-Projected effect of A1–A6, with measured items marked and the rest arithmetic:
+Projected effect, with the basis of each step stated:
 
-| Stage | Windows runtime | First-run download |
-| --- | ---: | ---: |
-| Today | 1022.3 MB | 355 MB of models |
-| + A3 (headless OpenCV) | ~900 MB (est.) | 355 MB |
-| + A4 (LGPL shared FFmpeg) | ~841 MB (est.) | 355 MB |
-| + A5 (`u2netp`) | 841 MB | ~192 MB |
-| + A6 (cloth model optional) | 841 MB | ~24 MB minimum |
-| + C3 (Rembg-free cutout) | ~523 MB (est.) | ~24 MB |
+| Stage | Windows runtime | First-run download | Basis |
+| --- | ---: | ---: | --- |
+| Today | 1022.3 MB | 355.0 MB | Measured |
+| + A3, headless OpenCV | ~950 MB | 355.0 MB | `cv2/` is 161.5 MB; the headless wheel measured 55% of the contrib wheel on Linux, so the saving is estimated at ~72 MB |
+| + A4, LGPL shared FFmpeg | ~891 MB | 355.0 MB | Measured 59.5 MB difference between the binary sets |
+| + A5, `u2netp` | ~891 MB | ~192 MB | Measured 163.4 MB model difference |
+| + A6, cloth model optional | ~891 MB | ~24 MB | Measured 168.0 MB model difference |
+| + C3, Rembg-free cutout | ~573 MB | ~24 MB | Measured 318 MB of Windows packages in the chain |
 
-The installer follows the runtime at roughly 4.1:1 compression: 249 MB today, and in the region of 130 MB with A3, A4 and C3.
+The installer follows the runtime at roughly 4.1:1: 249 MB today, and about 140 MB with A3, A4 and C3. A1 and A2 change no size at all; they are runtime improvements.
 
 ## 9. Limits
 
