@@ -40,18 +40,20 @@ import json, sys, time
 from PIL import Image
 from app.anchors import suggest_anchors
 from app.category import suggest_category
-from app.extraction import ExtractionMode, extract_garment
 from app.runway.analyze import analyze
 
+skip_cutout = len(sys.argv) > 3 and sys.argv[3] == "skip-cutout"
 report = {}
 image = Image.open(sys.argv[1]).convert("RGBA")
-start = time.perf_counter()
-cutout = extract_garment(image, ExtractionMode.FLAT)
-report["extract"] = round(time.perf_counter() - start, 3)
+if not skip_cutout:
+    from app.extraction import ExtractionMode, extract_garment
+    start = time.perf_counter()
+    cutout = extract_garment(image, ExtractionMode.FLAT)
+    report["extract"] = round(time.perf_counter() - start, 3)
 start = time.perf_counter()
 suggestion = suggest_category(image)
 report["category"] = round(time.perf_counter() - start, 3)
-report["anchors"] = len(suggest_anchors(cutout.texture).model_dump())
+report["anchors"] = 0 if skip_cutout else len(suggest_anchors(cutout.texture).model_dump())
 start = time.perf_counter()
 payload = analyze(__import__("pathlib").Path(sys.argv[2]), None)
 report["runway"] = round(time.perf_counter() - start, 3)
@@ -90,7 +92,15 @@ def remove(site: Path, names: list[str]) -> list[str]:
     return removed
 
 
-def probe(env: Path, backend: Path, fixture: Path, clip: Path, models: Path) -> dict:
+def probe(
+    env: Path,
+    backend: Path,
+    fixture: Path,
+    clip: Path,
+    models: Path,
+    python: str | None = None,
+    skip_cutout: bool = False,
+) -> dict:
     environment = dict(os.environ)
     environment["PYTHONPATH"] = os.pathsep.join([str(env), str(backend)])
     environment["U2NET_HOME"] = str(models / "u2net")
@@ -98,7 +108,7 @@ def probe(env: Path, backend: Path, fixture: Path, clip: Path, models: Path) -> 
     environment["OMP_NUM_THREADS"] = "2"
     start = time.perf_counter()
     run = subprocess.run(
-        [sys.executable, "-c", PROBE, str(fixture), str(clip)],
+        [python or sys.executable, "-c", PROBE, str(fixture), str(clip), "skip-cutout" if skip_cutout else "full"],
         capture_output=True,
         text=True,
         env=environment,
@@ -124,13 +134,18 @@ def main() -> int:
     parser.add_argument("--work", type=Path, default=Path("variant-work"))
     parser.add_argument("--json", type=Path, default=None)
     parser.add_argument("--single", metavar="LABEL", default=None, help="measure one environment only")
+    parser.add_argument("--python", default=None, help="interpreter that owns --env, for a virtual environment")
+    parser.add_argument("--skip-cutout", action="store_true", help="leave the rembg cutout out of the probe")
     args = parser.parse_args()
 
     base = args.env.resolve()
     base_bytes = tree_size(base)
 
     if args.single:
-        outcome = probe(base, args.backend.resolve(), args.fixture, args.clip, args.models)
+        outcome = probe(
+            base, args.backend.resolve(), args.fixture, args.clip, args.models,
+            args.python, args.skip_cutout,
+        )
         print("| Variant | Size MB | Pipeline | Extract s | Runway s |")
         print("| --- | ---: | --- | ---: | ---: |")
         result = outcome["result"] or {}

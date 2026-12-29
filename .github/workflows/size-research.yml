@@ -147,6 +147,64 @@ jobs:
             headless.json
             headless.md
 
+  venv-variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/worker-data/models
+          key: size-research-models-venv-${{ hashFiles('backend/requirements.txt') }}
+      - name: Build a virtual environment
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libgles2 libglx-mesa0
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q -r backend/requirements.txt
+      - name: Install the models once
+        working-directory: backend
+        run: /tmp/venv/bin/python -m app.worker --install-models --data-dir /tmp/worker-data
+      - name: Measure the full environment, then swap OpenCV for the headless build
+        shell: bash
+        run: |
+          set -o pipefail
+          SP=$(/tmp/venv/bin/python -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')
+          du -sm "$SP" /tmp/venv/lib/python3.13
+          python experiments/size/variants.py --env "$SP" --python /tmp/venv/bin/python \
+            --backend backend --clip apps/desktop-tauri/public/fixtures/walk.mp4 \
+            --models /tmp/worker-data/models --single "full requirements (virtual environment)" \
+            --json venv-baseline.json | tee venv-baseline.md
+          /tmp/venv/bin/pip uninstall -q -y opencv-contrib-python opencv-contrib-python-headless
+          /tmp/venv/bin/pip install -q --no-deps opencv-python-headless
+          du -sm "$SP" "$SP/cv2" "$SP"/*opencv*.libs 2>/dev/null || true
+          python experiments/size/variants.py --env "$SP" --python /tmp/venv/bin/python \
+            --backend backend --clip apps/desktop-tauri/public/fixtures/walk.mp4 \
+            --models /tmp/worker-data/models --single "opencv-python-headless" \
+            --json venv-headless.json | tee venv-headless.md
+      - name: Measure an environment without the Rembg chain
+        shell: bash
+        run: |
+          set -o pipefail
+          /tmp/venv/bin/pip uninstall -q -y rembg pymatting numba llvmlite scikit-image scipy networkx pooch tqdm imageio tifffile
+          SP=$(/tmp/venv/bin/python -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')
+          du -sm "$SP"
+          python experiments/size/variants.py --env "$SP" --python /tmp/venv/bin/python \
+            --backend backend --clip apps/desktop-tauri/public/fixtures/walk.mp4 \
+            --models /tmp/worker-data/models --single "no Rembg chain (cutout skipped)" \
+            --skip-cutout --json venv-no-rembg.json | tee venv-no-rembg.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: size-venv-variants
+          path: |
+            venv-*.json
+            venv-*.md
+
   windows-audit:
     runs-on: windows-latest
     timeout-minutes: 90
