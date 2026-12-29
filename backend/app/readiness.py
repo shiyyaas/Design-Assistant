@@ -7,6 +7,7 @@ truncated download is treated as missing instead of crashing the first import.
 
 import os
 import shutil
+import threading
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -63,6 +64,7 @@ def status() -> dict:
     items = [entry(model) for model in models()]
     return {
         "ready": all(item["ready"] for item in items),
+        "install": install_state(),
         "models": items,
         "tools": {"ffmpeg": bool(shutil.which("ffmpeg")), "ffprobe": bool(shutil.which("ffprobe"))},
     }
@@ -93,3 +95,35 @@ def install(progress=None) -> list[Model]:
         if progress:
             progress(model.key, "ready")
     return fetched
+
+
+_lock = threading.Lock()
+_install: dict = {"state": "idle", "key": None, "error": None}
+
+
+def install_state() -> dict:
+    with _lock:
+        return dict(_install)
+
+
+def start_install() -> bool:
+    """Download missing models in the background. False when a run is active."""
+    with _lock:
+        if _install["state"] == "running":
+            return False
+        _install.update(state="running", key=None, error=None)
+
+    def run() -> None:
+        def progress(key: str, state: str) -> None:
+            with _lock:
+                _install["key"] = key if state == "downloading" else None
+        try:
+            install(progress)
+            with _lock:
+                _install.update(state="ready", key=None, error=None)
+        except Exception as error:  # noqa: BLE001 - surfaced to the app
+            with _lock:
+                _install.update(state="failed", key=None, error=str(error))
+
+    threading.Thread(target=run, daemon=True).start()
+    return True

@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -119,3 +120,32 @@ def test_install_fetches_only_missing_models_and_rejects_short_files(tmp_path, m
     with pytest.raises(RuntimeError):
         readiness.install()
     assert not cutout.exists()
+
+
+def test_models_endpoint_reports_readiness(client):
+    payload = client.get("/models").json()
+    assert set(payload) == {"ready", "install", "models", "tools"}
+    assert payload["install"]["state"] in {"idle", "running", "ready", "failed"}
+    assert isinstance(payload["ready"], bool)
+
+
+def test_start_install_runs_one_download_and_reports_when_done(monkeypatch):
+    seen = []
+
+    def fake_install(progress=None):
+        seen.append("started")
+        progress("cutout", "downloading")
+        progress("cutout", "ready")
+        return []
+
+    monkeypatch.setattr(readiness, "install", fake_install)
+    readiness._install.update(state="idle", key=None, error=None)
+    assert readiness.start_install() is True
+    assert readiness.start_install() is False
+
+    for _ in range(100):
+        if readiness.install_state()["state"] != "running":
+            break
+        time.sleep(0.05)
+    assert readiness.install_state()["state"] == "ready"
+    assert seen == ["started"]

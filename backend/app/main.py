@@ -19,7 +19,7 @@ from .errors import (
     validation_error_handler,
 )
 from .models import Category, Garment
-from .readiness import status as model_status
+from .readiness import start_install, status as model_status
 from .routes.garments import router as garments_router
 from .routes.looks import router as looks_router
 from .routes.runway import router as runway_router
@@ -76,6 +76,11 @@ def create_app() -> FastAPI:
     def models() -> dict:
         """Report whether the processing models are installed for this server."""
         return model_status()
+
+    @app.post("/models/install", status_code=202)
+    def install_models() -> dict:
+        """Start downloading missing models once; the app polls GET /models."""
+        return {"started": start_install(), **model_status()}
 
     @app.get("/fixture", response_model=Garment)
     def fixture() -> Garment:
