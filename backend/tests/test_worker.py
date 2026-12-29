@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -85,6 +86,7 @@ def test_data_directory_and_model_cache_stay_inside_the_worker_root(tmp_path, mo
     assert os.environ["WARDROBE_MODEL_CACHE"] == str(tmp_path / "models")
     assert os.environ["U2NET_HOME"] == str(tmp_path / "models" / "u2net")
     assert "tauri://localhost" in os.environ["WARDROBE_ALLOWED_ORIGINS"].split(",")
+    assert os.environ["PATH"].split(os.pathsep)[0] == str(Path(sys.executable).resolve().parent)
 
 
 def test_model_status_lists_every_required_file(tmp_path, monkeypatch):
@@ -131,17 +133,19 @@ def test_models_endpoint_reports_readiness(client):
 
 def test_start_install_runs_one_download_and_reports_when_done(monkeypatch):
     seen = []
+    release = threading.Event()
 
     def fake_install(progress=None):
         seen.append("started")
         progress("cutout", "downloading")
-        progress("cutout", "ready")
+        release.wait(10)
         return []
 
     monkeypatch.setattr(readiness, "install", fake_install)
     readiness._install.update(state="idle", key=None, error=None)
     assert readiness.start_install() is True
     assert readiness.start_install() is False
+    release.set()
 
     for _ in range(100):
         if readiness.install_state()["state"] != "running":

@@ -42,6 +42,8 @@ def configure(data: Path, token: str) -> None:
     os.environ["WARDROBE_MODEL_CACHE"] = str(models)
     os.environ["U2NET_HOME"] = str(models / "u2net")
     os.environ["WARDROBE_ALLOWED_ORIGINS"] = ",".join(ALLOWED_ORIGINS)
+    # A bundled runtime keeps ffmpeg.exe beside python.exe, which is not on PATH.
+    os.environ["PATH"] = str(Path(sys.executable).resolve().parent) + os.pathsep + os.environ.get("PATH", "")
 
 
 def bind(host: str, port: int) -> tuple[socket.socket, int]:
@@ -113,7 +115,7 @@ def serve(host: str, port: int, token: str, data: Path, parent: int | None = Non
     return 0 if server.started else 1
 
 
-def self_test() -> int:
+def self_test(clip: Path | None = None) -> int:
     """Run the real pipeline on the bundled fixture. Used by the build smoke test."""
     from PIL import Image
 
@@ -126,14 +128,26 @@ def self_test() -> int:
     result = extract_garment(image, ExtractionMode.FLAT)
     suggestion = suggest_category(image)
     anchors = suggest_anchors(result.texture)
-    print(json.dumps({
+    report = {
         "fixture": str(fixture),
         "texture": list(result.texture.size),
         "flags": result.flags,
         "anchors": len(anchors),
         "category": suggestion[0].value if suggestion else None,
         "confidence": round(suggestion[1], 4) if suggestion else None,
-    }), flush=True)
+    }
+    if clip:
+        from .runway.analyze import analyze
+
+        try:
+            payload = analyze(clip, None)
+            report["clip"] = {
+                "events": len(payload.get("events") or []),
+                "message": payload.get("message"),
+            }
+        except Exception as error:  # the pack must report, not crash, on a bad clip
+            report["clip"] = {"error": str(error)}
+    print(json.dumps(report), flush=True)
     return 0
 
 
@@ -147,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--print-models", action="store_true")
     parser.add_argument("--install-models", action="store_true")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--clip", type=Path, default=None)
     args = parser.parse_args(argv)
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -164,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.self_test:
-        return self_test()
+        return self_test(args.clip)
 
     return serve(args.host, args.port, token, data, args.parent_pid)
 
