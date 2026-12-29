@@ -26,6 +26,30 @@
   `Exec format error`. The shared `Fashyy.Desktop.Core`, tests, and console
   smoke harness build/run on Linux; the WinUI publish and zip must run on
   `windows-latest` via `.github/workflows/windows-ci.yml`.
+- **Unpackaged WinUI 3 needs `resources.pri` beside the exe.** Without it the
+  app exits before `OnLaunched` and no window appears. Never set
+  `EnablePriGenTooling`/`EnableCoreMrtTooling` to false; keep
+  `EnableMsixTooling=true` and `ProjectPriFileName=resources.pri` so
+  `dotnet publish` names and copies it (WindowsAppSDK#6720). CI asserts it.
+- **Tauri demo mode is production now (since v0.1.6 + demo branch).** The
+  `VITE_REVIEW` gate is gone; demo data lives in its own IndexedDB database
+  `fashyy-demo` while Local/Hosted use `fashyy-<profile>`. `reviewBuild` only
+  controls the "· Review" label and the `preview` profile in `frames.ts`.
+- **Android demo mode shipped in v0.1.7.** `apps/android/.../Demo.kt` holds the
+  seeds; `Dataset(..., demo = true)` keys prefs `studio_demo` and `filesDir/demo`,
+  so demo, `local` and `sha256(url)` storage cannot collide. Sample webp/mp4 live
+  in `app/src/main/assets/demo/` (copied from `apps/desktop-tauri/public`).
+  `SettingsStore.previousMode` restores the mode on exit. Media3 review needs
+  `DefaultDataSource.Factory` for `file:` URIs, not `DefaultHttpDataSource`.
+- **Playwright locally needs an override config.** `playwright.config.ts`
+  pins `channel: 'chrome'`, which is absent here (`/usr/bin/chromium` exists).
+  Use a temp config copying the base with `channel: undefined`,
+  `testDir` absolute and `webServer: undefined`, start
+  `npx vite preview --bypass-lock` yourself, then run
+  `npx playwright test --config /tmp/pw.local.config.ts`.
+- **`vite preview` has a command lock in `node_modules/.vite/lock`.** A killed
+  server can leave a zombie PID that still trips "Found another Vite preview
+  process"; pass `--bypass-lock` or the check keeps failing.
 
 ## Shell gotcha in this harness
 
@@ -38,18 +62,6 @@ its old cwd. Use `cd X; cmd &` or absolute paths.
   StaticFiles mount registered **last** so it does not shadow API routes.
 - Garment contract (`models.Garment`) is shared with the mirror and deliberately
   has no `original_path`; the original is at `/garments/{id}/original`.
-- Runway clients in both apps upload to `/runway/analyze`, render abstention,
-  summary, events, and Unseen, and delete runs. Both play the stored clip and
-  seek to event timestamps: Android uses Media3 ExoPlayer with a bearer header;
-  Windows downloads to a temp file and uses `MediaPlayerElement`.
-- `v0.1.2` is the first successful tag-triggered release: one tag built the
-  signed APK, Windows zip, and checksums. The four signing secrets are set.
-  GitHub's secret editor can retain a trailing newline; `release.yml` strips
-  whitespace from all four values before signing. Locally generated values are
-  in gitignored `.signing/secrets.env`; alias `fashyy`.
-- Android release builds reject plain HTTP outside localhost. For a USB phone,
-  use `adb reverse tcp:8000 tcp:8000` and `http://127.0.0.1:8000`; otherwise
-  use an HTTPS service URL.
 - Thresholds that are provisional are named as such in code:
   `category.MIN_CONFIDENCE`, `runway.analyze.THRESHOLDS`.
 - M0 Android spike: `apps/android-m0-spike/`. Build with
@@ -57,3 +69,43 @@ its old cwd. Use `cd X; cmd &` or absolute paths.
   `/tmp/android-sdk`, adb at `/tmp/android-sdk/platform-tools/adb`. No device
   is attached and `/dev/kvm` is absent, so on-device M0 numbers are still
   missing. `scripts/analyze_trace.py` summarises the CSV trace.
+
+## Local processing worker (desktop-tauri + backend)
+
+- `backend/app/worker.py` runs one loopback server per app launch: binds
+  `127.0.0.1`, prints exactly one handshake line
+  `{"event":"ready","host","port","token"}` on stdout, then serves. Flags:
+  `--data-dir`, `--port`, `--token`, `--parent-pid` (exits with the parent),
+  `--print-models`, `--install-models`, `--self-test [--clip VIDEO]`.
+- `src-tauri/src/worker.rs` spawns it (`local_worker` command returns
+  `{url, token}` or `null`), kills it on drop, and reuses the child while it
+  lives. Bundled runtime is expected at `<resource_dir>/worker/python.exe`
+  with `-m app.worker`; dev spawn uses `FASHYY_WORKER_PYTHON` or `python` with
+  cwd `backend/`.
+- The frontend reaches the worker through `VITE_LOCAL_WORKER_URL` /
+  `VITE_LOCAL_WORKER_TOKEN` (browser builds, CI) or the Rust command (Tauri).
+  **The worker's CORS list must include the page origin** — it carries
+  `tauri://localhost`, `https://tauri.localhost` and the Vite dev origins.
+- `scripts/pack-worker.ps1` builds `worker-dist` by copying the setup-python
+  prefix (exe + DLLs + Lib), `pip install --target Lib/site-packages`, adding
+  `backend/app` and `backend/fixtures` to site-packages, and dropping an
+  FFmpeg build beside `python.exe` (the worker prepends its own directory to
+  PATH). Result is ~1.0 GB, ~370 MB zipped.
+- Pruning the pack: remove `Lib/test`, `Lib/idlelib`, `Lib/tkinter`,
+  `jax`, `jaxlib`, `sympy`, `pip`, `setuptools`. **Keep matplotlib** —
+  mediapipe imports it while running pose tasks (removing it broke clip
+  analysis with `No module named 'matplotlib'`). Heaviest remaining:
+  cv2 162 MB, scipy 109 MB, llvmlite 116 MB (pymatting), mediapipe 90 MB.
+- `worker.conf.json` (`bundle.resources {"../worker-dist": "worker"}`) is
+  merged with `--config` only by the release build; a build without it is a
+  manual-only Local mode. Because resources now live beside the exe,
+  `verify-windows.ps1` zips the whole install directory, not just `Fashyy.exe`.
+- Windows CI quoting: `npm.cmd ... --grep-invert 'a|b'` breaks (cmd.exe re-splits
+  the pipe) and `--grep-invert @production` loses the argument; use a plain
+  word (`--grep-invert production`) or select the spec file instead.
+- Verified end to end in non-publishing `release.yml` run 52522530673
+  (`0.0.0-dev.25`): NSIS + portable both open with `worker/python.exe` bundled;
+  Windows artifact 624 MB (1022 MB runtime uncompressed → 370 MB zip).
+- CI: `tauri-windows.yml` jobs `local` (ubuntu, real worker + `npm test
+  --grep @local`) and `pack` (windows, runtime + self test). `browser` runs
+  `--grep-invert '@production|@local'`.
