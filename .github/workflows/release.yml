@@ -176,13 +176,13 @@ jobs:
       - run: npm run build
       - run: npx playwright install chrome
       - name: Test production mode and storage isolation
-        run: npm test -- --grep @production
+        run: npm.cmd test -- --grep "@production"
       - name: Exercise all 31 screens in the isolated review build
         env:
           VITE_REVIEW: "true"
         run: |
           npm run build
-          npm test -- --grep-invert @production
+          npm.cmd test -- --grep-invert "@production"
       - name: Restore production frontend and test Rust
         run: |
           npm run build

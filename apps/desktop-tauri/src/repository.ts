@@ -11,7 +11,7 @@ import {
   type Repository,
   type Run,
 } from './domain'
-import { samples, sampleRun } from './demo'
+import { samples } from './demo'
 import {profile, reviewBuild} from './frames'
 
 type ServerGarment = {
@@ -94,6 +94,7 @@ export class Library implements Repository {
     }
   }
   async load(): Promise<Collection> {
+    this.dispose()
     const saved = await storage(this.key)
     const data = saved?.collection ?? (this.mode === 'Demo' ? samples() : empty())
     this.files = saved?.files ?? {}
@@ -165,7 +166,7 @@ export class Library implements Repository {
   replace(g: Garment, file: File) {
     if (this.mode === 'Hosted') throw Error('Hosted replacement requires a new import.')
     this.files[g.id] = file
-    return { ...g, photo: this.blob(file), points: defaults(), verified: false }
+    return { ...g, photo: this.blob(file) }
   }
   async original(g: Garment) {
     return this.mode === 'Hosted' ? this.media(g.id, 'original') : g.photo
@@ -202,17 +203,23 @@ export class Library implements Repository {
         unseen: [],
       }
     }
-    const run = sampleRun(file.name)
-    this.files[run.id] = file
+    const id = crypto.randomUUID()
+    this.files[id] = file
     return {
-      ...run,
+      id,
+      name: file.name,
+      created: Date.now(),
+      unseen: [],
       video: this.blob(file),
       sample: false,
       events: [],
       message: 'Local playback only. Analysis requires a processing provider.',
     }
   }
-  async playback(run: Run) {
-    return run.video || this.media(run.id, 'video')
+  async playback(run: Run): Promise<Run> {
+    if (Date.now() - run.created >= week) throw Error('This clip has expired.')
+    if (this.mode !== 'Hosted') return run
+    const result = await record<{ events?: Moment[]; message?: string }>('run', run.id)
+    return { ...run, events: result.events ?? [], message: result.message, video: await this.media(run.id, 'video') }
   }
 }

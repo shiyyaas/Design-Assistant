@@ -23,6 +23,7 @@ function useApp() {
   const [look, setLook] = useState<Look>()
   const [run, setRun] = useState<Run>()
   const [file, setFile] = useState<File>()
+  const [replacement, setReplacement] = useState<File>()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [status, setStatus] = useState('')
@@ -56,6 +57,7 @@ function useApp() {
     setSim(state)
     setDirty(false)
     setDialog(undefined)
+    if (!next.includes('edit') && !next.includes('review')) setReplacement(undefined)
     setStack(next)
   }
   function confirm(title: string, body: string, action: () => void, label = 'Confirm') {
@@ -90,6 +92,11 @@ function useApp() {
     })
   }
   function back() {
+    if (route === 'anchors' && (stack.at(-2) === 'edit' || stack.at(-2) === 'review')) {
+      move(stack.slice(0, -1))
+      setDirty(true)
+      return
+    }
     leave(() => move(stack.length > 1 ? stack.slice(0, -1) : [library ? 'wardrobe' : 'choose']))
   }
   async function task<T>(work: () => Promise<T>, done: (result: T) => void) {
@@ -261,6 +268,9 @@ function useApp() {
     template,
     preview,
     setTheme,
+    setData,
+    replacement,
+    setReplacement,
     setDialog,
     setStatus,
     setError,

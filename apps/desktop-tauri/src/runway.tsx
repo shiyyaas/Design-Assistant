@@ -22,7 +22,7 @@ function remove(app: App, run: Run) {
   )
 }
 function History({ app }: { app: App }) {
-  const list = app.sim === 'No sessions' ? [] : app.data.runs
+  const list = app.sim === 'No sessions' ? [] : app.data.runs.filter((run) => Date.now() - run.created < week)
   const upload = () => {
     app.setFile(undefined)
     app.go('upload')
@@ -149,7 +149,7 @@ function SelectVideo({ app }: { app: App }) {
 function Analysis({ app }: { app: App }) {
   function analyze() {
     if (!app.file) {
-      app.move(['runway', 'playback'])
+      app.move(app.demo && app.run ? ['runway', 'playback'] : ['runway', 'upload'])
       return
     }
     app.task(
@@ -200,7 +200,10 @@ function Playback({ app }: { app: App }) {
   const [failure, fail] = useState(false)
   const moment = run.events[index]
   useEffect(() => {
-    if (!url) app.task(() => app.library!.playback(run), setUrl)
+    if (!url) app.task(() => app.library!.playback(run), (current) => {
+      app.setRun(current)
+      setUrl(current.video)
+    })
   }, [])
   function seek(t: number) {
     video.current!.currentTime = Math.max(0, Math.min(duration, t))

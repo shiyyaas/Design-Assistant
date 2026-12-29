@@ -51,7 +51,7 @@ function Hosted({ app }: { app: App }) {
               <input
                 type={visible ? 'text' : 'password'}
                 disabled={app.busy}
-              autoComplete="off"
+                autoComplete="off"
                 value={token}
                 onChange={(e) => {
                   setToken(e.target.value)

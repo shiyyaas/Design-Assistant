@@ -72,7 +72,7 @@ function Catalogue({ app }: { app: App }) {
         app.setCategory('All')
         app.move(['wardrobe'])
         app.setStatus('Wardrobe refreshed')
-        app.save(items, () => {})
+        app.setData(items)
       },
     )
   const selected = list.find((g) => g.id === app.item?.id) ?? list.find((g) => !g.verified) ?? list[0]
@@ -422,7 +422,7 @@ function Processing({ app }: { app: App }) {
 function Edit({ app, g }: { app: App; g: Garment }) {
   const review = app.route === 'review'
   const [draft, set] = useState(g)
-  const [replacement, replace] = useState<File>()
+  const replacement = app.replacement
   const url = usePreview(replacement)
   function change(next: Garment) {
     set(next)
@@ -464,7 +464,7 @@ function Edit({ app, g }: { app: App; g: Garment }) {
                     app.task(
                       () => selectPhoto(f),
                       (file) => {
-                        replace(file)
+                        app.setReplacement(file)
                         change({ ...draft, points: defaults(), verified: false })
                       },
                     )
@@ -496,7 +496,7 @@ function Edit({ app, g }: { app: App; g: Garment }) {
           </div>
           <Button
             onClick={() => {
-              app.setItem(draft)
+              app.setItem({ ...draft, photo: url || draft.photo })
               app.move(['wardrobe', app.route, 'anchors'])
             }}
           >
@@ -541,7 +541,7 @@ function Anchors({ app, g }: { app: App; g: Garment }) {
   return (
     <>
       <Heading title="Anchor editor" meta={g.name} back={app.back}>
-        <Button onClick={() => set(defaults())}>Reset</Button>
+        <Button onClick={() => { set(defaults()); app.setDirty(true) }}>Reset</Button>
         <Button primary onClick={save}>
           Save anchors
         </Button>
