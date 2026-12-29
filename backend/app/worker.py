@@ -132,7 +132,7 @@ def self_test(clip: Path | None = None) -> int:
     image = Image.open(fixture).convert("RGBA")
     result = extract_garment(image, ExtractionMode.FLAT)
     suggestion = suggest_category(image)
-    anchors = suggest_anchors(result.texture)
+    anchors = suggest_anchors(result.texture).model_dump()
     report = {
         "fixture": str(fixture),
         "texture": list(result.texture.size),

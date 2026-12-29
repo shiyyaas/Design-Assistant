@@ -70,7 +70,7 @@ test.describe('@local', () => {
   test('@local analyses a runway clip instead of only saving it', async ({ page: p }) => {
     await local(p)
     await button(p, 'Runway').click()
-    await button(p, /Upload video|Upload clip/).click()
+    await button(p, /Upload video|Upload clip/).first().click()
     await p.locator('input[type=file]').setInputFiles('public/fixtures/walk.mp4')
     await expect(button(p, 'Start analysis')).toBeEnabled({ timeout: 60000 })
     await button(p, 'Start analysis').click()
