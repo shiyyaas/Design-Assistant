@@ -21,6 +21,11 @@ foreach ($item in @("python.exe", "pythonw.exe", "DLLs", "Lib")) {
     Copy-Item -Recurse -Force (Join-Path $prefix $item) $outPath
 }
 Get-ChildItem $prefix -Filter "*.dll" | Copy-Item -Destination $outPath
+# Keep the interpreter, drop what a headless worker never imports.
+foreach ($extra in @("Lib/test", "Lib/idlelib", "Lib/tkinter", "Lib/turtledemo", "Lib/ensurepip",
+        "Lib/lib2to3", "Lib/venv", "Lib/pydoc_data", "DLLs/tcl86t.dll", "DLLs/tk86t.dll")) {
+    Remove-Item -Recurse -Force (Join-Path $outPath $extra) -ErrorAction SilentlyContinue
+}
 
 & $Python -m pip install --quiet --disable-pip-version-check --no-warn-script-location `
     --target (Join-Path $outPath "Lib/site-packages") -r (Join-Path $backendPath "requirements.txt")
@@ -49,5 +54,9 @@ if ($LASTEXITCODE -ne 0) { throw "Model installation failed" }
 & $worker -m app.worker --data-dir $data --self-test --clip $Clip
 if ($LASTEXITCODE -ne 0) { throw "The packaged worker failed its self test" }
 
-$size = [math]::Round((Get-ChildItem $outPath -Recurse | Measure-Object -Property Length -Sum).Sum / 1MB)
+Get-ChildItem $outPath -Directory | ForEach-Object {
+    $mb = [math]::Round((Get-ChildItem $_.FullName -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB)
+    Write-Host ("  {0,-16} {1,6} MB" -f $_.Name, $mb)
+}
+$size = [math]::Round((Get-ChildItem $outPath -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB)
 Write-Host "Worker runtime ready at $outPath ($size MB before compression)"

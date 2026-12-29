@@ -78,6 +78,20 @@ look. If a garment is deleted later, the look item remains as a missing piece.
 | GET | `/healthz` | `{"status":"ok","db":"ok"}` |
 | GET | `/health` | Alias for `/healthz`; hidden from OpenAPI |
 
+### Models
+
+Processing models are files, not rows: the worker downloads them once and the
+client reports what is installed.
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| GET | `/models` | none | `{"ready": bool, "install": {"state": "idle\|running\|ready\|failed", "key": string?, "error": string?}, "models": [{"key","path","ready","bytes","minimum"}], "tools": {"ffmpeg": bool, "ffprobe": bool}}` |
+| POST | `/models/install` | none | `202` with `{"started": bool, ...same body as GET}` |
+
+`models[].key` is one of `cutout`, `cutout_worn`, `category`, `labels`,
+`pose`. `install` reports the download that `POST /models/install` starts; a
+second request while it runs returns `started: false`.
+
 ### Fixture
 
 A known-good garment, so a client's renderer can be built before the wardrobe

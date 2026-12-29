@@ -12,7 +12,7 @@ tested, and linked here.
 | 4. Backend contract hardening | Done | `docs/API-CONTRACT.md`; backend `39 passed`; pagination, Looks, runway status/delete, tombstones, cleanup queue, and seven-day retention |
 | 4A. Operating-mode contracts and onboarding | In progress | [Decision accepted](OPERATING-MODES.md); Both clients include onboarding and mode settings |
 | 5A. Android native Local | Not started | Native Room/ORT/MediaPipe port and validation pending |
-| 6A. Windows managed Local | Not started | Bundled FastAPI/FFmpeg worker and clean-machine validation pending |
+| 6A. Windows managed Local | In verification | Bundled worker runtime and model install; `local` CI job and pack self test pass. Clean-machine validation pending |
 | 5. Android production shell and wardrobe | In verification | `apps/android/`; Wardrobe and Looks implemented. Android CI run 52150447383 uploaded the debug APK. Physical validation pending |
 | 6. Windows wardrobe | In verification | `apps/desktop-tauri/`; Legacy CI evidence; see official Windows application below |
 | 7. Android mirror measurement gate | Blocked | No current measured Android gate; available Vivo Y50/Y30 examples are not mandatory; expand the cohort |
@@ -193,3 +193,7 @@ short version:
   `MediaPlayerElement` seeks; delete the analysis.
 - Report the device or laptop, the clip used, whether the result was `ok` or
   `abstained`, and any error text.
+
+Local mode now runs its own worker. The Tauri shell starts a bundled runtime (`worker/python.exe -m app.worker`) once per launch with the parent process id, receives one handshake line with a loopback port and a per-launch token, and kills it on exit. The worker binds `127.0.0.1`, writes to `%LOCALAPPDATA%\Fashyy\worker`, and shares nothing with the app profile except the bytes it is given. `GET /models` reports readiness and `POST /models/install` downloads the five processing models once; Local setup and Settings show both. Imports, photo replacements and runway clips are processed by the worker, and the app keeps only the original photo, the cutout and the analysis.
+
+Evidence for `0f6e92a`: the `local` job installed the models, started the worker and passed three browser tests against it (cutout with a transparent corner and an opaque centre, the original photo still opaque, runway analysis instead of playback-only). The `pack` job built the Windows runtime (1,075 MB uncompressed) and its self test produced a 393×521 cutout, six anchors and a clip analysis. The preview installer job and the nine review tests still pass without the worker, which is the manual fallback. Nothing here is validated on the owner's laptop yet.

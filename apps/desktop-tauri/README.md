@@ -17,6 +17,16 @@ Production starts with a fresh collection. Reconnect to a Hosted server with its
 
 For rollback, close Tauri and reopen the existing WinUI installation or use the [historical v0.1.5 Windows package](https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.5). The production installer uses a separate directory and Start Menu folder. Leave the optional data-removal checkbox clear when uninstalling. Never substitute the preview database for production storage.
 
+## Local processing
+
+Local mode processes photos and clips on this PC. The installer carries a worker runtime under `worker/`: a private Python, the Fashyy backend, its wheels and FFmpeg. Nothing is installed system-wide and no admin rights are needed.
+
+The Rust shell starts `worker/python.exe -m app.worker` once per launch with `--parent-pid`, receives one handshake line with the loopback port and a per-launch bearer token, and restarts or stops it with the app. The worker binds `127.0.0.1` only and writes to `%LOCALAPPDATA%\Fashyy\worker`: its own SQLite database, the model cache and temporary uploads. Settings and Local setup read `GET /models`; **Download models** runs `POST /models/install` once and shows per-model progress. Processing models are about 370 MB and are downloaded after installation, so first use needs a connection and later use does not.
+
+Local imports, photo replacements and runway clips go through the worker. Only the original photo, the cutout and the analysis are kept in the app profile; the worker's copies are deleted as soon as the app reads them. Without the worker runtime, or before the models are installed, Local mode still records garments and clips by hand and says so instead of pretending to process them.
+
+`scripts/pack-worker.ps1` builds the runtime and runs the worker self test; CI runs it on every push, and the release build refuses to package without it.
+
 ## Review installation
 
 Download the latest **Fashyy-Tauri-Preview-Setup-x64** artifact from the [review workflow](https://github.com/shiyyaas/Design-Assistant/actions/workflows/tauri-windows.yml).
