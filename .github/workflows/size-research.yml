@@ -1,0 +1,123 @@
+# Measurement runs for docs/research/shared/APPLICATION-SIZE-OPTIMIZATION.md.
+# Research only: nothing here is packaged for release.
+name: size-research
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/size/**"
+      - ".github/workflows/size-research.yml"
+      - "backend/requirements.txt"
+
+jobs:
+  python-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install backend requirements
+        run: pip install -r backend/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/worker-data/models
+          key: size-research-models-${{ hashFiles('backend/requirements.txt') }}
+      - name: Install the models once
+        working-directory: backend
+        run: python -m app.worker --install-models --data-dir /tmp/worker-data
+      - name: Audit installed distributions and runtime imports
+        run: |
+          python experiments/size/deps_audit.py --backend backend \
+            --clip apps/desktop-tauri/public/fixtures/walk.mp4 \
+            --json deps.json | tee deps.md
+      - name: Audit the environment tree
+        run: |
+          python experiments/size/audit_tree.py "$(python -c 'import sysconfig;print(sysconfig.get_paths()["purelib"])')" \
+            --json site-packages.json --top 30 | tee site-packages.md
+      - name: Compare cutout models
+        run: |
+          python experiments/size/models_bench.py \
+            --fixtures backend/fixtures/garment.png demo-assets/thanveer1.jpg \
+            --models /tmp/worker-data/models \
+            --json models.json | tee models.md
+      - name: Time the worker
+        run: |
+          python experiments/size/worker_bench.py --backend backend \
+            --data-dir /tmp/worker-bench \
+            --fixture backend/fixtures/garment.png \
+            --clip apps/desktop-tauri/public/fixtures/walk.mp4 \
+            --json worker.json | tee worker.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: size-python-audit
+          path: |
+            deps.json
+            deps.md
+            site-packages.json
+            site-packages.md
+            models.json
+            models.md
+            worker.json
+            worker.md
+
+  variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/worker-data/models
+          key: size-research-models-${{ hashFiles('backend/requirements.txt') }}
+      - name: Install the backend into a directory
+        run: |
+          pip install --target /tmp/site -r backend/requirements.txt
+      - name: Install the models once
+        working-directory: backend
+        run: python -m app.worker --install-models --data-dir /tmp/worker-data
+      - name: Remove dependencies one group at a time and rerun the pipeline
+        run: |
+          PYTHONPATH=/tmp/site python experiments/size/variants.py --env /tmp/site --backend backend \
+            --clip apps/desktop-tauri/public/fixtures/walk.mp4 \
+            --models /tmp/worker-data/models \
+            --work /tmp/variant-work --json variants.json | tee variants.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: size-variants
+          path: |
+            variants.json
+            variants.md
+
+  windows-audit:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/fashyy-worker-pack
+          key: size-research-models-win-${{ hashFiles('backend/requirements.txt') }}
+      - name: Build the worker runtime and run its self test
+        working-directory: apps/desktop-tauri
+        run: ./scripts/pack-worker.ps1 -Python python -Out worker-audit
+      - name: Break the runtime down
+        run: |
+          python experiments/size/audit_tree.py apps/desktop-tauri/worker-audit --top 60 --json windows-worker.json | Tee-Object -FilePath windows-worker.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: size-windows-audit
+          path: |
+            windows-worker.json
+            windows-worker.md
