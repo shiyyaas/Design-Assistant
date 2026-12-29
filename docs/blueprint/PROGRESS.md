@@ -14,11 +14,11 @@ tested, and linked here.
 | 5A. Android native Local | Not started | Native Room/ORT/MediaPipe port and validation pending |
 | 6A. Windows managed Local | Not started | Bundled FastAPI/FFmpeg worker and clean-machine validation pending |
 | 5. Android production shell and wardrobe | In verification | `apps/android/`; Wardrobe and Looks implemented. Android CI run 52150447383 uploaded the debug APK. Physical validation pending |
-| 6. Windows wardrobe | In verification | `apps/desktop/`; Windows CI run `52150447324` builds the wardrobe; interactive checks on the target laptop are pending |
+| 6. Windows wardrobe | In verification | `apps/desktop-tauri/`; Legacy CI evidence; see official Windows application below |
 | 7. Android mirror measurement gate | Blocked | No current measured Android gate; available Vivo Y50/Y30 examples are not mandatory; expand the cohort |
 | 8. Android mirror alpha | Not started | Depends on Steps 5 and 7 |
 | 9. Android runway | In verification | `apps/android/` runway upload/review, Media3 playback, timeline chips, and click-to-seek; Replay, Mark unseen and history implemented. Device validation pending |
-| 10. Windows runway | In verification | `apps/desktop/` runway upload/review, `MediaPlayerElement` playback, and click-to-seek; Windows CI run `52150447324`; manual validation pending |
+| 10. Windows runway | In verification | `apps/desktop-tauri/` video playback, history, seek and replay. Manual validation pending |
 | 7W. Windows Mirror measurement | Not started | New v1 target; no measured webcam results |
 | 8W. Windows Mirror integration | Not started | Depends on 7W passing |
 | 10A. 3D research and renderer gate | Not started | Research plan exists; benchmarks pending |
@@ -27,9 +27,11 @@ tested, and linked here.
 | 12. Release-candidate validation | Not started | Depends on Step 11 |
 | 13. Final release | Not started | Depends on Step 12 |
 
-## Windows candidate
+## Official Windows application
 
-The [Tauri preview](../../apps/desktop-tauri/README.md) has its own data namespace, 31-frame checklist and [build workflow](../../.github/workflows/tauri-windows.yml). The product owner reviewed the preview and approved proceeding with Tauri on 29 December 2026. Tauri is the selected Windows frontend for further development. This is visual/direction approval, not evidence of physical-device, backend parity or upgrade/rollback validation. Keep WinUI as the existing release and rollback path until the remaining integration and release gates pass. Android remains unchanged; all builds are remote through GitHub Actions.
+The owner approved [Tauri 2](../../apps/desktop-tauri/README.md) as the official Windows client on 29 December 2026. The release workflow now builds Tauri alongside the existing Android job. WinUI is retained for rollback. Production, development and review have separate application identities and storage. The migration leaves legacy data in place. The physical laptop, live Hosted and hardware gates remain open.
+
+## Historical preview evidence
 
 [Preview CI run 52308864138](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138) passed for `e6bcce3`. Nine browser tests covered all 31 frames and the state inspector. The Windows job passed one Rust test, built the x64 NSIS installer and kept the packaged executable running for eight seconds. [Installer and checksum](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056880127) · [Browser screenshots and report](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056970087). Physical installation, webcam, GPU, DPI and Hosted integration remain pending.
 
@@ -45,11 +47,11 @@ Debug builds include sample garments and simulated model setup. Automated Local 
 
 Structural checks covered XML, source references, fonts, photos and 3D routes. [Android CI run 52150447383](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447383) passed the Gradle build and unit tests and uploaded the debug APK for 5d6bc03. **Physical launch, gestures and visual comparisons on the Vivo Y30 are pending**. Earlier CI results below apply to the previous implementation.
 
-## Windows frontend checkpoint
+## Historical WinUI frontend checkpoint
 
 The WinUI shell includes a collapsible sidebar, mode selection and connection testing, manual Local storage, Hosted wardrobe and Runway, saved-look browsing and repair, webcam selection and a fixed overlay preview. The interactive 3D demonstration uses procedural geometry. [Windows CI run 52150447324](https://github.com/shiyyaas/Design-Assistant/actions/runs/52150447324) passed the core tests, publish and smoke checks for 5d6bc03. Interactive checks are pending. Full Look Builder remains Android-only.
 
-## Step 2 evidence
+## Step 2 evidence (legacy WinUI)
 
 - `apps/desktop/Fashyy.Desktop.sln` contains the WinUI app, shared core, core
   tests, and console smoke harness.

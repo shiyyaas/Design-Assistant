@@ -1,4 +1,7 @@
-# Fashyy Desktop
+# Fashyy Desktop · Legacy WinUI 3
+
+This source is retained for historical releases and rollback. [Tauri](../desktop-tauri/README.md) is the official Windows application. The original WinUI app remains available in [v0.1.5](https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.5). Use its existing installation and data for rollback. Its standalone CI remains available for maintenance. All builds run on GitHub Actions.
+
 
 WinUI 3 includes Local and Hosted onboarding, a collapsible sidebar, wardrobe management, saved-look inspection and repair, runway review, webcam selection and a procedural 3D demonstration. Local mode uses private files for manual wardrobe management and playback. Debug builds offer an explicit sample wardrobe and simulated model setup. The bundled worker and AI models remain future integration work. Hosted requires a tested HTTPS endpoint and optional Windows Credential Locker token.
 
@@ -13,7 +16,7 @@ The webcam preview uses a fixed overlay. The 3D viewer supports drag rotation, w
 | `Fashyy.Desktop.Core.Tests` | Unit tests for settings and API client |
 | `Fashyy.Desktop.SmokeTest` | Console smoke check used by CI and local verification |
 
-The solution is `Fashyy.Desktop.sln`. Build and publish on Windows with the
+The solution is `Fashyy.Desktop.sln`. The legacy Windows workflow uses the
 .NET 8 SDK. The WinUI project targets `net8.0-windows10.0.19041.0` and is
 unpackaged and self-contained for `win-x64`.
 
@@ -39,7 +42,7 @@ seeks when a timeline button is clicked. Replay and **Mark unseen** are not
 implemented yet. The current client has no live camera pipeline. Runway clips
 expire after seven days.
 
-## Build
+## Historical CI commands
 
 ```powershell
 dotnet build apps/desktop/Fashyy.Desktop.sln -c Release
@@ -117,7 +120,7 @@ Therefore in `Fashyy.Desktop.csproj`:
   and the runtime will not find a file named after the assembly
   ([#3718](https://github.com/microsoft/WindowsAppSDK/issues/3718)).
 
-`windows-ci.yml` and `release.yml` both fail the build if `resources.pri` is
+`windows-ci.yml` and historical WinUI releases both fail the build if `resources.pri` is
 missing from the publish folder, and both require `--smoke-test` to print its
 configuration so a silent pre-`OnLaunched` exit turns the build red.
 

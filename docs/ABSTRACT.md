@@ -18,7 +18,7 @@ Evaluation will examine garment cutout quality, on-device preview latency and st
 
 ## Technology Stack
 
-The Android client will use Kotlin with CameraX for capture, MediaPipe Tasks for pose landmarks and person segmentation, and OpenGL ES for rendering the warped garment. The Windows client uses WinUI 3 and C#/.NET 8 with the hosted service; local webcam capture/inference and 3D rendering will be evaluated before enablement. Python and FastAPI provide the wardrobe and video-analysis endpoints, with SQLite storing garment metadata. Rembg extracts garments, and its clothing-parsing model handles photographs of garments being worn. MediaPipe, FFmpeg and NumPy support recorded-video analysis, while dynamic time warping remains a candidate for later comparison research.
+The Android client will use Kotlin with CameraX for capture, MediaPipe Tasks for pose landmarks and person segmentation, and OpenGL ES for rendering the warped garment. The Windows client uses Tauri 2, React and Rust with the hosted service. The fixed webcam overlay and Three.js examples precede device validation for tracking and garment reconstruction. Python and FastAPI provide the wardrobe and video-analysis endpoints, with SQLite storing garment metadata. Rembg extracts garments, and its clothing-parsing model handles photographs of garments being worn. MediaPipe, FFmpeg and NumPy support recorded-video analysis, while dynamic time warping remains a candidate for later comparison research.
 
 ## Future Scope
 

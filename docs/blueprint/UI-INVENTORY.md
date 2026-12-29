@@ -17,9 +17,9 @@ The [Stitch project](https://stitch.withgoogle.com/projects/18070653611072899440
 | Backend | Extend as necessary; running contract remains authoritative until changes are implemented/tested. |
 
 
-## Windows Tauri candidate
+## Official Windows Tauri application
 
-See the [Tauri checklist](../../apps/desktop-tauri/README.md#windows-checklist) for the separate React routes, state previews and verification. The original Windows entries below describe WinUI.
+See the [Tauri checklist](../../apps/desktop-tauri/README.md#windows-checklist) for the separate React routes, state previews and verification. The original Windows entries below describe the legacy WinUI implementation.
 
 ## Native coverage
 

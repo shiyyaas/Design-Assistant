@@ -10,6 +10,8 @@ estimates, dates, or percentage-complete fields.
 
 ## 1. Outcome
 
+The owner approved Tauri as the official Windows application. [Windows release and rollback instructions](../../apps/desktop-tauri/README.md) supersede the historical WinUI build steps. Keep the original implementation for rollback. All builds and validation run on GitHub Actions.
+
 Fashyy ships two native clients offering Local and Hosted modes; see the [accepted operating-mode decision](OPERATING-MODES.md).
 
 | Client | Scope | Release artifact |
@@ -30,7 +32,7 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 - Existing FastAPI service with a stable contract, bearer auth, retention and delete semantics for Hosted and Windows managed Local.
 - Android native Local providers and Windows bundled managed Python/FFmpeg service, with mode chooser, model readiness, isolated datasets and explicit Hosted connection.
 - A production Android app built with Kotlin and Jetpack Compose.
-- A Windows desktop app built with WinUI 3 and C#/.NET 8.
+- A Windows desktop app built with Tauri 2, Rust, React, TypeScript, Vite, Tailwind CSS, Motion and Three.js.
 - A single GitHub Actions release pipeline that builds both clients.
 - Wardrobe, saved-look browsing/repair, 3D garment inspection and runway features on both clients; full Look Builder on Android only.
 - Android and Windows Mirror only after their respective device measurement gates pass.
@@ -41,7 +43,7 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 
 - Runway session comparison (earlier take or external reference).
 - Play Store and Microsoft Store listings.
-- MSIX packaging. An Inno Setup installer and portable ZIP are the Windows downloads; MSIX is later.
+- MSIX packaging. An NSIS installer and portable ZIP are the Windows downloads; MSIX is later.
 - Accounts, multi-user tenancy, and cross-device sync.
 - Generative try-on, size/fit estimation, and three-dimensional measurement.
 - Full rewrite of the existing Python backend in C#; embedding a Python/FastAPI server in Android. Local Mirror inference assets remain independently evaluated.
@@ -73,10 +75,10 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 | ID | Decision | Reason |
 | --- | --- | --- |
 | D1 | Android production app is Kotlin + Compose under `apps/android/`. The M0 spike stays as measurement evidence until the production app replaces it. | The spike is a measurement tool, not the v1 app. |
-| D2 | Windows client is **WinUI 3 + C#/.NET 8**, unpackaged and self-contained for `win-x64`. | WinUI remains the UI shell; isolate and benchmark the webcam/inference/rendering implementation before choosing interop. |
+| D2 | Windows uses **Tauri 2, Rust and React** on x64. | WebView2 hosts the interface and camera preview. Rust owns HTTPS and credentials. |
 | D3 | Windows Mirror is a v1 target; benchmark native capture/inference/rendering and alternatives in Steps 7W–8W. | The i5-4310U is a 2-core Haswell CPU; no FPS promise until measured. |
 | D4 | One `release.yml` builds Android and Windows and publishes once. | Multiple jobs creating the same release can race. One publish point makes the asset set atomic. |
-| D5 | Windows ships an Inno Setup per-user `.exe` installer and portable ZIP of the same complete self-contained payload. | Install/launch/uninstall verified in CI; signing and interactive upgrades require further validation. |
+| D5 | Per-user NSIS installer and portable ZIP containing the same Tauri executable. | WebView2 is required. CI verifies packaging and startup. Physical checks remain separate. |
 | D6 | Version comes from the `v*` tag; both clients use the same version string. | One release must not contain files with different versions. |
 | D7 | Android release must be signed; missing signing secrets fail the release. | An unsigned APK is not a release artifact. |
 | D8 | Android mirror policy is decided by measurement per device, not by an allowlist. | Test a growing device cohort; gate features by measured capability, not phone model. |
@@ -88,8 +90,8 @@ Android remains the reference UI; Windows adapts it for mouse, keyboard and webc
 | --- | --- | --- |
 | Backend auth + CI | Bearer middleware, health endpoints, 32 tests, `backend-ci.yml` green. | Step 1 can start from a working backend baseline. |
 | Android M0 spike | Builds; APK exists; not measured on either phone. | Step 3 can publish a real APK; Step 7 remains blocked until hardware is available. |
-| Windows client | Step 2 skeleton exists under `apps/desktop/`; core tests pass; the WinUI build and zip are not yet verified on Windows. | Step 2 is in verification; Step 3 wires the dual-platform release once Windows CI passes. |
-| Release workflows | One `release.yml` builds both clients and publishes once; the split release workflows are removed. | Step 3 is implemented; a manual artifact-only run is the remaining check. |
+| Windows client | Official app in `apps/desktop-tauri/`. | WinUI remains in `apps/desktop/` for rollback. |
+| Release workflows | One `release.yml` builds Android and Tauri and publishes once. | Manual dispatch on main produces artifacts only. |
 | API contract | Known drift from the backend. | Step 4 hardens it before both clients depend on it. |
 
 ## 6. Step plan
@@ -116,7 +118,7 @@ working tree is clean.
 
 **Gate.** No client feature work starts until the baseline is recorded.
 
-### Step 2 — Windows walking skeleton
+### Step 2 — Windows walking skeleton (historical WinUI baseline)
 
 **Depends on:** Step 1.
 
@@ -157,7 +159,7 @@ and passes the smoke check.
   - `android`: JDK 17, Android SDK 34, signed `assembleRelease`, `apksigner`
     verification. Build `apps/android-m0-spike` at this step; switch the path
     to `apps/android/` in Step 5.
-  - `windows`: .NET 8, self-contained `win-x64` publish, smoke test, zip.
+  - `windows`: Tauri 2, x64 NSIS installer, portable ZIP, startup and uninstall checks.
 - Each build job uploads a workflow artifact only.
 - `publish` job: needs both build jobs, downloads both artifacts, writes
   `SHA256SUMS.txt`, and creates one GitHub Release.
@@ -449,7 +451,7 @@ parallel after their client’s wardrobe step. Step 8 is conditional on Step 7. 
 | Android wardrobe | Device tests across available hardware/OS cohorts | Add, search, correct, delete |
 | Android mirror | M0 trace and report | CSV plus report per phone |
 | Android runway | API and device test | Full clip, abstention, delete, retention |
-| Windows build | Publish plus smoke test | `dotnet publish`; `Fashyy.Desktop.exe --smoke-test` |
+| Windows build | Tauri installer and ZIP | Remote release workflow, executable hash, startup, installation and uninstall |
 | Windows wardrobe | Manual CRUD and screenshot | Add, view, search, delete |
 | Windows runway | Manual upload and result | Full clip, abstention, delete |
 | Windows Mirror | Target-laptop traces and privacy check | Capture, alignment, lost tracking, device gate, camera release |
@@ -476,7 +478,7 @@ A step is done only when all of the following are true:
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
 | Windows project is missing | No Windows artifact | Step 2 creates the skeleton before release work. |
-| WinUI packaging breaks in CI | No executable | Start with a self-contained folder zip; add single-file only after a launch test. |
+| Windows packaging breaks in CI | No executable | Verify the packaged Tauri executable and retain the previous WinUI distribution for rollback. |
 | Android signing secrets are missing | Release fails | Fail fast with the missing secret names; never publish unsigned. |
 | Device measurement is blocked | Mirror gate cannot pass | Keep the gate open; do not claim mirror support; continue wardrobe and runway. |
 | Two jobs create the same release | Race or partial release | One publish job after both builds; build jobs only upload artifacts. |
@@ -521,11 +523,11 @@ This plan follows these planning and platform constraints:
   [Definition of Done](https://techleadhandbook.org/ways-of-working/definition-of-done/)
 - Use a single publish job for a multi-platform release so assets do not race.
   [Example release workflow](https://github.com/huhamhire/code-meeseeks/blob/master/.github/workflows/release.yml)
-- WinUI 3 CI on GitHub Actions and unpackaged, self-contained publishing are
+- Historical WinUI 3 packaging references for rollback are
   supported paths.
   [Microsoft: CI for WinUI](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/ci-for-winui3) ·
   [Microsoft: unpackaged WinUI 3](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/unpackage-winui-app) ·
   [Microsoft: self-contained deployment](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/self-contained-deploy/deploy-self-contained-apps)
-- C# WinUI 3 is the recommended default unless C++ performance or no-GC
+- The original WinUI 3 baseline considered C++ performance and no-GC
   requirements apply.
   [Microsoft: Introduction to C++/WinRT](https://learn.microsoft.com/en-us/windows/apps/develop/cpp-winrt/intro-to-using-cpp-with-winrt)

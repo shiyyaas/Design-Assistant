@@ -575,7 +575,7 @@ Progress is measured by completed steps and evidence, not by calendar time.
 Every `v*` tag must build and publish both clients:
 
 - `Fashyy-<version>.apk` — signed Android APK.
-- `Fashyy-Windows-x64.zip` — Windows x64 app containing `Fashyy.Desktop.exe`.
+- `Fashyy-Windows-x64.zip` — Windows x64 app containing `Fashyy.exe` with embedded assets and a WebView2 prerequisite.
 - `SHA256SUMS.txt` — checksums covering both assets.
 
 A release with only one client is incomplete. The Windows build may not be
@@ -586,7 +586,7 @@ deferred to a later milestone; it is part of the same release plan as Android.
 | Step | Outcome |
 | --- | --- |
 | 1 | Baseline recorded; API contract drift listed |
-| 2 | Windows WinUI 3 walking skeleton builds and smoke-tests in CI |
+| 2 | Historical WinUI walking skeleton builds and smoke-tests in CI. Tauri is now the official Windows client. |
 | 3 | One release workflow builds Android and Windows and publishes both |
 | 4 | Backend contract hardened; tests green |
 | 4A | Shared mode/provider contracts and onboarding |

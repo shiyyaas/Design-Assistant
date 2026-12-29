@@ -4,11 +4,11 @@ Two native clients with manual Local and Hosted modes.
 
 | | Android | Desktop (Windows) |
 | --- | --- | --- |
-| Status | [`android/`](android/README.md) · Wardrobe, Look Builder, Runway, Mirror and 3D demo | [`desktop/`](desktop/README.md) · Wardrobe, saved-look repair, Runway, Mirror and 3D demo |
-| Language | Kotlin | C#/.NET 8 (WinUI 3) |
-| Camera | Front-camera preview | MediaCapture webcam preview |
+| Status | [`android/`](android/README.md) · Wardrobe, Look Builder, Runway, Mirror and 3D demo | [`desktop/`](desktop-tauri/README.md) · Wardrobe, saved-look repair, Runway, Mirror and 3D demo |
+| Language | Kotlin | Rust, React and TypeScript (Tauri 2) |
+| Camera | Front-camera preview | WebView2 webcam preview |
 | Pose | Tracking pending | Tracking pending |
-| Render | Compose Canvas | WinUI 3 Canvas |
+| Render | Compose Canvas | Three.js and WebView2 |
 | Service | Manual Local or Hosted HTTPS | Manual Local or Hosted HTTPS |
 | Mirror | gated by Step 7 | v1 target, gated by Step 7W |
 | 3D | v1 target, validation pending | v1 target, validation pending |
@@ -48,11 +48,7 @@ Test CameraX, MediaPipe Tasks and OpenGL ES. Measure preview delay during sustai
 
 ### Windows scope
 
-The current Windows app has WinUI 3 wardrobe and runway foundations. It talks
-to the hosted API and does not bundle the Python service. For the planned Windows live
-mirror, evaluate MediaCapture,
-MediaFrameReader, native MediaPipe and Direct3D against a WebView2 fallback on
-the target laptop.
+The official Windows application uses a Rust bridge for Hosted HTTPS and Windows credentials. React renders the interface, WebView2 hosts the camera preview and Three.js renders example GLBs. Manual Local storage uses IndexedDB. The managed worker and device gates remain pending.
 
 ## Where the code is
 
@@ -60,7 +56,8 @@ the target laptop.
 apps/
   android-m0-spike/   Kotlin measurement app (M0, not the production app)
   android/            Production Android app (Step 5)
-  desktop/            Windows project (Step 2)
+  desktop-tauri/      Official Windows application
+  desktop/            Legacy WinUI rollback source
 ```
 
 The Android spike is a real Gradle project. It exists to answer the Step 7 gate,
@@ -73,10 +70,7 @@ The release workflow is one `release.yml` that builds both clients and
 publishes one release. See [Deployment](../docs/DEPLOYMENT.md#releases) for the
 required signing secrets and artifact names.
 
-The Windows project is
-`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. `release.yml` publishes an
-unpackaged, self-contained `win-x64` build and adds it to the same release as
-the Android APK.
+The Windows job packages a per-user NSIS installer and a portable ZIP with the same embedded application. WebView2 is required. The review workflow builds a separate identity with sample data. All builds run on GitHub Actions.
 
 ### Android M0 spike
 

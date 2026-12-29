@@ -4,17 +4,16 @@ $exe = (Resolve-Path "$dir/Fashyy.exe").Path
 $setup = @(Get-ChildItem "$dir/bundle/nsis/*.exe")
 if ($setup.Count -ne 1 -or $setup[0].Length -lt 1MB) { throw 'Missing NSIS installer' }
 if ((Get-Item $exe).VersionInfo.ProductName -ne 'Fashyy') { throw 'Unexpected product name' }
-$hash = (Get-FileHash $exe).Hash
+
 $out = (New-Item -ItemType Directory -Path installer-dist).FullName
 $installer = Join-Path $out 'Fashyy-Setup-x64.exe'
 Copy-Item $setup[0].FullName $installer
 $zip = Join-Path $out 'Fashyy-Windows-x64.zip'
-Compress-Archive -LiteralPath $exe -DestinationPath $zip
 $portable = Join-Path $env:RUNNER_TEMP 'portable'
-Expand-Archive -LiteralPath $zip -DestinationPath $portable
 
 function Test-Startup($path) {
-    if ((Get-FileHash $path).Hash -ne $hash) { throw 'Executable hash mismatch' }
+    if ((Get-Item $path).VersionInfo.ProductName -ne 'Fashyy') { throw 'Wrong application metadata' }
+    if ((Get-FileHash $path).Hash -ne $hash) { throw "Executable hash mismatch: $path" }
     $process = Start-Process -FilePath $path -PassThru
     try {
         for ($i = 0; $i -lt 30; $i++) {
@@ -41,14 +40,22 @@ foreach ($folder in @($legacy, $preview, $production)) {
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $folder 'preserve.txt') -Value 'keep'
 }
-Test-Startup (Join-Path $portable 'Fashyy.exe')
 $process = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
 if ($process.ExitCode -ne 0) { throw "Setup failed with $($process.ExitCode)" }
 $installed = Join-Path $install 'Fashyy.exe'
 $uninstaller = Join-Path $install 'uninstall.exe'
 if (!(Test-Path $uninstaller)) { throw 'Missing uninstaller' }
 try {
+    # The Tauri bundler patches the executable with the NSIS bundle type.
+    # Archive the actual installed payload to guarantee byte-for-byte parity.
+    $hash = (Get-FileHash $installed).Hash
+    $metadata = (Get-Item $installed).VersionInfo
+    if ($metadata.FileVersion -ne (Get-Item $exe).VersionInfo.FileVersion) { throw 'Version mismatch' }
+    Write-Host "Installed Fashyy version $($metadata.FileVersion) SHA256 $hash"
     Test-Startup $installed
+    Compress-Archive -LiteralPath $installed -DestinationPath $zip
+    Expand-Archive -LiteralPath $zip -DestinationPath $portable
+    Test-Startup (Join-Path $portable 'Fashyy.exe')
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Fashyy Desktop\Fashyy.lnk'
     if (!(Test-Path $shortcut)) { throw 'Start Menu shortcut missing' }
     $shell = New-Object -ComObject WScript.Shell
@@ -56,7 +63,7 @@ try {
     Write-Host 'Installed Tauri executable matches portable build and Start Menu shortcut.'
 } finally {
     $process = Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait -PassThru
-    if ($process.ExitCode -ne 0 -or (Test-Path $installed)) { throw 'Uninstall failed' }
+    if ($process.ExitCode -ne 0 -or (Test-Path $installed) -or (Test-Path $shortcut)) { throw 'Uninstall failed' }
 }
 foreach ($folder in @($legacy, $preview, $production)) {
     if ((Get-Content (Join-Path $folder 'preserve.txt')) -ne 'keep') { throw 'Data changed' }

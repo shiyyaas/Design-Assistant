@@ -1,10 +1,25 @@
-# Fashyy for Windows · Tauri preview
+# Fashyy for Windows
 
-This candidate runs alongside WinUI. It uses Tauri 2, React, TypeScript, Vite, Tailwind, Motion, Lucide and a lazy Three.js renderer. The app identity is `com.fashyy.desktop.preview`. The production WinUI and Android workflows remain the release path.
+The official Windows client uses Tauri 2, Rust, React, TypeScript, Vite, Tailwind CSS, Motion, Lucide and lazy Three.js. The [release workflow](../../.github/workflows/release.yml) builds the x64 application remotely. Dispatch it on main with `publish=false` to test without publishing. The same tag version feeds Android and the Windows bundle. The review workflow has its own installer and demo.
+
+## Installation and data
+
+Use the per-user `Fashyy-Setup-x64.exe` or extract `Fashyy-Windows-x64.zip` and run `Fashyy.exe`. Verify SHA-256 hashes first. The installer can download WebView2 when missing. Portable use requires an installed WebView2 runtime. The executable embeds the UI, fonts and model assets. Both distributions share one production profile. Windows builds are unsigned.
+
+| Application | Identity | Storage |
+|---|---|---|
+| Fashyy | `com.fashyy.windows` | Production profile and credential scope |
+| Tauri review | `com.fashyy.desktop.preview` | Existing preview profile with isolated Demo collection |
+| Development | `com.fashyy.desktop.dev` | Development WebView2 profile |
+| Legacy WinUI | Inno Setup | `%LOCALAPPDATA%/Fashyy` and legacy credential resource |
+
+Production starts with a fresh collection. Reconnect to a Hosted server with its URL and token to retrieve server-side garments and looks. Local names, manual photos, clip history and unseen flags stay with their original application. There is no automatic transfer. Keep the old profiles and use the original app to access them. A future import must preserve timestamps, verify media hashes and resolve missing items before committing a copy.
+
+For rollback, close Tauri and reopen the existing WinUI installation or use the [historical v0.1.5 Windows package](https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.5). The production installer uses a separate directory and Start Menu folder. Leave the optional data-removal checkbox clear when uninstalling. Never substitute the preview database for production storage.
 
 ## Review installation
 
-Download the [Fashyy-Tauri-Preview-Setup-x64 artifact](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056880127). Extract it, compare the executable SHA-256 with the included checksum and run the per-user NSIS installer. Windows x64 needs WebView2. The installer uses the Microsoft download bootstrapper if the runtime is missing. The preview is unsigned.
+Download the latest **Fashyy-Tauri-Preview-Setup-x64** artifact from the [review workflow](https://github.com/shiyyaas/Design-Assistant/actions/workflows/tauri-windows.yml).
 
 Select **Open demo** on the first screen. The **Demo · Inspector** button in the title bar opens every listed frame and each state board. Use Settings to switch themes, change modes or reset the sample collection. The preview workflow sets `VITE_REVIEW=true`. Normal builds omit the demo entry and inspector. No account or connectivity is required to use the demo after installation.
 
@@ -59,12 +74,10 @@ All references are Windows frames. The inspector uses the route names below. The
 
 [Browser evidence](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138) for `e6bcce3` includes 31 frame captures and six dark wardrobe captures. The nine Playwright tests exercised all inspector entries, filters, editing, isolated storage, repair, theme changes, connection validation, playback, fake-camera cleanup, four GLBs, keyboard anchors, cancellation and reset. They do not establish live server compatibility, actual webcam access, physical DPI behavior or GPU performance.
 
-The [Windows run](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138) passed type checking, the Vite build, one Rust test, the x64 Tauri build and NSIS packaging. The packaged executable stayed running for eight seconds. The installer itself still needs a manual installation test. The [browser artifact](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056970087) includes screenshots and the Playwright report.
+The historical [preview run](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138) passed type checking, the Vite build, one Rust test, the x64 Tauri build and NSIS packaging. The packaged executable stayed running for eight seconds. This earlier run did not exercise installation. The [browser artifact](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056970087) includes screenshots and the Playwright report.
 
 The [dedicated workflow](../../.github/workflows/tauri-windows.yml) runs on changes to this app or its workflow and supports manual dispatch. It runs reproducible npm installation, type checking, a Vite build, Chromium-family browser tests and screenshots, Rust tests, NSIS packaging and a packaged process smoke check. The browser review artifact contains screenshots and the HTML test report. Builds run remotely.
 
 On Windows, verify installation, startup, window dragging, snapping, resize, maximize, restore, keyboard shortcuts and close. Check 720×520 through 1920×1080 at 100%, 125% and 150% scaling in both themes. Test import, saved-look repair, offline restart and demo reset. Deny camera permission, switch webcams and leave the preview while permission is pending. Check clip seeking, deletion and retention, and orbit, pan, zoom, fullscreen and fallback on the target GPU. Test Hosted with a disposable server and verify the token stays in Credential Manager.
 
 Remaining gates include real camera tracking, garment reconstruction, the managed Python worker, physical WebView2 and GPU checks, installer upgrade and uninstall, and data migration. Hosted replacement requires API support. The current client reads entire selected files into memory for upload. Job cancellation suppresses late UI results. The server has no cancellation endpoint.
-
-Keep WinUI installed for rollback. Close the preview and open WinUI to return to its original data. The preview reads no legacy files or credentials. Any future migration requires explicit approval and verified copies.

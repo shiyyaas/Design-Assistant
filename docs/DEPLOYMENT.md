@@ -157,24 +157,12 @@ secrets before tagging:
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
 
-See [`SIGNING.md`](SIGNING.md) for generation and local verification. The
-Windows job uses the project at
-`apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj`. `release.yml` publishes an
-unpackaged, self-contained `win-x64` build, runs `Fashyy.Desktop.exe
---smoke-test`, and zips the publish folder as `Fashyy-Windows-x64.zip`. Inno Setup packages the same entire folder into `Fashyy-Setup-x64.exe` with per-user installation, Start Menu shortcut, optional desktop shortcut and uninstaller. CI checks installed payload hashes, installed app smoke test and uninstall before uploading. The installer is currently unsigned; Windows may show a trust warning. End-user install, upgrade and visual verification are separate. Windows
-CI also runs the console smoke harness from
-`apps/desktop/Fashyy.Desktop.SmokeTest/` so configuration and `/healthz` checks
-work when the hosted runner cannot host the WinUI process.
+See [`SIGNING.md`](SIGNING.md) for generation and local verification. The Windows job uses [Tauri](../apps/desktop-tauri/README.md) with Node 24, Rust stable, locked npm and Cargo dependencies, frontend tests, Rust tests and an x64 production build. The per-user NSIS installer installs Fashyy with an F icon and a Start Menu shortcut. It can download the WebView2 runtime if missing. The portable ZIP contains the same `Fashyy.exe` with embedded assets and requires WebView2. Windows artifacts are unsigned.
 
-An unpackaged WinUI 3 build must ship `resources.pri` beside
-`Fashyy.Desktop.exe`; without it the app exits before showing a window. The
-Windows job therefore fails if `resources.pri` is absent from the publish
-folder, and it requires the `--smoke-test` run to print its configuration so a
-silent early exit cannot pass. See
-[`apps/desktop/README.md`](../apps/desktop/README.md#build-rule-resourcespri-is-mandatory).
+The runner checks the portable and installed executable hashes, launches both, verifies the shortcut and uninstalls while checking data preservation. The review workflow builds the separately identified demo. The [legacy WinUI source](../apps/desktop/README.md) remains available for rollback.
 
 A manual `workflow_dispatch` run without a tag builds a debug APK and the
-Windows zip and installer as workflow artifacts only. A tag run publishes both clients and
+Windows ZIP, installer and checksums as workflow artifacts only. Use `gh workflow run release.yml --ref main -f publish=false` for this build. A tag run publishes both clients and
 `SHA256SUMS.txt` in one release. After downloading a release, use
 [`RELEASE-CHECKLIST.md`](RELEASE-CHECKLIST.md) for the device and laptop checks.
 

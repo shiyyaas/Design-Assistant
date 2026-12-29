@@ -14,7 +14,7 @@ Fashyy is a BCA final-year project exploring garment organisation, live outfit p
 
 ## Project status
 
-The [Windows Tauri candidate](apps/desktop-tauri/README.md) has a separate, artifact-only [CI workflow](.github/workflows/tauri-windows.yml). The existing WinUI release remains available during review.
+The official Windows client is [Fashyy for Windows](apps/desktop-tauri/README.md), built with Tauri 2, Rust, React, TypeScript, Vite, Tailwind CSS, Motion and Three.js. Android uses Kotlin and Jetpack Compose. Both use the existing Python/FastAPI service for Hosted processing. The [release workflow](.github/workflows/release.yml) builds both clients remotely. The [review workflow](.github/workflows/tauri-windows.yml) includes the demo and screen inspector. [WinUI](apps/desktop/README.md) remains available for rollback.
 
 **Android and Windows are both required release artifacts.** Android was designed first, followed by Windows desktop adaptation. The [Stitch UI inventory](docs/blueprint/UI-INVENTORY.md) contains 30 Android and 31 Windows frames (61 total, including setup and state boards).
 

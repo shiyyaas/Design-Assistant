@@ -9,9 +9,11 @@ Research: [Local/hosted feasibility](../research/shared/LOCAL-HOSTED-MODES.md), 
 | Platform | Local mode | Hosted mode |
 |---|---|---|
 | Android (Kotlin/Compose) | Native Kotlin repository and processing layer, Room/SQLite and private app files. ONNX Runtime Mobile, MediaPipe and native image/video processing, subject to model/runtime gates. No embedded Python/FastAPI server, no local HTTP requirement. | Existing FastAPI service via configured HTTPS endpoint and optional private-server bearer token. |
-| Windows (WinUI 3/C#) | Bundled, app-managed Python/FastAPI worker using the existing backend algorithms, SQLite and per-user files. Private loopback only. The app starts and manages it automatically. Native Mirror and 3D remain client-side. | Same existing FastAPI contract via configured HTTPS endpoint and optional private-server bearer token. |
+| Windows (Tauri 2, Rust and React) | Bundled, app-managed Python/FastAPI worker using the existing backend algorithms, SQLite and per-user files. Private loopback only. The app starts and manages it automatically. Native Mirror and 3D remain client-side. | Same existing FastAPI contract via configured HTTPS endpoint and optional private-server bearer token. |
 
 Both modes expose the same domain/result contracts to the UI. Reuse working Python processing and hosted routes; no full C# rewrite in this scope. Native runtime/model selection and packaging details still require validation. Android is implemented first, then the Windows adaptation; both remain required release artifacts.
+
+The Windows client currently uses IndexedDB for manual Local records and private clips, with separate collections for each Hosted URL. Rust handles HTTPS and scoped credentials. The future worker remains Python/FastAPI. Review and development builds have independent identities and an isolated Demo dataset. Production offers only Local and Hosted. See [Windows storage and rollback](../../apps/desktop-tauri/README.md).
 
 ## Onboarding and UX
 

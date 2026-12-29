@@ -9,12 +9,12 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 
 # 5. Technical Architecture
 
-## 5.0 Technical Decisions Made (For Your Approval)
+## 5.0 Technical decisions
 
 | # | Area | Decision | Evidence / reason |
 |---|---|---|---|
 | T1 | Platform order | **Android first; Windows desktop adaptation. Both are required release artifacts.** | Mirror has independent hardware gates on Android phones and Windows webcam. Both clients build and publish from the same tag. |
-| T2 | Windows runtime | **WinUI 3 + C#/.NET 8**; evaluate native webcam capture/inference/rendering interop in Steps 7W–8W. | Microsoft recommends C# WinUI 3 unless C++ performance or no-GC requirements apply. No Windows camera runtime is selected or measured yet. |
+| T2 | Windows runtime | **Tauri 2, Rust, React, TypeScript, Vite, Tailwind CSS, Motion and Three.js** | Owner approved the Tauri frontend. WinUI remains the rollback implementation. |
 | T3 | Mirror scope | **Tops and fitted outerwear only.** | The warp cannot supply hidden arms or loose silhouettes. |
 | T4 | Mirror pipeline | **CameraX zero-copy → 500 px analysis → Pose Lite + Selfie Multiclass → six anchors → smoothing → TPS 20×28 → GLES 3 → one blend.** No second restoration pass. | `OCCLUSION.md` found the archived second pass painted the old shirt back; 500 px is the measured useful analysis width. |
 | T5 | Mirror gate | **Step 7 across available Android test cohorts; Step 7W on Windows.** Enable full/reduced Mirror only by independently measured device capability. | No phone FPS target has been validated; a failed device does not gate others. |
@@ -37,7 +37,7 @@ This document covers platforms, models, the mirror and runway pipelines, the bac
 ## 5.1 System context
 
 ```text
-Android (Kotlin / Compose)        Windows (WinUI 3 / C#)
+Android (Kotlin / Compose)        Windows (Tauri 2 / React / Rust)
   Mode-aware repositories           Mode-aware repositories
     ├─ Local: Room/private files       ├─ Local: managed Python/FastAPI
     │  Kotlin + ORT + MediaPipe        │  loopback + per-user SQLite/files
@@ -61,9 +61,9 @@ Android (Kotlin / Compose)        Windows (WinUI 3 / C#)
 | Render | OpenGL ES 3.0 | External OES texture + RGBA garment + R8UI mask |
 | Networking | Retrofit + OkHttp | HTTPS only; bearer token |
 | Android persistence | Room + private app files | Local canonical store; separate Hosted cache |
-| Windows | WinUI 3 + C#/.NET 8 | Windows 10 1809+; i5-4310U is the target |
-| Windows camera | Candidate MediaCapture/MediaFrameReader; local inference/rendering spike | Device gate before enablement |
-| Standalone 3D | GLB templates; Android native viewer / Windows viewer candidate | Select renderer after benchmarks; no physical simulation |
+| Windows | Tauri 2 + Rust + WebView2 | Windows 10 x64 with WebView2; i5-4310U is the target |
+| Windows camera | WebView2 getUserMedia with fixed overlay; local inference pending | Device gate before enablement |
+| Standalone 3D | GLB templates; Android native viewer / Three.js example viewer | Select renderer after benchmarks; no physical simulation |
 | Backend | Python 3.13 + FastAPI | Single uvicorn worker |
 | Database | SQLite | WAL mode; one writer |
 | Media | FFmpeg / ffprobe | Sampling and probe |
@@ -71,7 +71,7 @@ Android (Kotlin / Compose)        Windows (WinUI 3 / C#)
 
 **Android hardware reality.** Target broadly compatible Android devices. Vivo Y50 (Snapdragon 665 / Adreno 610) and Vivo Y30 (Helio P35 / PowerVR GE8320) are available test examples, not a fixed floor or primary target. Expand testing across available entry-level, midrange, higher-capability, diverse GPU and supported OS/ABI/page-size cohorts. Use measured runtime/model readiness, memory, throughput, quality and thermal capability for each feature; one device failure does not establish global support. See [Android local challenge protocol](../research/shared/ANDROID-LOCAL-CHALLENGES.md).
 
-**Windows hardware reality.** The i5-4310U is a 2-core/4-thread Haswell CPU with Intel HD Graphics 4400 and 12 GB RAM. Windows 11 is not officially supported on this CPU; assume Windows 10 64-bit. Windows Mirror is in the target scope but remains unimplemented and must pass its independent measurement gate. The 3D renderer and preparation pipeline also require separate benchmarks.
+**Windows hardware reality.** The i5-4310U is a 2-core/4-thread Haswell CPU with Intel HD Graphics 4400 and 12 GB RAM. Windows 11 is not officially supported on this CPU; assume Windows 10 64-bit. Windows Mirror has a fixed placement preview. Full tracking remains pending and must pass its independent measurement gate. The 3D renderer and preparation pipeline also require separate benchmarks.
 
 ## 5.3 Model registry
 
@@ -546,7 +546,7 @@ Windows webcam capture, pose/segmentation, TPS warping and rendering must stay l
 | Last runway result | Room | On delete/expiry |
 
 - The mirror starts offline if the selected garment and models are cached.
-- The table above describes cache behavior for Hosted. Local canonical files are not disposable caches: persist until explicit deletion or retention expiry. Use Room/private files on Android and per-user SQLite/files for the Windows worker.
+- The table above describes cache behavior for Hosted. Local canonical files are not disposable caches: persist until explicit deletion or retention expiry. Use Room/private files on Android and per-user SQLite/files for the future Windows worker. Tauri manual Local uses IndexedDB within the application WebView2 profile. Rust owns authenticated network access. The separate review and development identities have isolated storage and credential scopes.
 - Local inference runs offline when needed model packs are installed and the feature has passed validation; Hosted imports/analysis require connection.
 - No sync in v1; datasets are isolated by mode and endpoint as well as by device.
 
@@ -579,7 +579,7 @@ Windows webcam capture, pose/segmentation, TPS warping and rendering must stay l
 ## 5.11 Security and privacy
 
 - **Transport.** External Hosted URLs require HTTPS. Android Local has no HTTP service. Windows Local confines any cleartext exception to its authenticated, verified managed loopback worker; development loopback is separate. No public binding.
-- **Auth.** Bearer token from `FASHYY_API_TOKEN`. Stored in Android EncryptedSharedPreferences and Windows Credential Locker. Rotated per demo.
+- **Auth.** Bearer token from `FASHYY_API_TOKEN`. Stored in Android EncryptedSharedPreferences and Windows Credential Manager under the application identifier and normalized server URL. Rotated per demo.
 - **No camera upload.** The mirror never calls the API. Verify with a network trace in Step 8.
 - **Data minimisation.** Garment photos and runway clips only. No face templates, no contact data.
 - **Retention.** Runway clips delete after 7 days; users can delete immediately. Garments persist until deleted.
@@ -605,7 +605,7 @@ Windows webcam capture, pose/segmentation, TPS warping and rendering must stay l
 - `Fashyy-Windows-x64.zip`
 - `SHA256SUMS.txt`
 
-Both clients are mandatory. Build jobs upload workflow artifacts; one publish
+The separate `tauri-windows.yml` workflow publishes review artifacts with demo tools. Legacy `windows-ci.yml` covers WinUI maintenance. Both clients are mandatory. Build jobs upload workflow artifacts; one publish
 job creates the GitHub Release after both builds pass.
 
 ### Android signing
@@ -617,15 +617,10 @@ job creates the GitHub Release after both builds pass.
 
 ### Windows packaging
 
-- WinUI 3 + C#/.NET 8, unpackaged, self-contained `win-x64` build.
-- `dotnet publish -c Release -r win-x64 --self-contained true -p:Platform=x64`
-  with `WindowsPackageType=None` and `WindowsAppSDKSelfContained=true`.
-- Zip the publish folder as `Fashyy-Windows-x64.zip`; it contains
-  `Fashyy.Desktop.exe` and its dependencies.
-- The Inno Setup installer contains the same complete publish folder. Install per user without admin, provide Start Menu/optional desktop shortcuts, keep application data outside install directory; CI verifies installed-file hashes, smoke and uninstall. Authenticode signing and interactive upgrade validation remain pending.
-- Current release talks to the hosted API and does not bundle Python/model files. Accepted target adds a managed bundled Python/FastAPI worker and FFmpeg/dependencies, model readiness, secure loopback and clean-machine lifecycle tests (Step 6A).
-- Run a `--smoke-test` on `windows-latest` before publishing.
-- Test on the i5-4310U Windows 10 laptop.
+- Build the Windows x64 Rust application with the locked dependencies in `apps/desktop-tauri`. The tag version feeds the frontend and Tauri bundle. The production identity is `com.fashyy.windows`.
+- The NSIS installer uses per-user installation with WebView2 bootstrapper support. The ZIP contains the same `Fashyy.exe` with embedded frontend assets. Portable users need WebView2 installed.
+- Verify startup, installed payload hash, shortcuts, uninstall and preservation of data on a disposable Windows runner. Physical upgrade, camera, DPI and GPU validation remain separate.
+- Step 6A adds a managed bundled Python/FastAPI worker, FFmpeg and model readiness after validation.
 
 ### Permissions and hygiene
 
@@ -650,7 +645,7 @@ job creates the GitHub Release after both builds pass.
 | Device cannot sustain reduced mirror | Disable Mirror for that profile; retain other validated features |
 | Device misses full Mirror profile | Try validated reduced profile; independent capability decision, not a global release blocker |
 | MediaPipe segmentation is the bottleneck | Separate mask rate; reduce analysis size; fade when stale |
-| Windows runtime parity | WinUI 3 shell; local webcam spike, independent gate; disable unsupported feature |
+| Windows runtime parity | Tauri 2 shell; local webcam preview, independent gate; disable unsupported feature |
 | Delete orphans files | Tombstone + cleanup queue |
 | Runway events disagree with reviewers | Descriptive output; **Unseen**; validation study |
 | SQLite contention | Single worker; WAL; short transactions |
@@ -674,6 +669,7 @@ job creates the GitHub Release after both builds pass.
 | ADR-009 | One GitHub Actions release workflow publishes both clients | Accepted |
 | ADR-010 | Minimal Looks, not a planner | Accepted |
 | ADR-011 | [Dual operating modes](OPERATING-MODES.md): Android native Local, Windows bundled managed Python/FastAPI Local, existing shared Hosted contract | Accepted; implementation and validation pending; supersedes hosted-only data topology |
+| ADR-012 | [Windows Tauri promotion](../../apps/desktop-tauri/README.md) | Accepted. Separate production, preview and development identities. Legacy WinUI stays available. |
 
 ---
 
@@ -707,10 +703,8 @@ docker compose up --build
 ./gradlew :app:assembleDebug
 ./gradlew :app:assembleRelease
 
-# Windows (after Step 2)
-dotnet publish apps/desktop/Fashyy.Desktop/Fashyy.Desktop.csproj \
-  -c Release -r win-x64 --self-contained true \
-  -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+# Windows
+# GitHub Actions only. Dispatch release.yml on main with publish=false.
 ```
 
 # Appendix C — Glossary

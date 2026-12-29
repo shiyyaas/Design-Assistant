@@ -9,7 +9,7 @@ Record the result against the step in [`blueprint/PROGRESS.md`](blueprint/PROGRE
 | --- | --- |
 | `Fashyy-<version>.apk` | Signed release APK, version matches the tag |
 | `Fashyy-Setup-x64.exe` | Per-user Windows installer; currently unsigned |
-| `Fashyy-Windows-x64.zip` | Self-contained `win-x64` Windows companion |
+| `Fashyy-Windows-x64.zip` | Windows x64 Tauri executable with embedded assets, requires WebView2 |
 | `SHA256SUMS.txt` | Hashes for all three downloadable binaries |
 
 Verify the download before installing:
@@ -37,24 +37,16 @@ sha256sum -c SHA256SUMS.txt
 
 ## Windows
 
-- [ ] Install `Fashyy-Setup-x64.exe`, launch via Start Menu, verify optional desktop shortcut and normal-user permissions.
-- [ ] Upgrade an earlier installer build and confirm personal wardrobe/settings remain intact; uninstall and verify app binaries/shortcuts removed while user data remains.
-- [ ] Also verify the portable ZIP independently. Unzip `Fashyy-Windows-x64.zip` and run `Fashyy.Desktop.exe`.
-- [ ] Set the service URL and bearer token, then connect.
-- [ ] Wardrobe: add, filter, edit category and anchors, and delete a garment.
-- [ ] Runway: upload a clip. The result dialog shows a player and a timeline.
-- [ ] Click a timeline button. `MediaPlayerElement` seeks to that timestamp and
-      plays.
-- [ ] Delete the analysis from the result dialog.
-- [ ] Close the app and confirm the temporary clip in `%TEMP%` is removed.
+- [ ] Verify the installer and ZIP against the checksum file. Install as a standard user and launch via the Fashyy Desktop Start Menu folder. Check icon, version and WebView2 prerequisites.
+- [ ] Verify the ZIP separately by launching `Fashyy.exe`. Check that personal data survives uninstall and that legacy WinUI and preview data remain intact.
+- [ ] Test Local manual imports, editing, photo replacement, six anchors and deletion. Test Hosted HTTPS authentication and missing-look repair.
+- [ ] Upload a clip, seek, replay, mark unseen, reopen and delete it. Check seven-day expiry and abstention messages.
+- [ ] Check permission denial, webcam switching, calibration, fixed overlay and camera release. Verify 3D example rotation, zoom and photo fallback.
+- [ ] Verify window resizing, DPI, snapping, keyboard navigation, themes, upgrade and rollback on the target laptop. See [Windows instructions](../apps/desktop-tauri/README.md).
 
 ## Known limitations
 
-- The live mirror is not part of this release; Steps 7 and 8 remain gated on
-  device measurement.
-- Runway replay and **Mark unseen** controls are not built yet.
-- The Android and Windows runway result screens show the summary and event
-  list, not a custom-drawn playhead.
+- Automated Local analysis, real tracking and garment reconstruction are pending.
 - The backend uses one shared bearer token and one SQLite process.
 
 ## Report
