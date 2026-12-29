@@ -152,7 +152,7 @@ jobs:
   windows:
     needs: version
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: apps/desktop-tauri

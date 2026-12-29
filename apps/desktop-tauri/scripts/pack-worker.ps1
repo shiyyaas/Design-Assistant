@@ -32,10 +32,10 @@ foreach ($extra in @("Lib/test", "Lib/idlelib", "Lib/tkinter", "Lib/turtledemo",
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 
 $site = Join-Path $outPath "Lib/site-packages"
-# mediapipe and rembg declare training and plotting stacks the worker never
-# imports: JAX, matplotlib, sympy, sounddevice and sentencepiece.
-foreach ($extra in @("jax", "jaxlib", "matplotlib", "mpl_toolkits", "sympy", "sounddevice",
-        "_sounddevice_data", "sentencepiece", "pip", "setuptools", "pkg_resources", "wheel")) {
+# mediapipe and rembg declare training stacks the worker never imports. Keep
+# matplotlib: mediapipe imports it while running pose tasks.
+foreach ($extra in @("jax", "jaxlib", "sympy", "sounddevice", "_sounddevice_data",
+        "sentencepiece", "pip", "setuptools", "pkg_resources", "wheel")) {
     Remove-Item -Recurse -Force (Join-Path $site $extra) -ErrorAction SilentlyContinue
 }
 Get-ChildItem $site -Directory | ForEach-Object {

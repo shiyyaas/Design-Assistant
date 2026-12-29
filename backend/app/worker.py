@@ -144,14 +144,11 @@ def self_test(clip: Path | None = None) -> int:
     if clip:
         from .runway.analyze import analyze
 
-        try:
-            payload = analyze(clip, None)
-            report["clip"] = {
-                "events": len(payload.get("events") or []),
-                "message": payload.get("message"),
-            }
-        except Exception as error:  # the pack must report, not crash, on a bad clip
-            report["clip"] = {"error": str(error)}
+        payload = analyze(clip, None)
+        report["clip"] = {
+            "events": len(payload.get("events") or []),
+            "message": payload.get("message"),
+        }
     print(json.dumps(report), flush=True)
     return 0
 
