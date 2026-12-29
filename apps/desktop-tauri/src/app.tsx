@@ -4,7 +4,7 @@ import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Shell } from './shell'
 import { Button, Dialog, Empty, Splash } from './ui'
-import { frames, boards, reviewBuild, preference, type Route } from './frames'
+import { frames, boards, preference, type Route } from './frames'
 import { type Collection, type Garment, type Look, type Run, type Mode } from './domain'
 import { Library } from './repository'
 import { Wardrobe } from './wardrobe'
@@ -135,11 +135,40 @@ function useApp() {
       },
     )
   }
+  const previousKey = preference('demo-previous')
+  function enterDemo() {
+    const current = localStorage.getItem(preference('mode'))
+    if (!current) localStorage.removeItem(previousKey)
+    else if ((JSON.parse(current) as { mode: Mode }).mode !== 'Demo') localStorage.setItem(previousKey, current)
+    activate('Demo')
+  }
+  function leaveDemo() {
+    setPreview(false)
+    setLibrary(undefined)
+    setData({ garments: [], looks: [], runs: [] })
+    setFile(undefined)
+    setItem(undefined)
+    setLook(undefined)
+    setRun(undefined)
+    setQuery('')
+    setCategory('All')
+    setStatus('')
+    setError('')
+    setSim('')
+    localStorage.removeItem(preference('mode'))
+    move(['choose'])
+  }
+  function exitDemo() {
+    const saved = localStorage.getItem(previousKey)
+    const restored = saved ? (JSON.parse(saved) as { mode: Mode; url?: string }) : undefined
+    if (restored && restored.mode !== 'Demo') activate(restored.mode, restored.url ?? '')
+    else leaveDemo()
+  }
   useEffect(() => {
     const prev = localStorage.getItem(preference('mode'))
     if (prev) {
       const { mode, url } = JSON.parse(prev)
-      if (mode !== 'Demo' || reviewBuild) activate(mode, url)
+      activate(mode, url)
     }
   }, [])
   function save(next: Collection, after: () => void) {
@@ -292,6 +321,8 @@ function useApp() {
     task,
     save,
     activate,
+    enterDemo,
+    exitDemo,
     reset,
     confirm,
     inspect,

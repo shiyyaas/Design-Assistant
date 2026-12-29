@@ -168,6 +168,17 @@ header .btn {
   height: 26px;
   padding: 0 10px;
 }
+.demo-badge {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .drag {
   flex: 1;
   align-self: stretch;

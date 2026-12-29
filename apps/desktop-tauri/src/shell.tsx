@@ -13,7 +13,7 @@ import {
   X,
   PanelsTopLeft,
 } from 'lucide-react'
-import { title, type Route, reviewBuild } from './frames'
+import { title, type Route } from './frames'
 import { Button } from './ui'
 
 export function Shell({
@@ -80,7 +80,12 @@ export function Shell({
         )}
         <small data-tauri-drag-region>{title(route)}</small>
         <div className="drag" data-tauri-drag-region />
-        {mode === 'Demo' && reviewBuild && (
+        {mode === 'Demo' && (
+          <span className="demo-badge" role="status">
+            Demo Mode
+          </span>
+        )}
+        {mode === 'Demo' && (
           <Button onClick={inspect}>
             <PanelsTopLeft />
             Demo · Inspector

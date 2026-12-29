@@ -138,7 +138,7 @@ function Choose({ app }: { app: App }) {
         <Button primary onClick={() => app.go(local ? 'local' : 'hosted')}>
           Continue with {local ? 'Local' : 'Hosted'}
         </Button>
-        {reviewBuild && <Button onClick={() => app.activate('Demo')}>Open demo</Button>}
+        {!app.demo && <Button onClick={app.enterDemo}>Open Demo Mode</Button>}
       </div>
       <small>Collections stay separate when switching modes.</small>
     </div>
@@ -189,7 +189,6 @@ function Settings({ app }: { app: App }) {
           <Button active={manage} onClick={() => app.go('mode')}>
             Operating mode
           </Button>
-          {app.demo && <Button onClick={app.inspector}>Screen inspector</Button>}
         </nav>
         <div className="stack">
           <Panel title="Active mode">
@@ -203,9 +202,31 @@ function Settings({ app }: { app: App }) {
             </p>
             <div className="row">
               <Button onClick={() => app.go('choose')}>Switch mode</Button>
-              {app.demo && <Button onClick={app.reset}>Reset demo</Button>}
             </div>
           </Panel>
+          {app.demo ? (
+            <Panel title="Demo Mode">
+              <p>
+                Sample garments, looks, models and clips are active. Demo data is stored separately and never
+                changes your Local or Hosted collections.
+              </p>
+              <div className="row">
+                <Button onClick={app.inspector}>Screen inspector</Button>
+                <Button onClick={app.reset}>Reset Demo Data</Button>
+                <Button primary onClick={app.exitDemo}>
+                  Exit Demo Mode
+                </Button>
+              </div>
+            </Panel>
+          ) : (
+            <Panel title="Demo Mode">
+              <p>
+                Explore the sample wardrobe, saved looks, 3D models and runway review without a server or an
+                account. Demo data is isolated from your own collection.
+              </p>
+              <Button onClick={app.enterDemo}>Open Demo Mode</Button>
+            </Panel>
+          )}
           {manage ? (
             <>
               <Panel title="Local mode">

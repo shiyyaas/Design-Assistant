@@ -12,7 +12,7 @@ import {
   type Run,
 } from './domain'
 import { samples } from './demo'
-import {profile, reviewBuild} from './frames'
+import {profile} from './frames'
 
 type ServerGarment = {
   id: string
@@ -33,9 +33,9 @@ export function address(value: string) {
   return url.href
 }
 
-async function storage(key: string, value?: Storage): Promise<Storage | undefined> {
+async function storage(database: string, key: string, value?: Storage): Promise<Storage | undefined> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open('fashyy-' + profile, 1)
+    const req = indexedDB.open(database, 1)
     req.onupgradeneeded = () => req.result.createObjectStore('collections')
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
@@ -60,12 +60,13 @@ export class Library implements Repository {
   private urls = new Set<string>()
   private names = new Map<string, string>()
   private key: string
+  private database: string
   constructor(
     readonly mode: Mode,
     readonly url = '',
   ) {
-    if (mode === 'Demo' && !reviewBuild) throw Error('Demo is available in review builds only.')
     this.key = mode + ':' + url
+    this.database = mode === 'Demo' ? 'fashyy-demo' : 'fashyy-' + profile
   }
   private blob(file: Blob) {
     const url = URL.createObjectURL(file)
@@ -95,7 +96,7 @@ export class Library implements Repository {
   }
   async load(): Promise<Collection> {
     this.dispose()
-    const saved = await storage(this.key)
+    const saved = await storage(this.database, this.key)
     const data = saved?.collection ?? (this.mode === 'Demo' ? samples() : empty())
     this.files = saved?.files ?? {}
     this.names = new Map(data.garments.map((g) => [g.id, g.name]))
@@ -129,7 +130,7 @@ export class Library implements Repository {
       })),
       runs: data.runs.map((r) => ({ ...r, video: r.video.startsWith('blob:') ? '' : r.video })),
     }
-    await storage(this.key, { collection, files })
+    await storage(this.database, this.key, { collection, files })
     this.files = files
   }
   async reset() {

@@ -21,7 +21,7 @@ For rollback, close Tauri and reopen the existing WinUI installation or use the 
 
 Download the latest **Fashyy-Tauri-Preview-Setup-x64** artifact from the [review workflow](https://github.com/shiyyaas/Design-Assistant/actions/workflows/tauri-windows.yml).
 
-Select **Open demo** on the first screen. The **Demo · Inspector** button in the title bar opens every listed frame and each state board. Use Settings to switch themes, change modes or reset the sample collection. The preview workflow sets `VITE_REVIEW=true`. Normal builds omit the demo entry and inspector. No account or connectivity is required to use the demo after installation.
+Select **Open Demo Mode** on the first screen or in Settings. A **Demo Mode** label stays in the title bar while it is active, and **Demo · Inspector** opens every listed frame and each state board. Settings holds **Reset Demo Data** and **Exit Demo Mode**; exiting restores the operating mode and server address you were using. Demo records use their own IndexedDB database, so the sample collection never mixes with Local or Hosted data and never contacts a server. The preview workflow sets `VITE_REVIEW=true` for the separate preview identity; the production build includes the same demo. No account or connectivity is required to use the demo after installation.
 
 ## Architecture
 

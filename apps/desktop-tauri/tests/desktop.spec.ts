@@ -5,7 +5,7 @@ const button = (p: Page, name: string | RegExp) =>
 async function demo(p: Page) {
   await p.goto('/')
   await p.locator('.splash').waitFor({ state: 'detached' })
-  await button(p, 'Open demo').click()
+  await button(p, 'Open Demo Mode').click()
   await expect(p.locator('.tile').getByText('Ivory Shirt')).toBeVisible()
 }
 async function inspect(p: Page, name: string) {
@@ -167,7 +167,7 @@ test('anchor controls, cancellation, demo reset and keyboard navigation', async 
   await button(p, 'Cancel').click()
   await expect(p.getByRole('heading', { name: 'Wardrobe' })).toBeVisible()
   await p.keyboard.press('Control+4')
-  await button(p, 'Reset demo').click()
+  await button(p, 'Reset Demo Data').click()
   await p.getByRole('dialog').getByRole('button', { name: 'Reset demo' }).click()
   await expect(p.locator('.tile')).toHaveCount(9)
   await expect(p.locator('.tile').getByText('Outerwear · Needs anchors')).toBeVisible()
@@ -186,28 +186,83 @@ test('each bundled model renders with a local GLB', async ({ page: p }) => {
   }
 })
 
-test('@production ignores old preview state and keeps the manual wardrobe isolated', async ({ page: p }) => {
-  await p.addInitScript(() => {
-    localStorage.setItem('mode', JSON.stringify({ mode: 'Demo' }))
-    localStorage.setItem('theme', 'dark')
-  })
+test('@production Demo Mode opens from Settings and reaches all 31 screens', async ({ page: p }) => {
   await p.goto('/')
   await p.locator('.splash').waitFor({ state: 'detached' })
-  await expect(button(p, 'Open demo')).toHaveCount(0)
   await button(p, 'Continue with Local').click()
   await button(p, 'Continue to wardrobe').click()
   await expect(p.getByText('Your wardrobe is empty')).toBeVisible()
-  await expect(button(p, /Inspector/)).toHaveCount(0)
+  await expect(p.locator('.demo-badge')).toHaveCount(0)
+  await button(p, 'Settings').click()
+  await button(p, 'Open Demo Mode').click()
+  await expect(p.locator('.demo-badge')).toHaveText('Demo Mode')
+  await expect(p.locator('.tile')).toHaveCount(9)
+  expect(new Set(frames.map((f) => f[2])).size).toBe(31)
+  for (const [route, name] of frames) {
+    await inspect(p, name)
+    const processing = ['processing', 'analysis', 'download', 'preparing'].includes(route)
+    await expect(p.locator(processing ? 'main h2' : 'main h1').first()).toBeVisible()
+    if (route === 'runway') await expect(p.locator('.session')).toHaveCount(3)
+  }
+  for (const route of Object.keys(boards) as (keyof typeof boards)[]) {
+    const name = frames.find((f) => f[0] === route)![1]
+    for (const state of boards[route]) {
+      await inspect(p, name)
+      await button(p, state).click()
+      await expect(p.getByText('Demo · ' + state, { exact: false })).toBeVisible()
+      if (await p.getByRole('dialog').count()) await button(p, 'Close dialog').click()
+    }
+  }
+})
+
+test('@production Demo Mode is isolated, resettable and restores the previous mode', async ({ page: p }) => {
+  await p.goto('/')
+  await p.locator('.splash').waitFor({ state: 'detached' })
+  await button(p, 'Continue with Local').click()
+  await button(p, 'Continue to wardrobe').click()
   await button(p, 'Add garment').click()
   await p.locator('input[type=file]').setInputFiles('public/garments/ivory.webp')
   await button(p, 'Continue').click()
   await button(p, 'Tops').click()
   await button(p, 'Save to wardrobe').click()
   await expect(p.getByText('Garment saved')).toBeVisible()
-  await p.reload()
+  await button(p, 'Wardrobe').click()
+  await expect(p.locator('.tile')).toHaveCount(1)
+
+  const external: string[] = []
+  p.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.protocol.startsWith('http') && !['127.0.0.1', 'localhost'].includes(url.hostname))
+      external.push(request.url())
+  })
+
+  await button(p, 'Settings').click()
+  await button(p, 'Open Demo Mode').click()
+  await expect(p.locator('.tile')).toHaveCount(9)
+
+  await button(p, 'Add garment').click()
+  await button(p, 'Use sample photo').click()
+  await button(p, 'Continue').click()
+  await p.getByLabel('Garment name').fill('Demo only jacket')
+  await button(p, 'Outerwear').click()
+  await button(p, 'Save to wardrobe').click()
+  await expect(p.getByText('Garment saved')).toBeVisible()
+  await button(p, 'Wardrobe').click()
+  await expect(p.locator('.tile')).toHaveCount(10)
+
+  await button(p, 'Settings').click()
+  await button(p, 'Reset Demo Data').click()
+  await p.getByRole('dialog').getByRole('button', { name: 'Reset demo' }).click()
+  await expect(p.locator('.tile')).toHaveCount(9)
+
+  await button(p, 'Settings').click()
+  await button(p, 'Exit Demo Mode').click()
+  await expect(p.locator('.demo-badge')).toHaveCount(0)
+  await expect(button(p, /Inspector/)).toHaveCount(0)
   await expect(p.locator('.tile')).toHaveCount(1)
   await expect(p.locator('.tile').getByText('ivory')).toBeVisible()
-  await button(p, 'Settings').click()
-  await expect(p.getByText('Fashyy ' + process.env.VITE_APP_VERSION)).toBeVisible()
-  await expect(button(p, 'Reset demo')).toHaveCount(0)
+  await p.reload()
+  await expect(p.locator('.tile')).toHaveCount(1)
+  await expect(p.locator('.demo-badge')).toHaveCount(0)
+  expect(external).toEqual([])
 })
