@@ -31,6 +31,12 @@ tested, and linked here.
 
 The owner approved [Tauri 2](../../apps/desktop-tauri/README.md) as the official Windows client on 29 December 2026. The release workflow now builds Tauri alongside the existing Android job. WinUI is retained for rollback. Production, development and review have separate application identities and storage. The migration leaves legacy data in place. The physical laptop, live Hosted and hardware gates remain open.
 
+[Non-publishing release run 52470626698](https://github.com/shiyyaas/Design-Assistant/actions/runs/52470626698) passed for `ac5e3a7` with version `0.0.0-dev.16`. The Android job uploaded the debug APK. The Windows job passed type checking, one production browser test, nine review tests covering the 31 frames and one Rust test. The runner installed the NSIS package, opened both Windows builds, verified the Start Menu shortcut, matched the executable hashes and uninstalled with the legacy, preview and production marker files intact. The checksum job verified all three binaries. The publish job was skipped.
+
+[Installer and portable ZIP](https://github.com/shiyyaas/Design-Assistant/actions/runs/52470626698/artifacts/18124310476) · [Checksums](https://github.com/shiyyaas/Design-Assistant/actions/runs/52470626698/artifacts/18124096204) · [Debug APK](https://github.com/shiyyaas/Design-Assistant/actions/runs/52470626698/artifacts/18123123402)
+
+The run verifies packaging on a disposable runner. The signed Android tag path, physical Windows upgrade, real webcam, GPU, DPI and live Hosted checks remain separate.
+
 ## Historical preview evidence
 
 [Preview CI run 52308864138](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138) passed for `e6bcce3`. Nine browser tests covered all 31 frames and the state inspector. The Windows job passed one Rust test, built the x64 NSIS installer and kept the packaged executable running for eight seconds. [Installer and checksum](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056880127) · [Browser screenshots and report](https://github.com/shiyyaas/Design-Assistant/actions/runs/52308864138/artifacts/18056970087). Physical installation, webcam, GPU, DPI and Hosted integration remain pending.
