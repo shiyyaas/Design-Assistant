@@ -52,6 +52,12 @@ jobs:
             --fixtures backend/fixtures/garment.png demo-assets/thanveer1.jpg \
             --models /tmp/worker-data/models \
             --json models.json | tee models.md
+      - name: Compare FFmpeg with the OpenCV decoder
+        shell: bash
+        run: |
+          set -o pipefail
+          python experiments/size/media_probe.py \
+            --clip apps/desktop-tauri/public/fixtures/walk.mp4 --json media.json | tee media.md
       - name: Time the worker
         shell: bash
         run: |
@@ -72,6 +78,8 @@ jobs:
             site-packages.md
             models.json
             models.md
+            media.json
+            media.md
             worker.json
             worker.md
 

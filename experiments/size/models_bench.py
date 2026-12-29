@@ -137,7 +137,8 @@ def main() -> int:
             entry["error"] = f"{type(error).__name__}: {error}"
         report["models"][candidate] = entry
 
-    source = args.models / "u2net.onnx"
+    matches = list(args.models.rglob("u2net.onnx"))
+    source = matches[0] if matches else args.models / "u2net.onnx"
     if source.exists():
         target = args.models / "u2net_int8.onnx"
         entry = {"path": str(target), "bytes": 0, "fixtures": {}}
