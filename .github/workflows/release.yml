@@ -192,7 +192,7 @@ jobs:
           VITE_REVIEW: "true"
         run: |
           npm run build
-          npm.cmd test -- --grep-invert "@production|@local"
+          npm.cmd test -- --grep-invert '@production|@local'
       - name: Restore production frontend and test Rust
         run: |
           npm run build
