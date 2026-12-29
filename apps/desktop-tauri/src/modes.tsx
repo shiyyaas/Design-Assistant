@@ -261,7 +261,7 @@ function Settings({ app }: { app: App }) {
                 </div>
               </Panel>
               <Panel title="About & licenses">
-                <small>Fashyy · Tauri preview 0.1.0</small>
+                <small>Fashyy {import.meta.env.VITE_APP_VERSION || '0.1.0'}{reviewBuild && ' · Review'}</small>
                 <div className="row">
                   {['inter', 'jetbrains'].map((name) => (
                     <Button

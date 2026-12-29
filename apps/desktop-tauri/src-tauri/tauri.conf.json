@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Fashyy Tauri Preview",
-  "identifier": "com.fashyy.desktop.preview",
+  "productName": "Fashyy",
+  "identifier": "com.fashyy.windows",
   "version": "0.1.0",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -19,7 +19,8 @@
         "minHeight": 520,
         "decorations": false,
         "resizable": true,
-        "visible": false
+        "visible": false,
+        "dragDropEnabled": false
       }
     ],
     "security": {
@@ -44,8 +45,12 @@
       },
       "nsis": {
         "installMode": "currentUser",
-        "installerIcon": "icons/icon.ico"
+        "installerIcon": "icons/icon.ico",
+        "startMenuFolder": "Fashyy Desktop",
+        "installerHooks": "installer.nsh"
       }
-    }
-  }
+    },
+    "publisher": "Fashyy"
+  },
+  "mainBinaryName": "Fashyy"
 }

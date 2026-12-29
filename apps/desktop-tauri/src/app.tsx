@@ -4,7 +4,7 @@ import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Shell } from './shell'
 import { Button, Dialog, Empty, Splash } from './ui'
-import { frames, boards, reviewBuild, type Route } from './frames'
+import { frames, boards, reviewBuild, preference, type Route } from './frames'
 import { type Collection, type Garment, type Look, type Run, type Mode } from './domain'
 import { Library } from './repository'
 import { Wardrobe } from './wardrobe'
@@ -27,7 +27,7 @@ function useApp() {
   const [category, setCategory] = useState('All')
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light')
+  const [theme, setTheme] = useState(localStorage.getItem(preference('theme')) || 'light')
   const [dialog, setDialog] = useState<ReactNode>()
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
@@ -42,7 +42,7 @@ function useApp() {
   const demo = library?.mode === 'Demo'
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem('theme', theme)
+    localStorage.setItem(preference('theme'), theme)
   }, [theme])
   useEffect(() => () => library?.dispose(), [library])
   function cancel() {
@@ -123,13 +123,13 @@ function useApp() {
         setItem(undefined)
         setLook(undefined)
         setRun(undefined)
-        localStorage.setItem('mode', JSON.stringify({ mode, url }))
+        localStorage.setItem(preference('mode'), JSON.stringify({ mode, url }))
         move(['wardrobe'])
       },
     )
   }
   useEffect(() => {
-    const prev = localStorage.getItem('mode')
+    const prev = localStorage.getItem(preference('mode'))
     if (prev) {
       const { mode, url } = JSON.parse(prev)
       if (mode !== 'Demo' || reviewBuild) activate(mode, url)

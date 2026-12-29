@@ -77,4 +77,6 @@ export const boards = {
     'Reduced performance',
   ],
 } as const
-export const reviewBuild = import.meta.env?.VITE_REVIEW === 'true'
+export const reviewBuild = import.meta.env?.DEV || import.meta.env?.VITE_REVIEW === 'true'
+export const profile = import.meta.env?.DEV ? 'development' : reviewBuild ? 'preview' : 'production'
+export const preference = (key: string) => profile === 'preview' ? key : profile + ':' + key

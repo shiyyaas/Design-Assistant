@@ -1,0 +1,29 @@
+{
+  "productName": "Fashyy Tauri Preview",
+  "identifier": "com.fashyy.desktop.preview",
+  "mainBinaryName": "fashyy-preview",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Fashyy \u00b7 Review",
+        "width": 1366,
+        "height": 850,
+        "minWidth": 720,
+        "minHeight": 520,
+        "decorations": false,
+        "resizable": true,
+        "visible": false,
+        "dragDropEnabled": false
+      }
+    ]
+  },
+  "bundle": {
+    "windows": {
+      "nsis": {
+        "startMenuFolder": "Fashyy Review",
+        "installerHooks": null
+      }
+    }
+  }
+}

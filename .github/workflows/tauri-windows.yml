@@ -32,7 +32,7 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: npx playwright install --with-deps chrome
-      - run: npm test
+      - run: npm test -- --grep-invert @production
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -58,7 +58,7 @@ jobs:
       - run: npm run check
       - run: npm run build
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
-      - run: npm run tauri -- build --bundles nsis --target x86_64-pc-windows-msvc -- --locked
+      - run: npm run tauri -- build --config src-tauri/tauri.review.conf.json --bundles nsis --target x86_64-pc-windows-msvc -- --locked
       - name: Check x64 installer and run packaged startup smoke test
         shell: pwsh
         run: |

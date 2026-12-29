@@ -12,6 +12,7 @@ import {
   type Run,
 } from './domain'
 import { samples, sampleRun } from './demo'
+import {profile, reviewBuild} from './frames'
 
 type ServerGarment = {
   id: string
@@ -34,7 +35,7 @@ export function address(value: string) {
 
 async function storage(key: string, value?: Storage): Promise<Storage | undefined> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open('fashyy-preview', 1)
+    const req = indexedDB.open('fashyy-' + profile, 1)
     req.onupgradeneeded = () => req.result.createObjectStore('collections')
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
@@ -63,6 +64,7 @@ export class Library implements Repository {
     readonly mode: Mode,
     readonly url = '',
   ) {
+    if (mode === 'Demo' && !reviewBuild) throw Error('Demo is available in review builds only.')
     this.key = mode + ':' + url
   }
   private blob(file: Blob) {

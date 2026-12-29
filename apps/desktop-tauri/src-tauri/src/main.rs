@@ -5,7 +5,7 @@ use std::sync::Mutex;
 use tauri::{ipc::{Request, InvokeBody, Response}, State};
 
 type Result<T> = std::result::Result<T, String>;
-const SERVICE: &str = "com.fashyy.desktop.preview";
+
 #[derive(Default)]
 struct Session(Mutex<Option<Server>>);
 #[derive(Clone)]
@@ -52,7 +52,7 @@ fn active(session: &Session) -> Result<Server> {
     session.0.lock().map_err(|_| "Session unavailable")?.clone().ok_or("Connect to a server first".into())
 }
 #[tauri::command]
-async fn connect(url: String, token: String, save: bool, session: State<'_, Session>) -> Result<String> {
+async fn connect(app: tauri::AppHandle, url: String, token: String, save: bool, session: State<'_, Session>) -> Result<String> {
     let target = server(&url, token)?;
     let health = target.json(Method::GET,"healthz",None).await?;
     if health["status"]!="ok" || health["db"]!="ok" { return Err("Server not ready".into()); }
@@ -63,7 +63,7 @@ async fn connect(url: String, token: String, save: bool, session: State<'_, Sess
     }
     let address = target.url.to_string();
     if save {
-        let entry = keyring::Entry::new(SERVICE,&address).map_err(|_| "Credential store unavailable")?;
+        let entry = keyring::Entry::new(&app.config().identifier,&address).map_err(|_| "Credential store unavailable")?;
         if target.token.is_empty() {
             match entry.delete_credential() {
                 Ok(()) | Err(keyring::Error::NoEntry) => (),
@@ -75,8 +75,8 @@ async fn connect(url: String, token: String, save: bool, session: State<'_, Sess
     Ok(address)
 }
 #[tauri::command]
-fn resume(url: String, session: State<'_, Session>) -> Result<()> {
-    let entry = keyring::Entry::new(SERVICE,&url).map_err(|_| "Credential store unavailable")?;
+fn resume(app: tauri::AppHandle, url: String, session: State<'_, Session>) -> Result<()> {
+    let entry = keyring::Entry::new(&app.config().identifier,&url).map_err(|_| "Credential store unavailable")?;
     let token = match entry.get_password() {
         Ok(value) => value,
         Err(keyring::Error::NoEntry) => String::new(),
@@ -108,6 +108,7 @@ async fn record(session: State<'_, Session>, action: String, key: String, payloa
             }
             return Ok(json!(rows));
         }
+        "run" => (Method::GET,format!("runway/{}",id(&key)?)),
         "edit" => (Method::PATCH,format!("garments/{}",id(&key)?)),
         "repair" => (Method::PATCH,format!("looks/{}",id(&key)?)),
         "delete" => (Method::DELETE,format!("garments/{}",id(&key)?)),

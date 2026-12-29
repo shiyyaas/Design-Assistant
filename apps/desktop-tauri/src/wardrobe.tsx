@@ -381,6 +381,7 @@ function Processing({ app }: { app: App }) {
   const [started, set] = useState(false)
   function submit() {
     if (!app.file) {
+      if (!app.demo) { app.move(['wardrobe', 'import']); return }
       app.setItem({ ...samples().garments[1], id: crypto.randomUUID() })
       app.move(['wardrobe', 'review'])
       return
