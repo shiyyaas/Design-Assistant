@@ -102,6 +102,31 @@ jobs:
           path: |
             apps/desktop-tauri/test-results/
             apps/desktop-tauri/playwright-report/
+  pack:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/desktop-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Build the Windows worker runtime and run its self test
+        shell: pwsh
+        run: ./scripts/pack-worker.ps1 -Python python
+      - name: Archive the worker runtime
+        shell: pwsh
+        run: Compress-Archive -Path worker-dist -DestinationPath Fashyy-Worker-win64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fashyy-worker-win64
+          path: apps/desktop-tauri/Fashyy-Worker-win64.zip
   windows:
     runs-on: windows-latest
     timeout-minutes: 45

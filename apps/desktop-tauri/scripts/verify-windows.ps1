@@ -53,7 +53,11 @@ try {
     if ($metadata.FileVersion -ne (Get-Item $exe).VersionInfo.FileVersion) { throw 'Version mismatch' }
     Write-Host "Installed Fashyy version $($metadata.FileVersion) SHA256 $hash"
     Test-Startup $installed
-    Compress-Archive -LiteralPath $installed -DestinationPath $zip
+    $worker = Join-Path $install 'worker\python.exe'
+    if (!(Test-Path $worker)) { throw 'Bundled worker runtime missing' }
+    & $worker -m app.worker --data-dir (Join-Path $env:RUNNER_TEMP 'worker-check') --print-models
+    if ($LASTEXITCODE -ne 0) { throw 'Bundled worker did not start' }
+    Compress-Archive -Path (Join-Path $install '*') -DestinationPath $zip
     Expand-Archive -LiteralPath $zip -DestinationPath $portable
     Test-Startup (Join-Path $portable 'Fashyy.exe')
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Fashyy Desktop\Fashyy.lnk'
