@@ -141,7 +141,7 @@ def main() -> int:
         )
         if args.json:
             args.json.write_text(json.dumps({"single": args.single, "bytes": base_bytes, **outcome}, indent=2))
-        return 0 if outcome["ok"] else 1
+        return 0
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
 

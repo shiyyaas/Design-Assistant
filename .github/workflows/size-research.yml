@@ -22,7 +22,7 @@ jobs:
       - name: Install FFmpeg and the backend requirements
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libgles2 libglx-mesa0
           pip install -r backend/requirements.txt
       - uses: actions/cache@v4
         with:
@@ -98,7 +98,7 @@ jobs:
       - name: Install FFmpeg and the backend into a directory
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libgles2 libglx-mesa0
           pip install --target /tmp/site -r backend/requirements.txt
       - name: Install the models once
         working-directory: backend
