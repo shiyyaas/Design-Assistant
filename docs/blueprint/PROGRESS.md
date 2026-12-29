@@ -41,6 +41,8 @@ Demo Mode is enabled in the production client. Settings and the first-run screen
 
 [Windows installer and portable ZIP](https://github.com/shiyyaas/Design-Assistant/actions/runs/52484315766/artifacts/18129082985) · [Checksums](https://github.com/shiyyaas/Design-Assistant/actions/runs/52484315766/artifacts/18130240742) · [Debug APK](https://github.com/shiyyaas/Design-Assistant/actions/runs/52484315766/artifacts/18129191380)
 
+Tag `v0.1.7` shipped Demo Mode on both clients. [Release run 52488526452](https://github.com/shiyyaas/Design-Assistant/actions/runs/52488526452) built the signed Android release APK, the Windows installer and portable ZIP, verified the checksums and published [Fashyy v0.1.7](https://github.com/shiyyaas/Design-Assistant/releases/tag/v0.1.7). Android unit tests cover the demo catalogue, the seeded preference keys, the sample analysis, storage separation and mode restore. Windows kept its two production demo tests, nine review tests and one Rust test. Physical installation on the phone and the laptop is still pending.
+
 The run verifies packaging on a disposable runner. The signed Android tag path, physical Windows upgrade, real webcam, GPU, DPI and live Hosted checks remain separate.
 
 ## Historical preview evidence
