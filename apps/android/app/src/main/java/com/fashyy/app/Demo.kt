@@ -75,6 +75,24 @@ fun resetDemoData(context: Context) {
     demoFiles(context).mkdirs()
 }
 
+fun demoSeed(now: Long, read: (String) -> ByteArray, write: (String, ByteArray) -> Unit): Map<String, Any> {
+    val values = LinkedHashMap<String, Any>()
+    demoSamples.forEachIndexed { index, sample ->
+        write(sample.id, read(sample.id + ".webp"))
+        values["g/" + sample.id] =
+            Garment(sample.id, sample.category, "", initialAnchors, sample.verified).json().toString()
+        values["time/" + sample.id] = now - index * 60000L
+    }
+    demoLooks().forEach { values["l/" + it.id] = it.json().toString() }
+    demoRunNames.forEachIndexed { index, _ ->
+        val id = demoRunId(index)
+        write(id, read("walk.mp4"))
+        values["run/$id"] = now - (index * 2 + 1) * DAY
+        if (index == 0) values["seen/$id"] = setOf("2")
+    }
+    return values
+}
+
 class DemoStudio(private val context: Context, private val folder: File) : Studio {
     private val db = demoPrefs(context)
     private var seeded = false
@@ -86,24 +104,18 @@ class DemoStudio(private val context: Context, private val folder: File) : Studi
         if (db.getBoolean("seeded", false)) return
         folder.mkdirs()
         val edit = db.edit()
-        val now = System.currentTimeMillis()
-        demoSamples.forEachIndexed { index, sample ->
-            folder.resolve(sample.id).writeBytes(asset(sample.id + ".webp"))
-            edit.putString("g/" + sample.id,
-                Garment(sample.id, sample.category, "", initialAnchors, sample.verified).json().toString())
-            edit.putLong("time/" + sample.id, now - index * 60000L)
-        }
-        demoLooks().forEach { edit.putString("l/" + it.id, it.json().toString()) }
-        demoRunNames.forEachIndexed { index, _ ->
-            val id = demoRunId(index)
-            folder.resolve(id).writeBytes(asset("walk.mp4"))
-            edit.putLong("run/$id", now - (index * 2 + 1) * DAY)
-            if (index == 0) edit.putStringSet("seen/$id", setOf("2"))
+        demoSeed(System.currentTimeMillis(),
+            { name -> context.assets.open("$DEMO_KEY/$name").use { it.readBytes() } },
+            { name, bytes -> folder.resolve(name).writeBytes(bytes) },
+        ).forEach { (key, value) ->
+            when (value) {
+                is Long -> edit.putLong(key, value)
+                is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+                else -> edit.putString(key, value as String)
+            }
         }
         edit.putBoolean("seeded", true).commit()
     }
-
-    private fun asset(name: String) = context.assets.open("$DEMO_KEY/$name").use { it.readBytes() }
 
     override fun listGarments(): List<Garment> {
         seed()

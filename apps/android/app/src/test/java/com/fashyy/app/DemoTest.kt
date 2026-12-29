@@ -51,6 +51,24 @@ class DemoTest {
     }
 
     @Test
+    fun demoSeedWritesOneCatalogueThreeSessionsAndTheirFiles() {
+        val written = mutableMapOf<String, ByteArray>()
+        val values = demoSeed(1_700_000_000_000L, { it.toByteArray() }, { name, bytes -> written[name] = bytes })
+
+        assertEquals(9, values.keys.count { it.startsWith("g/") })
+        assertEquals(9, values.keys.count { it.startsWith("time/") })
+        assertEquals(demoLooks().size, values.keys.count { it.startsWith("l/") })
+        assertEquals(demoRunNames.size, values.keys.count { it.startsWith("run/") })
+        assertEquals(1, values.keys.count { it.startsWith("seen/") })
+
+        val runs = demoRunNames.indices.map { demoRunId(it) }
+        assertEquals(demoSamples.map { it.id }.toSet() + runs + "walk.mp4", written.keys)
+        assertEquals(setOf("2"), values["seen/" + demoRunId(0)])
+        val times = runs.map { values["run/$it"] as Long }
+        assertEquals(times.sortedDescending(), times)
+    }
+
+    @Test
     fun demoRunsAreNamedAndDistinct() {
         assertEquals(demoRunNames.size, demoRunNames.toSet().size)
         assertEquals("demo-1", demoRunId(0))
