@@ -32,6 +32,16 @@ foreach ($extra in @("Lib/test", "Lib/idlelib", "Lib/tkinter", "Lib/turtledemo",
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 
 $site = Join-Path $outPath "Lib/site-packages"
+# mediapipe and rembg declare training and plotting stacks the worker never
+# imports: JAX, matplotlib, sympy, sounddevice and sentencepiece.
+foreach ($extra in @("jax", "jaxlib", "matplotlib", "mpl_toolkits", "sympy", "sounddevice",
+        "_sounddevice_data", "sentencepiece", "pip", "setuptools", "pkg_resources", "wheel")) {
+    Remove-Item -Recurse -Force (Join-Path $site $extra) -ErrorAction SilentlyContinue
+}
+Get-ChildItem $site -Directory | ForEach-Object {
+    $mb = [math]::Round((Get-ChildItem $_.FullName -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB)
+    if ($mb -ge 10) { Write-Host ("  {0,-28} {1,4} MB" -f $_.Name, $mb) }
+}
 Copy-Item -Recurse -Force (Join-Path $backendPath "app") $site
 Copy-Item -Recurse -Force (Join-Path $backendPath "fixtures") $site
 
