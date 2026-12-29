@@ -123,10 +123,25 @@ def main() -> int:
     parser.add_argument("--models", type=Path, required=True, help="model cache with u2net/ and the rest")
     parser.add_argument("--work", type=Path, default=Path("variant-work"))
     parser.add_argument("--json", type=Path, default=None)
+    parser.add_argument("--single", metavar="LABEL", default=None, help="measure one environment only")
     args = parser.parse_args()
 
     base = args.env.resolve()
     base_bytes = tree_size(base)
+
+    if args.single:
+        outcome = probe(base, args.backend.resolve(), args.fixture, args.clip, args.models)
+        print("| Variant | Size MB | Pipeline | Extract s | Runway s |")
+        print("| --- | ---: | --- | ---: | ---: |")
+        result = outcome["result"] or {}
+        print(
+            f"| {args.single} | {base_bytes / 1_048_576:.1f} | "
+            f"{'pass' if outcome['ok'] else 'fail: ' + str(outcome['error'])} | "
+            f"{result.get('extract', '-')} | {result.get('runway', '-')} |"
+        )
+        if args.json:
+            args.json.write_text(json.dumps({"single": args.single, "bytes": base_bytes, **outcome}, indent=2))
+        return 0 if outcome["ok"] else 1
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
 

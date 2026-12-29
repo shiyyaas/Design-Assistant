@@ -23,6 +23,19 @@ U2NET_STD = (0.229, 0.224, 0.225)
 U2NET_SIZE = (320, 320)
 
 
+def model_path(session, models: Path, candidate: str) -> Path | None:
+    """rembg keeps the weight path on the session, but the attribute moved."""
+    for attribute in ("u2net_path", "model_path", "path"):
+        value = getattr(session, attribute, None)
+        if value:
+            return Path(value)
+    for pattern in (f"{candidate}.onnx", f"{candidate}*.onnx"):
+        matches = list(models.rglob(pattern))
+        if matches:
+            return matches[0]
+    return None
+
+
 def mask_of(data: Image.Image, session) -> Image.Image:
     from rembg import remove
 
@@ -109,7 +122,7 @@ def main() -> int:
         entry = {"path": None, "bytes": 0, "fixtures": {}}
         try:
             session = new_session(candidate)
-            path = getattr(session, "u2net_path", None)
+            path = model_path(session, args.models, candidate)
             if path:
                 entry["path"] = str(path)
                 entry["bytes"] = Path(path).stat().st_size
