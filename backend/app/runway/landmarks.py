@@ -11,9 +11,11 @@ MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
     "pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
 )
-CACHE_DIR = Path(
-    os.environ.get("WARDROBE_MODEL_CACHE", Path.home() / ".cache" / "wardrobe")
-)
+
+
+def cache_dir() -> Path:
+    return Path(os.environ.get("WARDROBE_MODEL_CACHE", Path.home() / ".cache" / "wardrobe"))
+
 
 LEFT_SHOULDER, RIGHT_SHOULDER = 11, 12
 LEFT_HIP, RIGHT_HIP = 23, 24
@@ -26,7 +28,7 @@ MIN_VISIBILITY = 0.5
 
 def _model_path() -> Path:
     explicit = os.environ.get("WARDROBE_POSE_MODEL")
-    return Path(explicit) if explicit else CACHE_DIR / MODEL_NAME
+    return Path(explicit) if explicit else cache_dir() / MODEL_NAME
 
 
 def _ensure_model() -> Path:

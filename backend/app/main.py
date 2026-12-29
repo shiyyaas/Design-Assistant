@@ -19,6 +19,7 @@ from .errors import (
     validation_error_handler,
 )
 from .models import Category, Garment
+from .readiness import status as model_status
 from .routes.garments import router as garments_router
 from .routes.looks import router as looks_router
 from .routes.runway import router as runway_router
@@ -70,6 +71,11 @@ def create_app() -> FastAPI:
         finally:
             conn.close()
         return {"status": "ok", "db": "ok"}
+
+    @app.get("/models")
+    def models() -> dict:
+        """Report whether the processing models are installed for this server."""
+        return model_status()
 
     @app.get("/fixture", response_model=Garment)
     def fixture() -> Garment:

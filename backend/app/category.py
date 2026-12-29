@@ -8,9 +8,11 @@ from PIL import Image
 
 from .models import Category
 
-CACHE_DIR = Path(
-    os.environ.get("WARDROBE_MODEL_CACHE", Path.home() / ".cache" / "wardrobe")
-)
+
+
+def cache_dir() -> Path:
+    return Path(os.environ.get("WARDROBE_MODEL_CACHE", Path.home() / ".cache" / "wardrobe"))
+
 MODEL_URL = (
     "https://github.com/onnx/models/raw/main/validated/vision/classification/"
     "mobilenet/model/mobilenetv2-7.onnx"
@@ -35,8 +37,9 @@ _RULES: list[tuple[tuple[str, ...], Category]] = [
 
 
 def _ensure(filename: str, url: str) -> Path:
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    target = CACHE_DIR / filename
+    cache = cache_dir()
+    cache.mkdir(parents=True, exist_ok=True)
+    target = cache / filename
     if not target.exists():
         partial = target.with_suffix(target.suffix + ".part")
         urllib.request.urlretrieve(url, partial)
