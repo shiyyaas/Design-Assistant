@@ -4,12 +4,12 @@
 param(
     [string]$Python = "python",
     [string]$Out = "worker-dist",
-    [string]$Backend = "../backend",
+    [string]$Backend = "../../backend",
     [string]$Clip = "public/fixtures/walk.mp4"
 )
 
 $ErrorActionPreference = "Stop"
-$backendPath = (Resolve-Path $Backend).Path
+$backendPath = (Resolve-Path (Join-Path (Get-Location) $Backend)).Path
 $outPath = Join-Path (Get-Location) $Out
 if (Test-Path $outPath) { Remove-Item -Recurse -Force $outPath }
 New-Item -ItemType Directory -Path $outPath | Out-Null

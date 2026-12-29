@@ -85,7 +85,8 @@ def test_data_directory_and_model_cache_stay_inside_the_worker_root(tmp_path, mo
     assert os.environ["WARDROBE_DATA_DIR"] == str(tmp_path / "data")
     assert os.environ["WARDROBE_MODEL_CACHE"] == str(tmp_path / "models")
     assert os.environ["U2NET_HOME"] == str(tmp_path / "models" / "u2net")
-    assert "tauri://localhost" in os.environ["WARDROBE_ALLOWED_ORIGINS"].split(",")
+    origins = os.environ["WARDROBE_ALLOWED_ORIGINS"].split(",")
+    assert {"tauri://localhost", "http://127.0.0.1:1420"} <= set(origins)
     assert os.environ["PATH"].split(os.pathsep)[0] == str(Path(sys.executable).resolve().parent)
 
 

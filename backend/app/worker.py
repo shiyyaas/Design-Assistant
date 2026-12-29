@@ -20,7 +20,12 @@ from pathlib import Path
 HANDSHAKE = "FASHYY-WORKER"
 DEFAULT_HOST = "127.0.0.1"
 # Origins the desktop shell can present: the packaged Tauri origin and the dev server.
-ALLOWED_ORIGINS = ("tauri://localhost", "https://tauri.localhost", "http://localhost:1420")
+ALLOWED_ORIGINS = (
+    "tauri://localhost",
+    "https://tauri.localhost",
+    "http://localhost:1420",
+    "http://127.0.0.1:1420",
+)
 
 
 def default_data_dir() -> Path:

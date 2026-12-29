@@ -42,6 +42,9 @@ async function discover(): Promise<Engine | null> {
 }
 
 export const engine = () => (discovered ??= discover())
+export const forget = () => {
+  discovered = undefined
+}
 
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const worker = await engine()

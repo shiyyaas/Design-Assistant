@@ -7,7 +7,7 @@ import { Button, Dialog, Empty, Splash } from './ui'
 import { frames, boards, preference, type Route } from './frames'
 import { type Collection, type Garment, type Look, type Run, type Mode } from './domain'
 import { Library } from './repository'
-import { engine as worker, install as installModels, readiness, type Readiness } from './local'
+import { engine as worker, forget, install as installModels, readiness, type Readiness } from './local'
 import { Wardrobe } from './wardrobe'
 import { Modes } from './modes'
 import { samples } from './demo'
@@ -44,6 +44,7 @@ function useApp() {
   const route = stack.at(-1)!
   const demo = library?.mode === 'Demo'
   function refreshEngine() {
+    forget()
     worker()
       .then((value) => (value ? readiness() : null))
       .then((value) => setEngine(value))
