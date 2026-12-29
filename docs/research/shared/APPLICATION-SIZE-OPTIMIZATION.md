@@ -236,11 +236,11 @@ The precedent is consistent: the installer carries the engine, the models are fe
 | # | Change | Saving | Kind | Risk |
 | --- | --- | --- | --- | --- |
 | C1 | Decode with OpenCV instead of the FFmpeg binaries | 210.8 MB | Measured feasibility, 5.3 | Codec coverage and frame-rate selection must match |
-| C2 | Drop the MediaPipe Python layer for the C API | ~30 MB (its Python wrapper plus `matplotlib`, `fontTools`, `absl`, `protobuf`) | Arithmetic from 2.2 | A ctypes binding to a library with no stable ABI promise |
+| C2 | Drop the MediaPipe Python layer for the C API | ~50 MB (`matplotlib` 30.3, `fontTools` 19.0, `absl`, `protobuf`; the wrapper itself is inside `mediapipe/`) | Arithmetic from 2.2 | A ctypes binding to a library with no stable ABI promise |
 | C3 | Replace Rembg with a direct ONNX Runtime cutout | 318 MB on Windows, 526 MB on Linux | Measured (Linux, without cutout) | Reimplementing pre/post-processing; must match today's masks |
 | C4 | `u2netp` + C3 together | the model shrinks *and* the chain disappears | — | Both gates |
 
-C3 is the only option that removes the largest block of bytes, and it is also the only one that changes what the cutout does. The mask must be compared against today's output (IoU ≥ 0.99 on the fixtures, as A5 was), and the skin-tone guard in `extraction.py` must be preserved. The compensation is that the same rewrite also removes `matplotlib`'s reason to exist only if MediaPipe's need for it is addressed separately — it is not, so `matplotlib` stays.
+C3 is the only option that removes the largest block of bytes, and it is also the only one that changes what the cutout does. The mask must be compared against today's output (IoU ≥ 0.99 on the fixtures, as A5 was), and the skin-tone guard in `extraction.py` must be preserved. It does not remove `matplotlib`: that requirement comes from MediaPipe's Python layer, not from Rembg, so `matplotlib` stays either way.
 
 ### D. Repackaging
 
@@ -256,7 +256,7 @@ The existing choice — one-folder runtime, NSIS installer, portable ZIP — is 
 
 The 210.8 MB of FFmpeg binaries are [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) release builds, and that page states plainly that "all builds are 64-bit, static and licensed as GPLv3". Distributing GPLv3 binaries beside a non-GPL application is a redistribution question that the project has not yet answered. The same page offers a shared build, and [BtbN's LGPL shared build](https://github.com/BtbN/FFmpeg-Builds/releases) is LGPL: measured, the set the worker needs (`ffmpeg.exe`, `ffprobe.exe`, `avcodec`, `avformat`, `avutil`, `avfilter`, `swscale`, `swresample`) is 151.3 MB uncompressed, 59.5 MB less than the static pair, with `avcodec-63.dll` alone at 91.9 MB.
 
-The weights are a separate matter from the code. Rembg is MIT, but its README is explicit that model weights carry their own licences and that the current default, `bria-rmbg` (about 1.02 GB), requires a paid agreement for commercial use. Fashyy pins `u2net` and `u2net_cloth_seg` from U-2-Net and cloth-segmentation; those sources need their own check before redistribution, as [LOCAL-HOSTED-MODES](LOCAL-HOSTED-MODES.md#7-decision-gates) already records.
+The weights are a separate matter from the code. Rembg is MIT, but its README is explicit that model weights carry their own licences and that the current default, `bria-rmbg` (about 1.02 GB), requires a paid agreement for commercial use. Fashyy pins `u2net` and `u2net_cloth_seg` from U-2-Net and cloth-segmentation; those sources need their own check before redistribution, as [LOCAL-HOSTED-MODES](LOCAL-HOSTED-MODES.md#7-privacy-storage-download-and-backup) already records.
 
 ## 8. Recommendation
 
