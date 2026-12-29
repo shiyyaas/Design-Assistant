@@ -61,7 +61,38 @@ class AppState(val context: Context, val scope: CoroutineScope, val store: Setti
     var model by mutableStateOf(DemoConfig())
     var retry: (() -> Unit)? = null
 
-    fun dataset(mode: String) = Dataset(context, if (mode == "Local") "" else store.apiUrl, store.token)
+    fun dataset(mode: String) = Dataset(
+        context,
+        if (mode == "Local" || mode == DEMO_MODE) "" else store.apiUrl,
+        store.token,
+        mode == DEMO_MODE,
+    )
+    val demo get() = data?.demo == true
+    fun enterDemo() {
+        if (busy) return
+        store.previousMode = demoPrevious(store.mode, store.previousMode)
+        activate(DEMO_MODE)
+    }
+    fun exitDemo() {
+        if (busy) return
+        val previous = store.previousMode
+        store.previousMode = null
+        if (previous != null && previous != DEMO_MODE) activate(previous)
+        else {
+            data?.studio?.disconnect()
+            store.mode = null
+            data = null
+            root(PageId.Choose)
+        }
+    }
+    fun resetDemo() {
+        if (busy) return
+        data?.studio?.disconnect()
+        task({ resetDemoData(context) }) {
+            activate(DEMO_MODE)
+            message = "Demo data reset"
+        }
+    }
     fun activate(mode: String) {
         if (busy) return
         store.mode = mode
@@ -183,6 +214,14 @@ fun WardrobeApp() {
             StartupSplash { starting = false }
         } else Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().imePadding()) {
+                if (app.demo && app.page != PageId.Live) {
+                    Row(Modifier.fillMaxWidth().background(Panel).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Demo Mode", fontWeight = FontWeight.SemiBold)
+                        Text("Sample wardrobe, looks and clips · nothing is sent to a server", Modifier.weight(1f))
+                    }
+                }
                 if (app.data?.studio?.simulated == true && app.page != PageId.Live) {
                     Hint("Development · local sample data and simulated setup", Modifier.padding(8.dp))
                 }

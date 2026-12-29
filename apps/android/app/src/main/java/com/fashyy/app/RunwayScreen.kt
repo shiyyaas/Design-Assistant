@@ -13,6 +13,7 @@ import kotlinx.coroutines.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -87,7 +88,8 @@ fun RunwayScreen(app: AppState) {
                 Text("Avoid cropped feet and tilted angles.")
                 Hint("MP4 or MOV · 200 MB · 120 seconds maximum")
             }
-            if (data.local) Text("Local playback only. Movement analysis requires Hosted processing.")
+            if (data.demo) Text("Sample analysis · playback and movement notes come with the demo clip.")
+            else if (data.local) Text("Local playback only. Movement analysis requires Hosted processing.")
             Action(if (data.local) "Save clip" else "Start analysis",Modifier.fillMaxWidth(),true,app.input != null && !app.busy) {
                 val file = app.input!!
                 app.open(PageId.Analysis)
@@ -104,7 +106,11 @@ fun RunwayScreen(app: AppState) {
         }
         PageId.Analysis -> Page(if (data.local) "Saving clip" else "Analyzing walk",app::back) {
             if (app.busy) {
-                Text(if (data.local) "Copying video" else "Uploading and analyzing this clip. Waiting for server results.")
+                Text(when {
+                    data.demo -> "Analysing the sample clip on this device."
+                    data.local -> "Copying video"
+                    else -> "Uploading and analyzing this clip. Waiting for server results."
+                })
                 Action("Cancel") { app.back() }
             } else {
                 ActionRow {
@@ -138,10 +144,13 @@ private fun Review(app: AppState) {
     val context = LocalContext.current
     val data = app.data!!
     val player = remember(id) {
+        val uri = data.studio.video(id)
         val headers = data.studio.token?.let { mapOf("Authorization" to "Bearer $it") }.orEmpty()
-        val factory = DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
+        val factory: androidx.media3.datasource.DataSource.Factory =
+            if (uri.scheme == "file") DefaultDataSource.Factory(context)
+            else DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
         ExoPlayer.Builder(context).setMediaSourceFactory(DefaultMediaSourceFactory(factory)).build().apply {
-            setMediaItem(MediaItem.fromUri(data.studio.video(id)))
+            setMediaItem(MediaItem.fromUri(uri))
             prepare()
         }
     }

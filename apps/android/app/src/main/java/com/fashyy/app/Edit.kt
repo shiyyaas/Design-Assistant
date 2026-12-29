@@ -64,7 +64,8 @@ fun Edit(app: AppState) {
             if (replace) {
                 PickMedia(app)
                 app.input?.let { Preview(it) }
-                if (!app.data!!.local) Text("Hosted photo replacement requires server support. Import a new piece to retain the original.")
+                if (app.data!!.demo) Text("Replacing a demo photo affects the sample collection only.")
+                else if (!app.data!!.local) Text("Hosted photo replacement requires server support. Import a new piece to retain the original.")
                 else Action("Use replacement",enabled = app.input != null && !app.busy) {
                     app.ask("Replace original photo?", "This resets the six anchors and invalidates the previous 3D preview.", "Replace") {
                         app.task({
@@ -90,8 +91,8 @@ fun Edit(app: AppState) {
             app.item = original.copy(category = it.lowercase())
             app.dirty = true
         }
-        if (!app.data!!.local && original.category == "shoes") Text("This server stores shoes under Other.")
-        if (!app.data!!.local && !photo) {
+        if (!app.data!!.local && !app.data!!.demo && original.category == "shoes") Text("This server stores shoes under Other.")
+        if (!app.data!!.local && !app.data!!.demo && !photo) {
             Action(if (erase) "Cancel erase" else "Erase unwanted background") { erase = !erase; rect = null }
             if (erase) {
                 Text("Drag a rectangle over the area to remove. This resets anchor verification.")
@@ -116,7 +117,8 @@ fun Edit(app: AppState) {
             app.open(PageId.Anchors)
         }
         Action(if (review) "Save" else "Save changes",Modifier.weight(1f),true,name.isNotBlank() && !app.busy) {
-            val saved = if (original.category == "shoes" && !app.data!!.local) original.copy(category = "other") else original
+            val saved = if (original.category == "shoes" && !app.data!!.local && !app.data!!.demo)
+                original.copy(category = "other") else original
             app.task({ app.studio.update(saved) }) {
                 app.data!!.prefs.edit().putString("name/"+it.id,name.trim()).apply()
                 app.dirty = false

@@ -72,7 +72,8 @@ fun Modes(app: AppState) {
                 Action("Continue with " + if (local) "Local" else "Hosted", Modifier.fillMaxWidth(), true) {
                     app.open(if (local) PageId.Local else PageId.Hosted)
                 }
-                Hint("Local and Hosted data are stored separately")
+                if (!app.demo) Action("Open Demo Mode", Modifier.fillMaxWidth()) { app.enterDemo() }
+                Hint("Local and Hosted data are stored separately. Demo data stays separate from both.")
             }
         }
         PageId.Local -> Page("Local setup", back) {
@@ -129,21 +130,28 @@ fun Modes(app: AppState) {
         }
         PageId.Hosted -> HostedForm(app)
         PageId.Mode -> Page("Operating mode", back) {
+            if (app.demo) Section("Demo Mode") {
+                Text("Sample wardrobe, saved looks and runway clips are active on this device.")
+                Action("Exit Demo Mode", Modifier.fillMaxWidth(), true) { app.exitDemo() }
+            }
             Section("Active mode") {
                 Text(app.store.mode.orEmpty())
+                if (app.demo) Hint("Sample data · no server connection")
                 if (app.data!!.local) {
                     Hint("Manual wardrobe · ${app.packs} MB simulated")
                     Action("Manage local models") { app.open(PageId.Local) }
                 }
             }
-            Section("Hosted server") {
-                Text(app.store.apiUrl)
-                Action("Test connection / edit server") { app.open(PageId.Hosted) }
-            }
-            val next = if (app.data!!.local) "Hosted" else "Local"
-            Action("Switch to $next", Modifier.fillMaxWidth(), true, !app.busy) {
-                app.ask("Switch to $next?", "Local and Hosted data stay separate. Your garments and clips will remain in their current location.", "Switch mode") {
-                    app.open(if (next == "Local") PageId.Local else PageId.Hosted)
+            if (!app.demo) {
+                Section("Hosted server") {
+                    Text(app.store.apiUrl)
+                    Action("Test connection / edit server") { app.open(PageId.Hosted) }
+                }
+                val next = if (app.data!!.local) "Hosted" else "Local"
+                Action("Switch to $next", Modifier.fillMaxWidth(), true, !app.busy) {
+                    app.ask("Switch to $next?", "Local and Hosted data stay separate. Your garments and clips will remain in their current location.", "Switch mode") {
+                        app.open(if (next == "Local") PageId.Local else PageId.Hosted)
+                    }
                 }
             }
         }
@@ -205,6 +213,22 @@ private fun Settings(app: AppState) {
     Page("Settings", app::back) {
         Section("Operating mode") {
             Action(app.store.mode.orEmpty() + " · Manage", Modifier.fillMaxWidth()) { app.open(PageId.Mode) }
+        }
+        Section("Demo Mode") {
+            if (data.demo) {
+                Text("Demo Mode is active. Sample garments, looks and runway clips are stored apart from Local and Hosted data.")
+                ActionRow {
+                    Action("Reset demo data", Modifier.weight(1f), enabled = !app.busy) {
+                        app.ask("Reset demo data?", "Sample garments, looks and clips return to their original state. Local and Hosted data are not touched.", "Reset demo") {
+                            app.resetDemo()
+                        }
+                    }
+                    Action("Exit Demo Mode", Modifier.weight(1f), true, !app.busy) { app.exitDemo() }
+                }
+            } else {
+                Text("Try the sample wardrobe, saved looks, 3D preview and runway review without a server or an account.")
+                Action("Open Demo Mode", Modifier.fillMaxWidth()) { app.enterDemo() }
+            }
         }
         Section("Appearance") {
             Choices(listOf("System", "Light", "Dark"), app.theme) { app.theme = it; app.store.theme = it }

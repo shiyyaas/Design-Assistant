@@ -45,6 +45,10 @@ class SettingsStore(context: Context) {
         get() = preferences.getString("mode", null)
         set(value) { preferences.edit().putString("mode", value).apply() }
 
+    var previousMode: String?
+        get() = preferences.getString("demo_previous_mode", null)
+        set(value) { preferences.edit().putString("demo_previous_mode", value).apply() }
+
     var theme: String
         get() = preferences.getString("theme", "Light") ?: "Light"
         set(value) { preferences.edit().putString("theme", value).apply() }

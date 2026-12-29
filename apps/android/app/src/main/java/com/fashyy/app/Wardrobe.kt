@@ -50,7 +50,11 @@ fun Wardrobe(app: AppState) {
         PageId.Import -> Import(app)
         PageId.Processing -> Page("Preparing garment", app::back) {
             app.input?.let { Preview(it) }
-            Hint(if (app.data!!.local) "Saving original photo" else "Uploading · preparing cutout and anchors")
+            Hint(when {
+                app.data!!.demo -> "Preparing sample garment"
+                app.data!!.local -> "Saving original photo"
+                else -> "Uploading · preparing cutout and anchors"
+            })
             if (app.busy) Action("Cancel") { app.back() }
             else {
                 ActionRow {

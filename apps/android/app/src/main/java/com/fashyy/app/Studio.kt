@@ -154,13 +154,23 @@ class LocalStudio(private val context: Context, private val folder: File) : Stud
     override fun deleteRunway(id: String) { File(folder,id).delete() }
 }
 
-class Dataset(context: Context, val url: String, token: String?) {
-    val local = url.isEmpty()
-    private val key = if (local) "local" else MessageDigest.getInstance("SHA-256")
-        .digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+fun datasetKey(mode: String, url: String): String = when {
+    mode == DEMO_MODE -> DEMO_KEY
+    url.isEmpty() -> "local"
+    else -> MessageDigest.getInstance("SHA-256").digest(url.toByteArray())
+        .joinToString("") { "%02x".format(it) }
+}
+
+class Dataset(context: Context, val url: String, token: String?, val demo: Boolean = false) {
+    val local = url.isEmpty() && !demo
+    private val key = datasetKey(if (demo) DEMO_MODE else if (local) "Local" else "Hosted", url)
     val prefs = context.getSharedPreferences("studio_$key", Context.MODE_PRIVATE)
     val files = File(context.filesDir, key).apply { mkdirs() }
-    val studio: Studio = if (local) LocalStudio(context, files) else Hosted(url, token)
+    val studio: Studio = when {
+        demo -> DemoStudio(context, files)
+        local -> LocalStudio(context, files)
+        else -> Hosted(url, token)
+    }
     fun name(item: Garment) = prefs.getString("name/"+item.id, null) ?: when(item.id) {
         "ivory" -> "Ivory Shirt"
         "blazer" -> "Black Blazer"
